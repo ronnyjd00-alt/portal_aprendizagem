@@ -1,0 +1,142 @@
+{
+  "continue": {
+    "label": "Pick up where you left off",
+    "world": "{{track}} · World 1",
+    "level": "Level {{number}} · {{title}}",
+    "count": "{{done}} of {{total}} levels",
+    "start": "Start {{track}}",
+    "firstTime": "Your first level is waiting",
+    "placement": "Take the placement test"
+  },
+  "goal": {
+    "title": "Daily goal",
+    "left": "{{xp}} XP to go",
+    "done": "Goal reached! Come back tomorrow to keep your streak.",
+    "minutes": "{{minutes}} min a day"
+  },
+  "week": {
+    "title": "Your week"
+  },
+  "review": {
+    "title_one": "{{count}} item to review",
+    "title_other": "{{count}} items to review",
+    "sub": "What you missed before comes back today so it sticks.",
+    "cta": "Review"
+  },
+  "plan": {
+    "title": "Your plan",
+    "next": "Next",
+    "soon": "Coming soon"
+  },
+  "education": {
+    "title": "Education",
+    "sub": "Tracks with real practice, at your pace.",
+    "see": "View track",
+    "soonBadge": "Coming soon",
+    "levels": "{{count}} levels in World 1"
+  },
+  "soon": {
+    "title": "Coming soon",
+    "sub": "New categories. Want a heads-up?",
+    "joined": "We'll let you know",
+    "sheetTitle": "Want to know when it opens?",
+    "sheetText": "As soon as {{category}} opens, you'll get a notice here."
+  },
+  "challenge": {
+    "title": "Weekly challenge",
+    "text": "Earn 500 XP by Sunday",
+    "progress": "{{xp}} / 500 XP"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "firstLesson": "First level",
+    "goalMet": "Goal reached",
+    "xp100": "100 XP",
+    "streak3": "3-day streak",
+    "boss1": "World 1 boss",
+    "streak7": "7-day streak",
+    "locked": "Locked"
+  },
+  "fox": {
+    "welcome": "Ready? One level today keeps your streak alive.",
+    "goalDone": "Today's goal is done. So proud!",
+    "review": "Fresh review waiting for you."
+  },
+  "track": {
+    "back": "Back",
+    "outcomesTitle": "By the end you'll be able to",
+    "videoTitle": "Video overview",
+    "videoSoon": "Rubi is recording a 2-minute video about this track.",
+    "worlds": "Worlds",
+    "world1": "World 1",
+    "worldNext": "Next worlds",
+    "worldNextText": "A new world every week after launch.",
+    "statusDone": "Done",
+    "statusNext": "Next",
+    "statusLocked": "Locked",
+    "statusPlanned": "In production",
+    "start": "Start",
+    "resume": "Continue",
+    "placementSoon": "Placement test (soon)",
+    "outcomes": {
+      "sql": [
+        "Query any table with SELECT, WHERE and ORDER BY",
+        "Answer business questions with aggregations",
+        "Join tables and build reports"
+      ],
+      "python": [
+        "Write programs from scratch",
+        "Automate repetitive tasks",
+        "Analyze data with code"
+      ],
+      "excel": [
+        "Master formulas and VLOOKUP/XLOOKUP",
+        "Build pivot tables",
+        "Create spreadsheets that update themselves"
+      ],
+      "powerbi": [
+        "Model data the right way",
+        "Write DAX measures",
+        "Build dashboards that tell a story"
+      ],
+      "english": [
+        "Introduce yourself and chat day to day",
+        "Get by while traveling",
+        "Join simple meetings"
+      ],
+      "spanish": [
+        "Introduce yourself and chat day to day",
+        "Get by while traveling",
+        "Join simple meetings"
+      ],
+      "portuguese": [
+        "Introduce yourself and chat day to day",
+        "Get by while traveling",
+        "Join simple meetings"
+      ]
+    }
+  },
+  "tracksPage": {
+    "title": "All tracks"
+  },
+  "practice": {
+    "title": "Practice",
+    "sub": "Spaced review: what you miss comes back on the right day.",
+    "empty": "Nothing to review now. Play a new level!",
+    "free": "Free practice by topic arrives in the next delivery."
+  },
+  "profile": {
+    "title": "Your profile",
+    "name": "Name",
+    "minutes": "Time per day",
+    "reminder": "Daily reminder",
+    "mascot": "Companion",
+    "stats": "Stats",
+    "bestStreak": "Best streak",
+    "lessons": "Levels done",
+    "activeDays": "Active days",
+    "reset": "Erase my progress on this device",
+    "resetConfirm": "Are you sure? This erases profile and progress in this browser.",
+    "saved": "Saved"
+  }
+}

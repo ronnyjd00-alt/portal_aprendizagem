@@ -190,3 +190,6 @@ code { background: #eef1ea; padding: 1px 6px; border-radius: 6px; font-family: u
 
 .map-screen { position: relative; }
 .world-chip { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 4; background: #2d2347e6; color: #fff; font-weight: 900; font-size: .85rem; padding: 7px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 0 #0003; pointer-events: none; }
+
+/* O jogo de SQL antigo usa o visual claro original até ser migrado para o novo sistema. */
+.legacy { min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: 'Nunito', ui-rounded, system-ui, sans-serif; }

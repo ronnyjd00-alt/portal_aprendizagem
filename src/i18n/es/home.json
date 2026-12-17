@@ -1,0 +1,142 @@
+{
+  "continue": {
+    "label": "Sigue donde lo dejaste",
+    "world": "{{track}} · Mundo 1",
+    "level": "Fase {{number}} · {{title}}",
+    "count": "{{done}} de {{total}} fases",
+    "start": "Empezar {{track}}",
+    "firstTime": "Tu primera fase te espera",
+    "placement": "Hacer prueba de nivel"
+  },
+  "goal": {
+    "title": "Meta del día",
+    "left": "faltan {{xp}} XP",
+    "done": "¡Meta cumplida! Vuelve mañana para mantener la racha.",
+    "minutes": "{{minutes}} min al día"
+  },
+  "week": {
+    "title": "Tu semana"
+  },
+  "review": {
+    "title_one": "{{count}} elemento para repasar",
+    "title_other": "{{count}} elementos para repasar",
+    "sub": "Lo que fallaste antes vuelve hoy para que se quede.",
+    "cta": "Repasar"
+  },
+  "plan": {
+    "title": "Tu plan",
+    "next": "Siguiente",
+    "soon": "Próximamente"
+  },
+  "education": {
+    "title": "Educación",
+    "sub": "Rutas con práctica real, a tu ritmo.",
+    "see": "Ver ruta",
+    "soonBadge": "Próximamente",
+    "levels": "{{count}} fases en el Mundo 1"
+  },
+  "soon": {
+    "title": "Próximamente",
+    "sub": "Nuevas categorías. ¿Quieres que te avisemos?",
+    "joined": "Te avisaremos",
+    "sheetTitle": "¿Te avisamos cuando abra?",
+    "sheetText": "En cuanto {{category}} abra, recibirás un aviso aquí."
+  },
+  "challenge": {
+    "title": "Desafío de la semana",
+    "text": "Gana 500 XP antes del domingo",
+    "progress": "{{xp}} / 500 XP"
+  },
+  "achievements": {
+    "title": "Logros",
+    "firstLesson": "Primera fase",
+    "goalMet": "Meta cumplida",
+    "xp100": "100 XP",
+    "streak3": "3 días seguidos",
+    "boss1": "Jefe del Mundo 1",
+    "streak7": "7 días seguidos",
+    "locked": "Bloqueado"
+  },
+  "fox": {
+    "welcome": "¿Vamos? Una fase hoy ya cuenta para la racha.",
+    "goalDone": "Meta de hoy cumplida. ¡Qué orgullo!",
+    "review": "Tienes un repaso fresquito esperándote."
+  },
+  "track": {
+    "back": "Volver",
+    "outcomesTitle": "Al final podrás",
+    "videoTitle": "Presentación en video",
+    "videoSoon": "Rubi está grabando un video de 2 minutos sobre esta ruta.",
+    "worlds": "Mundos",
+    "world1": "Mundo 1",
+    "worldNext": "Próximos mundos",
+    "worldNextText": "Un mundo nuevo cada semana después del lanzamiento.",
+    "statusDone": "Completada",
+    "statusNext": "Siguiente",
+    "statusLocked": "Bloqueada",
+    "statusPlanned": "En producción",
+    "start": "Empezar",
+    "resume": "Continuar",
+    "placementSoon": "Prueba de nivel (pronto)",
+    "outcomes": {
+      "sql": [
+        "Consultar cualquier tabla con SELECT, WHERE y ORDER BY",
+        "Responder preguntas de negocio con agregaciones",
+        "Unir tablas y armar informes"
+      ],
+      "python": [
+        "Escribir programas desde cero",
+        "Automatizar tareas repetitivas",
+        "Analizar datos con código"
+      ],
+      "excel": [
+        "Dominar fórmulas y BUSCARV/BUSCARX",
+        "Armar tablas dinámicas",
+        "Crear hojas que se actualizan solas"
+      ],
+      "powerbi": [
+        "Modelar datos correctamente",
+        "Escribir medidas DAX",
+        "Crear paneles que cuentan una historia"
+      ],
+      "english": [
+        "Presentarte y conversar en el día a día",
+        "Desenvolverte en viajes",
+        "Participar en reuniones sencillas"
+      ],
+      "spanish": [
+        "Presentarte y conversar en el día a día",
+        "Desenvolverte en viajes",
+        "Participar en reuniones sencillas"
+      ],
+      "portuguese": [
+        "Presentarte y conversar en el día a día",
+        "Desenvolverte en viajes",
+        "Participar en reuniones sencillas"
+      ]
+    }
+  },
+  "tracksPage": {
+    "title": "Todas las rutas"
+  },
+  "practice": {
+    "title": "Practicar",
+    "sub": "Repaso espaciado: lo que fallas vuelve el día justo.",
+    "empty": "Nada para repasar ahora. ¡Juega una fase nueva!",
+    "free": "La práctica libre por tema llega en la próxima entrega."
+  },
+  "profile": {
+    "title": "Tu perfil",
+    "name": "Nombre",
+    "minutes": "Tiempo al día",
+    "reminder": "Recordatorio diario",
+    "mascot": "Compañero",
+    "stats": "Estadísticas",
+    "bestStreak": "Mejor racha",
+    "lessons": "Fases completadas",
+    "activeDays": "Días activos",
+    "reset": "Borrar mi progreso en este dispositivo",
+    "resetConfirm": "¿Seguro? Esto borra el perfil y el progreso de este navegador.",
+    "saved": "Guardado"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "brand": "Trilha do Saber",
+  "nav": {
+    "home": "Inicio",
+    "tracks": "Rutas",
+    "practice": "Practicar",
+    "profile": "Perfil"
+  },
+  "actions": {
+    "continue": "Continuar",
+    "start": "Empezar",
+    "back": "Volver",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "notifyMe": "Avísame",
+    "change": "Cambiar",
+    "later": "Ahora no"
+  },
+  "theme": {
+    "label": "Tema",
+    "night": "Noche",
+    "day": "Día"
+  },
+  "locale": {
+    "label": "Idioma",
+    "pt": "Português",
+    "en": "English",
+    "es": "Español",
+    "detected": "Detectamos {{country}} · {{language}}."
+  },
+  "greeting": {
+    "morning": "Buenos días",
+    "afternoon": "Buenas tardes",
+    "evening": "Buenas noches"
+  },
+  "stats": {
+    "streak": "Racha",
+    "streakDays_one": "{{count}} día seguido",
+    "streakDays_other": "{{count}} días seguidos",
+    "xp": "XP total"
+  },
+  "categories": {
+    "education": "Educación",
+    "finance": "Finanzas personales",
+    "marketing": "Marketing digital",
+    "ai": "IA en el día a día",
+    "career": "Carrera",
+    "design": "Diseño",
+    "soon": "Próximamente"
+  },
+  "tracks": {
+    "sql": {
+      "name": "SQL",
+      "pitch": "Obtén respuestas de cualquier base de datos"
+    },
+    "python": {
+      "name": "Python",
+      "pitch": "Automatiza tareas y analiza datos"
+    },
+    "excel": {
+      "name": "Excel",
+      "pitch": "Hojas de cálculo que trabajan por ti"
+    },
+    "powerbi": {
+      "name": "Power BI",
+      "pitch": "Paneles que impresionan en el trabajo"
+    },
+    "english": {
+      "name": "Inglés",
+      "pitch": "Conversa en el trabajo y en viajes"
+    },
+    "spanish": {
+      "name": "Español",
+      "pitch": "Del día a día a la reunión de trabajo"
+    },
+    "portuguese": {
+      "name": "Portugués",
+      "pitch": "Para vivir, trabajar y viajar por Brasil"
+    }
+  },
+  "levels": {
+    "none": "Nunca lo vi",
+    "basic": "Sé lo básico",
+    "intermediate": "Lo uso a diario",
+    "advanced": "Avanzado"
+  },
+  "placeholder": {
+    "onboarding": "El onboarding se está construyendo. Mientras tanto, crea un perfil de prueba.",
+    "createTest": "Crear perfil de prueba",
+    "soonPage": "Esta página llega en la próxima entrega."
+  },
+  "legal": {
+    "terms": "Términos de uso",
+    "privacy": "Política de privacidad",
+    "draft": "Borrador para revisión."
+  }
+}

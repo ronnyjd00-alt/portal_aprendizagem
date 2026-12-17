@@ -132,7 +132,8 @@ export function comboBonus(comboCount: number): number {
   return comboCount > 0 && comboCount % COMBO_STEP === 0 ? COMBO_BONUS : 0;
 }
 
-const KEY = 'trilha-do-saber:progress:v1';
+export const PROGRESS_KEY = 'trilha-do-saber:progress:v1';
+const KEY = PROGRESS_KEY;
 
 export function loadProgress(): Progress {
   try {

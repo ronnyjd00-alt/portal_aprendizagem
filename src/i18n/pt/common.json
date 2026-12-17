@@ -1,0 +1,97 @@
+{
+  "brand": "Trilha do Saber",
+  "nav": {
+    "home": "Início",
+    "tracks": "Trilhas",
+    "practice": "Praticar",
+    "profile": "Perfil"
+  },
+  "actions": {
+    "continue": "Continuar",
+    "start": "Começar",
+    "back": "Voltar",
+    "close": "Fechar",
+    "save": "Salvar",
+    "notifyMe": "Me avise",
+    "change": "Trocar",
+    "later": "Agora não"
+  },
+  "theme": {
+    "label": "Tema",
+    "night": "Noite",
+    "day": "Dia"
+  },
+  "locale": {
+    "label": "Idioma",
+    "pt": "Português",
+    "en": "English",
+    "es": "Español",
+    "detected": "Detectamos {{country}} · {{language}}."
+  },
+  "greeting": {
+    "morning": "Bom dia",
+    "afternoon": "Boa tarde",
+    "evening": "Boa noite"
+  },
+  "stats": {
+    "streak": "Ofensiva",
+    "streakDays_one": "{{count}} dia seguido",
+    "streakDays_other": "{{count}} dias seguidos",
+    "xp": "XP total"
+  },
+  "categories": {
+    "education": "Educacional",
+    "finance": "Finanças pessoais",
+    "marketing": "Marketing digital",
+    "ai": "IA no dia a dia",
+    "career": "Carreira",
+    "design": "Design",
+    "soon": "Em breve"
+  },
+  "tracks": {
+    "sql": {
+      "name": "SQL",
+      "pitch": "Tire respostas de qualquer banco de dados"
+    },
+    "python": {
+      "name": "Python",
+      "pitch": "Automatize tarefas e analise dados"
+    },
+    "excel": {
+      "name": "Excel",
+      "pitch": "Planilhas que trabalham por você"
+    },
+    "powerbi": {
+      "name": "Power BI",
+      "pitch": "Painéis que impressionam no trabalho"
+    },
+    "english": {
+      "name": "Inglês",
+      "pitch": "Converse no trabalho e em viagens"
+    },
+    "spanish": {
+      "name": "Espanhol",
+      "pitch": "Do dia a dia à reunião de trabalho"
+    },
+    "portuguese": {
+      "name": "Português",
+      "pitch": "Para viver, trabalhar e viajar no Brasil"
+    }
+  },
+  "levels": {
+    "none": "Nunca vi",
+    "basic": "Sei o básico",
+    "intermediate": "Uso no dia a dia",
+    "advanced": "Avançado"
+  },
+  "placeholder": {
+    "onboarding": "O onboarding está sendo construído. Enquanto isso, crie um perfil de teste.",
+    "createTest": "Criar perfil de teste",
+    "soonPage": "Esta página chega na próxima entrega."
+  },
+  "legal": {
+    "terms": "Termos de uso",
+    "privacy": "Política de privacidade",
+    "draft": "Rascunho para revisão."
+  }
+}
