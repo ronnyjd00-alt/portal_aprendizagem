@@ -1,0 +1,295 @@
+{
+  "meta": {
+    "progressLabel": "Progresso da configuração: passo {{current}} de {{total}}",
+    "stepCount": "Passo {{current}} de {{total}}",
+    "substepCount": "{{current}} de {{total}}",
+    "back": "Voltar",
+    "continue": "Continuar",
+    "close": "Fechar",
+    "skip": "Agora não",
+    "loading": "Carregando..."
+  },
+  "toast": {
+    "detected": "Detectamos {{country}} · {{language}}.",
+    "changeAction": "Trocar?",
+    "langSheetTitle": "Escolha seu idioma",
+    "langSheetSub": "Você pode trocar de idioma a qualquer momento."
+  },
+  "scene": {
+    "sqlSign": "Café dos Dados",
+    "pythonSign": "Oficina Py",
+    "excelSign": "Casa das Planilhas",
+    "powerbiSign": "Torre de Painéis",
+    "langBalloon": "Idiomas"
+  },
+  "welcome": {
+    "title": "Aprenda como quem joga.",
+    "subtitle": "Lições curtas, prática de verdade e um mapa para conquistar. 10 minutos por dia já mudam o jogo.",
+    "start": "Começar",
+    "haveAccount": "Já tenho conta",
+    "mascotLine": "Oi! Eu sou a Rubi. Vamos montar sua jornada em menos de dois minutos?"
+  },
+  "name": {
+    "title": "Como posso te chamar?",
+    "placeholder": "Seu primeiro nome ou apelido",
+    "label": "Seu nome",
+    "hint": "De 2 a 30 letras, sem números.",
+    "errorShort": "Use pelo menos 2 letras para eu te chamar direito.",
+    "errorLong": "Tente um nome mais curto, com até 30 caracteres.",
+    "errorNumbers": "Só letras por aqui, sem números.",
+    "mascotIdle": "Quero saber com quem estou viajando por esse mapa.",
+    "mascotGreet": "Prazer, {{name}}! Esse nome já tem cara de quem vai longe.",
+    "mascotError": "Hmm, dá uma conferida no nome — só letras, combinado?"
+  },
+  "age": {
+    "title": "Qual a sua faixa de idade?",
+    "helper": "Usamos isso só para ajustar exemplos e ritmo.",
+    "ranges": {
+      "13-17": "13–17",
+      "18-24": "18–24",
+      "25-34": "25–34",
+      "35-44": "35–44",
+      "45+": "45+"
+    },
+    "under13Link": "Tenho menos de 13 anos",
+    "under13Message": "Por enquanto o portal é para 13 anos ou mais. Peça para um responsável criar a conta com você.",
+    "under13Hint": "Se você tocou sem querer, basta escolher sua faixa acima.",
+    "mascotIdle": "Assim eu escolho exemplos que fazem sentido para o seu momento.",
+    "mascotSelected": "Anotado! Exemplos na medida certa para você.",
+    "mascotTeen": "Boa! No final você pode adicionar um responsável, se quiser.",
+    "mascotUnder13": "Calma lá, explorador — chama um responsável para criar a conta com você."
+  },
+  "interests": {
+    "title": "O que você quer aprender?",
+    "subtitle": "Escolha até 3. Dá para mudar depois.",
+    "selectedCount": "{{count}} de {{max}} selecionados",
+    "tracks": {
+      "sql": {
+        "name": "SQL",
+        "pitch": "Tire respostas de qualquer banco de dados"
+      },
+      "python": {
+        "name": "Python",
+        "pitch": "Automatize tarefas e analise dados"
+      },
+      "excel": {
+        "name": "Excel",
+        "pitch": "Planilhas que trabalham por você"
+      },
+      "powerbi": {
+        "name": "Power BI",
+        "pitch": "Painéis que impressionam no trabalho"
+      },
+      "english": {
+        "name": "Inglês",
+        "pitch": "Converse no trabalho e em viagens"
+      },
+      "spanish": {
+        "name": "Espanhol",
+        "pitch": "Do dia a dia à reunião de trabalho"
+      },
+      "portuguese": {
+        "name": "Português",
+        "pitch": "Para viver, trabalhar e viajar no Brasil"
+      }
+    },
+    "soonHeading": "Em breve",
+    "soonLockAria": "Categoria em breve: {{category}}",
+    "soonJoined": "Na lista",
+    "soonCategories": {
+      "finance": "Finanças pessoais",
+      "marketing": "Marketing digital",
+      "ai": "IA no dia a dia",
+      "career": "Carreira",
+      "design": "Design"
+    },
+    "waitlistTitle": "Quer ser avisado quando abrir?",
+    "waitlistBody": "Estamos preparando {{category}} no mesmo formato interativo. Deixe seu interesse salvo e avisamos assim que liberar.",
+    "waitlistAlready": "Você já está na lista de {{category}}. Vamos te avisar assim que abrir.",
+    "waitlistCta": "Me avise",
+    "waitlistDone": "Anotado! Você está na lista de {{category}}.",
+    "mascotIdle": "Escolha pelo menos uma trilha para começar a acender o vilarejo.",
+    "mascotLimit": "Vamos focar em 3 primeiro?",
+    "mascotReactions": {
+      "sql": "Ótima escolha, dados mandam no mundo.",
+      "python": "Python abre portas — da automação à análise de dados.",
+      "excel": "Quem domina planilhas vira referência no time.",
+      "powerbi": "Painéis claros convencem qualquer sala.",
+      "english": "Olha o balão subindo — inglês te leva para o mundo.",
+      "spanish": "Ótima pedida! Espanhol conecta dezenas de países.",
+      "portuguese": "Português abre portas no trabalho e em viagens."
+    }
+  },
+  "goal": {
+    "title": "O que você quer conquistar?",
+    "options": {
+      "job": "Conseguir meu primeiro emprego na área",
+      "promotion": "Ser promovido(a)",
+      "career-change": "Mudar de carreira",
+      "studies": "Ir melhor nos estudos",
+      "travel": "Viajar e me comunicar",
+      "own-business": "Ter meu próprio negócio",
+      "curiosity": "Só curiosidade"
+    },
+    "detailLabel": "Quer contar mais? (opcional)",
+    "detailPlaceholder": "Ex.: quero ser analista de dados até junho",
+    "mascotIdle": "Saber aonde você quer chegar ajuda a ordenar suas trilhas.",
+    "mascotReactions": {
+      "job": "Meta clara! Vamos montar a ordem mais forte para o mercado.",
+      "promotion": "Foco em resultado prático no dia a dia do trabalho.",
+      "career-change": "Transição boa começa com passo firme e rotina curta.",
+      "studies": "Prática constante vence decoreba toda vez.",
+      "travel": "Vamos priorizar o que destrava conversas reais.",
+      "own-business": "Ferramentas certas economizam horas da sua semana.",
+      "curiosity": "Aprender por curiosidade costuma ser o jeito mais divertido."
+    }
+  },
+  "level": {
+    "title": "Quanto você já sabe de {{track}}?",
+    "options": {
+      "none": {
+        "label": "Nunca vi",
+        "desc": "Quero começar do zero, passo a passo"
+      },
+      "basic": {
+        "label": "Sei o básico",
+        "desc": "Já entendo a ideia, falta prática"
+      },
+      "intermediate": {
+        "label": "Uso no dia a dia",
+        "desc": "Quero ganhar velocidade e profundidade"
+      },
+      "advanced": {
+        "label": "Avançado",
+        "desc": "Busco desafios mais difíceis"
+      }
+    },
+    "placementCta": "Prefiro fazer um teste rápido (3 min)",
+    "placementHelper": "Se você já sabe, o teste libera as fases certas para você não perder tempo.",
+    "mascotIdle": "Sem pressão — começar do zero é tão bom quanto pular direto para a prática.",
+    "mascotReactions": {
+      "none": "Perfeito! Começamos sem jargão e com exemplos reais.",
+      "basic": "Ótimo ponto de partida para firmar a base rápido.",
+      "intermediate": "Boa! Vamos acelerar direto para casos de verdade.",
+      "advanced": "Gosto assim — desafios na medida para testar seu nível.",
+      "placement": "Combinado! Vamos preparar um teste rápido de {{track}}."
+    }
+  },
+  "pace": {
+    "title": "Quanto tempo por dia?",
+    "badgePopular": "Mais escolhido",
+    "options": {
+      "5": {
+        "minutes": "5 min",
+        "label": "Leve"
+      },
+      "10": {
+        "minutes": "10 min",
+        "label": "Regular"
+      },
+      "15": {
+        "minutes": "15 min",
+        "label": "Sério"
+      },
+      "20": {
+        "minutes": "20 min",
+        "label": "Intenso"
+      }
+    },
+    "projectionPrefix": "Em 30 dias: cerca de ",
+    "projectionSuffix": " lições e o Mundo 1 de {{track}} concluído",
+    "reminderHeading": "Quer um lembrete diário?",
+    "reminderTimeLabel": "Horário do lembrete",
+    "reminderEnable": "Ativar lembrete",
+    "reminderLater": "Agora não",
+    "reminderSaved": "Lembrete salvo para as {{time}}.",
+    "reminderDenied": "Notificações bloqueadas no navegador, mas salvamos o horário {{time}} no seu perfil.",
+    "reminderSkipped": "Tudo certo — você pode ativar depois no perfil.",
+    "mascotIdle": "Constância curta vence maratona de fim de semana.",
+    "mascotReactions": {
+      "5": "Cinco minutos por dia já mantêm a chama acesa.",
+      "10": "Dez minutos é o ponto ideal entre ritmo e constância.",
+      "15": "Ritmo firme! Você vai sentir a evolução já na primeira semana.",
+      "20": "Modo intenso ativado — o mapa vai voar."
+    }
+  },
+  "companion": {
+    "title": "Quem vai com você?",
+    "mascots": {
+      "rubi": {
+        "name": "Rubi",
+        "trait": "esperta e animada",
+        "quote": "Bora! Cada fase concluída merece comemoração."
+      },
+      "bento": {
+        "name": "Bento",
+        "trait": "calmo e detalhista",
+        "quote": "Passo a passo, com clareza, nada fica para trás."
+      },
+      "luna": {
+        "name": "Luna",
+        "trait": "direta e competitiva",
+        "quote": "Sem enrolação. Vamos bater sua meta todo dia."
+      }
+    },
+    "themeTitle": "Como você prefere o portal?",
+    "themes": {
+      "night": {
+        "name": "Noite",
+        "desc": "Lanterna âmbar e foco tranquilo"
+      },
+      "day": {
+        "name": "Dia",
+        "desc": "Pergaminho claro e leve"
+      }
+    },
+    "themeChangedNight": "Clima de noite aceso — confortável para estudar sem cansar a vista.",
+    "themeChangedDay": "Luz do dia ligada — limpo, claro e pronto para praticar."
+  },
+  "plan": {
+    "buildingTitle": "Montando sua trilha...",
+    "buildingMascot": "Só um instante — estou encaixando cada peça do seu mapa.",
+    "checklist": {
+      "interests": "Lendo seus interesses",
+      "level": "Ajustando ao seu nível",
+      "map": "Criando seu mapa"
+    },
+    "readyTitle": "{{name}}, sua trilha está pronta ✨",
+    "readyMascot": "Tudo pronto, {{name}}! Seu mapa já está esperando você.",
+    "orderLabel": "Ordem sugerida para sua meta",
+    "dailyGoal": "{{minutes}} min · {{xp}} XP por dia",
+    "firstPhaseLabel": "Sua primeira fase:",
+    "firstPhases": {
+      "sql": "Abrindo o Café",
+      "python": "Primeiro script na prática",
+      "excel": "Planilha viva sem fórmulas quebradas",
+      "powerbi": "Seu primeiro painel de impacto",
+      "english": "Primeiras conversas reais",
+      "spanish": "Apresentações e rotina real",
+      "portuguese": "Cumprimentos e situações do dia a dia"
+    },
+    "ctaPlacement": "Fazer o teste de nível",
+    "ctaStart": "Começar minha primeira lição"
+  },
+  "auth": {
+    "title": "Salve seu progresso para não perder sua ofensiva.",
+    "loginTitle": "Bom te ver de volta.",
+    "loginSub": "Entre para retomar seu mapa de onde parou.",
+    "google": "Continuar com Google",
+    "emailToggle": "Continuar com e-mail",
+    "emailLabel": "Seu e-mail",
+    "emailPlaceholder": "voce@exemplo.com",
+    "emailSend": "Enviar link mágico",
+    "emailInvalid": "Digite um e-mail válido para enviarmos o link.",
+    "guardianLabel": "E-mail de um responsável (opcional)",
+    "guardianPlaceholder": "responsavel@exemplo.com",
+    "guardianHint": "Opcional para quem tem 13–17 anos.",
+    "guardianInvalid": "Confira o e-mail do responsável ou deixe em branco.",
+    "later": "Agora não",
+    "legalPrefix": "Ao continuar, você aceita os ",
+    "terms": "Termos",
+    "legalAnd": " e a ",
+    "privacy": "Política de Privacidade",
+    "legalSuffix": "."
+  }
+}
