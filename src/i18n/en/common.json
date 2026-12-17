@@ -1,0 +1,97 @@
+{
+  "brand": "Trilha do Saber",
+  "nav": {
+    "home": "Home",
+    "tracks": "Tracks",
+    "practice": "Practice",
+    "profile": "Profile"
+  },
+  "actions": {
+    "continue": "Continue",
+    "start": "Start",
+    "back": "Back",
+    "close": "Close",
+    "save": "Save",
+    "notifyMe": "Notify me",
+    "change": "Change",
+    "later": "Not now"
+  },
+  "theme": {
+    "label": "Theme",
+    "night": "Night",
+    "day": "Day"
+  },
+  "locale": {
+    "label": "Language",
+    "pt": "Português",
+    "en": "English",
+    "es": "Español",
+    "detected": "We detected {{country}} · {{language}}."
+  },
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "stats": {
+    "streak": "Streak",
+    "streakDays_one": "{{count}} day in a row",
+    "streakDays_other": "{{count}} days in a row",
+    "xp": "Total XP"
+  },
+  "categories": {
+    "education": "Education",
+    "finance": "Personal finance",
+    "marketing": "Digital marketing",
+    "ai": "AI in everyday life",
+    "career": "Career",
+    "design": "Design",
+    "soon": "Coming soon"
+  },
+  "tracks": {
+    "sql": {
+      "name": "SQL",
+      "pitch": "Get answers from any database"
+    },
+    "python": {
+      "name": "Python",
+      "pitch": "Automate tasks and analyze data"
+    },
+    "excel": {
+      "name": "Excel",
+      "pitch": "Spreadsheets that work for you"
+    },
+    "powerbi": {
+      "name": "Power BI",
+      "pitch": "Dashboards that impress at work"
+    },
+    "english": {
+      "name": "English",
+      "pitch": "Talk at work and while traveling"
+    },
+    "spanish": {
+      "name": "Spanish",
+      "pitch": "From daily life to work meetings"
+    },
+    "portuguese": {
+      "name": "Portuguese",
+      "pitch": "To live, work and travel in Brazil"
+    }
+  },
+  "levels": {
+    "none": "Never seen it",
+    "basic": "I know the basics",
+    "intermediate": "I use it daily",
+    "advanced": "Advanced"
+  },
+  "placeholder": {
+    "onboarding": "Onboarding is being built. Meanwhile, create a test profile.",
+    "createTest": "Create test profile",
+    "soonPage": "This page arrives in the next delivery."
+  },
+  "legal": {
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "draft": "Draft for review."
+  }
+}

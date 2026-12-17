@@ -1,0 +1,6 @@
+.mascot { position: relative; display: inline-block; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35)); }
+.mascot-look { transform: translate(calc(var(--look-x, 0) * 4px), calc(var(--look-y, 0) * 3px)) rotate(calc(var(--look-x, 0) * 5deg)); transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.mascot-breathe { animation: mascot-breathe 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.mood-thinking .mascot-breathe { animation-duration: 4.5s; }
+@keyframes mascot-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, .975) translateY(1px); } }
+.mascot svg { display: block; }
