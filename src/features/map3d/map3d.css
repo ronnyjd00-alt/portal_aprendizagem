@@ -1,0 +1,405 @@
+/* Mapa 3D interativo — temas Noite e Dia com tokens CSS do portal */
+.m3d-page {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-0);
+  color: var(--text);
+}
+
+.m3d-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+/* ---------- HUD Superior ---------- */
+.m3d-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.m3d-hud-left,
+.m3d-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.m3d-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-1) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text);
+  font: 700 18px/1 var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.m3d-icon-btn:hover {
+  border-color: var(--accent);
+}
+
+.m3d-hud-title {
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--bg-1) 90%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.m3d-hud-title h1 {
+  font-size: clamp(15px, 1.9vw, 20px);
+  line-height: 1.2;
+}
+
+.m3d-pill {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.m3d-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-1) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font: 700 14px var(--font-body);
+  box-shadow: var(--shadow);
+}
+
+.m3d-stat-pill.streak {
+  color: var(--streak);
+}
+
+.m3d-stat-pill.xp {
+  color: var(--xp);
+}
+
+.m3d-theme-wrap {
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-1) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- HUD Inferior ---------- */
+.m3d-hud-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.m3d-presets,
+.m3d-review-dock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.m3d-presets .ui-chip {
+  min-height: 46px;
+  background: color-mix(in srgb, var(--bg-1) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Etiquetas 3D (drei Html) ---------- */
+.m3d-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: color-mix(in srgb, var(--bg-1) 95%, transparent);
+  color: var(--text);
+  font: 700 12.5px/1.1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.m3d-label:hover {
+  transform: translateY(-2px);
+}
+
+.m3d-label.state-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent), 0 8px 20px rgba(0, 0, 0, 0.38);
+}
+
+.m3d-label.state-done {
+  border-color: var(--primary);
+}
+
+.m3d-label.state-locked {
+  opacity: 0.8;
+}
+
+.m3d-label.boss {
+  border-color: var(--xp);
+}
+
+.m3d-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+.m3d-label.state-current .m3d-badge {
+  background: var(--accent);
+  color: var(--on-primary);
+}
+
+.m3d-label.state-done .m3d-badge {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.m3d-stars {
+  color: var(--primary);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* Etiqueta dos módulos futuros entre nuvens */
+.m3d-future-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-1) 82%, transparent);
+  border: 1px dashed var(--border);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+
+.m3d-future-tag strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 12.5px;
+}
+
+.m3d-future-tag small {
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+/* ---------- Tela de carregamento com Rubi ---------- */
+.m3d-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg-0) 92%, transparent);
+  backdrop-filter: blur(10px);
+  transition: opacity 0.25s ease;
+}
+
+.m3d-loader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.m3d-loader-card {
+  width: min(360px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 24px;
+  border-radius: var(--r-sheet);
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.m3d-loader-card .ui-progress {
+  width: 100%;
+}
+
+.m3d-loader-card p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.m3d-loader-pct {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- Sheet de Briefing da Fase ---------- */
+.m3d-brief {
+  display: grid;
+  gap: 16px;
+}
+
+.m3d-brief-head p {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.m3d-brief-section h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.m3d-objectives {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.m3d-sources {
+  padding: 10px 14px;
+  border-radius: var(--r-input);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.m3d-sources summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.m3d-sources ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.m3d-sources a {
+  color: var(--accent);
+}
+
+/* ---------- Fallback sem WebGL ---------- */
+.m3d-fallback {
+  height: 100%;
+  overflow-y: auto;
+  padding: 90px 18px 100px;
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  gap: 20px;
+}
+
+.m3d-fallback-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.m3d-fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.m3d-fallback-card {
+  display: grid;
+  gap: 10px;
+}
+
+.m3d-fallback-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.m3d-fallback-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .m3d-hud-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .m3d-hud-title {
+    padding: 6px 12px;
+  }
+
+  .m3d-stat-pill {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .m3d-icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .m3d-hud-bottom {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}

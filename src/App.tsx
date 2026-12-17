@@ -18,7 +18,7 @@ const Onboarding: ComponentType<OnboardingProps> = loadOnboarding
   ? lazy(() => loadOnboarding().then((m) => ({ default: m.Onboarding })))
   : OnboardingPlaceholder;
 
-const SqlGame = lazy(() => import('./features/sql-legacy/SqlGame').then((m) => ({ default: m.SqlGame })));
+const SqlMap3DPage = lazy(() => import('./features/map3d/SqlMap3DPage').then((m) => ({ default: m.SqlMap3DPage })));
 const DevUi = lazy(() => import('./features/dev/DevUi').then((m) => ({ default: m.DevUi })));
 
 export default function App() {
@@ -35,7 +35,7 @@ export default function App() {
         <Route path="/inicio" element={needsOnboarding(<Home />)} />
         <Route path="/trilhas" element={needsOnboarding(<TracksPage />)} />
         <Route path="/trilha/:id" element={needsOnboarding(<TrackPage />)} />
-        <Route path="/trilha/sql/mapa" element={<div className="legacy"><SqlGame onHome={() => navigate('/inicio')} /></div>} />
+        <Route path="/trilha/sql/mapa" element={<SqlMap3DPage onHome={() => navigate('/inicio')} />} />
         <Route path="/licao/:id" element={<Navigate to="/trilha/sql/mapa" replace />} />
         <Route path="/praticar" element={needsOnboarding(<PracticePage />)} />
         <Route path="/perfil" element={needsOnboarding(<ProfilePage />)} />
