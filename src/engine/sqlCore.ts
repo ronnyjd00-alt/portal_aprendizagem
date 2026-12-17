@@ -6,11 +6,17 @@ export interface QueryResult {
   rows: (string | number | null)[][];
 }
 
-export type RunOutcome = { ok: true; result: QueryResult } | { ok: false; error: string };
+/** Mensagem traduzível: a chave fica em src/i18n (sql.*). */
+export interface Msg {
+  key: 'sql.empty' | 'sql.readOnly' | 'sql.noColumn' | 'sql.noTable' | 'sql.syntax' | 'sql.incomplete' | 'sql.aggregate' | 'sql.ambiguous' | 'sql.raw' | 'sql.cols' | 'sql.rows' | 'sql.order' | 'sql.values';
+  vars?: Record<string, string | number>;
+}
+
+export type RunOutcome = { ok: true; result: QueryResult } | { ok: false; error: Msg };
 
 export type CheckOutcome =
   | { correct: true; result: QueryResult }
-  | { correct: false; result?: QueryResult; reason: string };
+  | { correct: false; result?: QueryResult; reason: Msg };
 
 const BLOCKED = /(^|;)\s*(insert|update|delete|drop|alter|create|attach|detach|pragma|vacuum|replace)\b/i;
 
@@ -23,9 +29,9 @@ export function freshDb(SQL: SqlJsStatic, setupSql: string): Database {
 /** Executa uma consulta num banco novo (o aluno nunca "estraga" os dados). */
 export function runQuery(SQL: SqlJsStatic, setupSql: string, query: string): RunOutcome {
   const trimmed = query.trim();
-  if (!trimmed) return { ok: false, error: 'Escreva uma consulta antes de executar.' };
+  if (!trimmed) return { ok: false, error: { key: 'sql.empty' } };
   if (BLOCKED.test(stripStrings(trimmed))) {
-    return { ok: false, error: 'Neste mundo usamos só consultas de leitura (SELECT). Comandos que alteram dados chegam no Mundo 4!' };
+    return { ok: false, error: { key: 'sql.readOnly' } };
   }
   const db = freshDb(SQL, setupSql);
   try {
@@ -34,7 +40,7 @@ export function runQuery(SQL: SqlJsStatic, setupSql: string, query: string): Run
     const last = res[res.length - 1];
     return { ok: true, result: { columns: last.columns, rows: last.values as QueryResult['rows'] } };
   } catch (e) {
-    return { ok: false, error: friendlyError(String((e as Error).message ?? e)) };
+    return { ok: false, error: friendlyError(String((e as Error).message ?? e), tablesOf(setupSql)) };
   } finally {
     db.close();
   }
@@ -58,14 +64,14 @@ export function compareResults(got: QueryResult, expected: QueryResult, ordered:
     return {
       correct: false,
       result: got,
-      reason: `Sua consulta trouxe ${got.columns.length} coluna(s), mas o desafio pede ${expected.columns.length}: ${expected.columns.join(', ')}.`,
+      reason: { key: 'sql.cols', vars: { got: got.columns.length, exp: expected.columns.length, names: expected.columns.join(', ') } },
     };
   }
   if (got.rows.length !== expected.rows.length) {
     return {
       correct: false,
       result: got,
-      reason: `Vieram ${got.rows.length} linha(s), mas o esperado são ${expected.rows.length}. Confira o filtro.`,
+      reason: { key: 'sql.rows', vars: { got: got.rows.length, exp: expected.rows.length } },
     };
   }
   const a = got.rows.map(rowKey);
@@ -76,13 +82,11 @@ export function compareResults(got: QueryResult, expected: QueryResult, ordered:
       return {
         correct: false,
         result: got,
-        reason: sameSet
-          ? 'Os dados estão certos, mas a ordem não. Confira o ORDER BY (ASC ou DESC?).'
-          : 'Algumas linhas têm valores diferentes do esperado. Confira as colunas e o filtro.',
+        reason: { key: sameSet ? 'sql.order' : 'sql.values' },
       };
     }
   } else if ([...a].sort().join('|') !== [...b].sort().join('|')) {
-    return { correct: false, result: got, reason: 'Algumas linhas têm valores diferentes do esperado. Confira as colunas e o filtro.' };
+    return { correct: false, result: got, reason: { key: 'sql.values' } };
   }
   return { correct: true, result: got };
 }
@@ -91,18 +95,22 @@ export function checkQuery(SQL: SqlJsStatic, setupSql: string, query: string, so
   const mine = runQuery(SQL, setupSql, query);
   if (!mine.ok) return { correct: false, reason: mine.error };
   const official = runQuery(SQL, setupSql, solution);
-  if (!official.ok) throw new Error(`Solução oficial inválida: ${official.error}`);
+  if (!official.ok) throw new Error(`Solução oficial inválida: ${JSON.stringify(official.error)}`);
   return compareResults(mine.result, official.result, ordered);
 }
 
-/** Traduz os erros do SQLite para algo acolhedor e acionável. */
-export function friendlyError(msg: string): string {
+function tablesOf(setupSql: string): string {
+  return [...setupSql.matchAll(/CREATE TABLE (\w+)/gi)].map((m) => m[1]).join(', ');
+}
+
+/** Converte os erros do SQLite em mensagens acolhedoras e acionáveis (texto em src/i18n). */
+export function friendlyError(msg: string, tables = ''): Msg {
   let m: RegExpMatchArray | null;
-  if ((m = msg.match(/no such column: (.+)/))) return `A coluna "${m[1]}" não existe. Confira o nome (sem acento? singular ou plural?) na aba Tabelas.`;
-  if ((m = msg.match(/no such table: (.+)/))) return `A tabela "${m[1]}" não existe. As tabelas são: clientes, produtos e pedidos.`;
-  if ((m = msg.match(/near "(.+?)": syntax error/))) return `Erro de sintaxe perto de "${m[1]}". Falta uma vírgula, aspas ou alguma palavra está no lugar errado?`;
-  if (/incomplete input/.test(msg)) return 'A consulta parece incompleta. Faltou fechar aspas ou parênteses?';
-  if (/misuse of aggregate/.test(msg)) return 'Funções como COUNT e SUM não podem ir no WHERE. Para filtrar grupos, use HAVING.';
-  if (/ambiguous column/.test(msg)) return 'Essa coluna existe em mais de uma tabela. Diga de qual tabela ela é (ex.: clientes.id).';
-  return `O banco respondeu: ${msg}`;
+  if ((m = msg.match(/no such column: (.+)/))) return { key: 'sql.noColumn', vars: { x: m[1] } };
+  if ((m = msg.match(/no such table: (.+)/))) return { key: 'sql.noTable', vars: { x: m[1], tables } };
+  if ((m = msg.match(/near "(.+?)": syntax error/))) return { key: 'sql.syntax', vars: { x: m[1] } };
+  if (/incomplete input/.test(msg)) return { key: 'sql.incomplete' };
+  if (/misuse of aggregate/.test(msg)) return { key: 'sql.aggregate' };
+  if (/ambiguous column/.test(msg)) return { key: 'sql.ambiguous' };
+  return { key: 'sql.raw', vars: { x: msg } };
 }

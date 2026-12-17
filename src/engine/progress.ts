@@ -31,6 +31,8 @@ export interface Progress {
   freezes: number; // "protetor de ofensiva": salva 1 dia perdido
   stars: Record<string, number>; // lessonId -> 0..3
   review: ReviewItem[];
+  placedOut: string[]; // lições dominadas no teste de nível
+  reviewsDone: number;
 }
 
 export function today(d = new Date()): string {
@@ -63,6 +65,8 @@ export function emptyProgress(): Progress {
     freezes: 1,
     stars: {},
     review: [],
+    placedOut: [],
+    reviewsDone: 0,
   };
 }
 
@@ -150,4 +154,50 @@ export function saveProgress(p: Progress) {
   } catch {
     /* modo privado: segue sem salvar */
   }
+}
+
+// ---------- nível do jogador e conquistas ----------
+
+/** XP acumulado necessário para chegar ao nível L (1, 2, 3...): 0, 100, 300, 600, 1000... */
+export function xpForLevel(level: number): number {
+  return 50 * level * (level - 1);
+}
+
+export function levelOf(xp: number): { level: number; into: number; span: number } {
+  let level = 1;
+  while (xp >= xpForLevel(level + 1)) level++;
+  const base = xpForLevel(level);
+  return { level, into: xp - base, span: xpForLevel(level + 1) - base };
+}
+
+export type AchievementId = 'first' | 'perfect' | 'streak3' | 'streak7' | 'xp500' | 'boss' | 'review';
+export const ACHIEVEMENTS: { id: AchievementId; icon: string }[] = [
+  { id: 'first', icon: '🌱' },
+  { id: 'perfect', icon: '💎' },
+  { id: 'streak3', icon: '🔥' },
+  { id: 'streak7', icon: '🛡️' },
+  { id: 'xp500', icon: '⚡' },
+  { id: 'boss', icon: '👑' },
+  { id: 'review', icon: '🐘' },
+];
+
+export function unlockedAchievements(p: Progress, bossLessonIds: string[]): Set<AchievementId> {
+  const stars = Object.values(p.stars);
+  const out = new Set<AchievementId>();
+  if (stars.some((s) => s > 0)) out.add('first');
+  if (stars.some((s) => s === 3)) out.add('perfect');
+  if (p.bestStreak >= 3) out.add('streak3');
+  if (p.bestStreak >= 7) out.add('streak7');
+  if (p.xpTotal >= 500) out.add('xp500');
+  if (bossLessonIds.some((id) => (p.stars[id] ?? 0) > 0)) out.add('boss');
+  if (p.reviewsDone > 0) out.add('review');
+  return out;
+}
+
+/** Últimos N dias (do mais antigo para hoje) com o XP de cada um. */
+export function lastDays(p: Progress, n: number, day = today()): { day: string; xp: number }[] {
+  return Array.from({ length: n }, (_, i) => {
+    const d = addDays(day, i - (n - 1));
+    return { day: d, xp: p.xpByDay[d] ?? 0 };
+  });
 }

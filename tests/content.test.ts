@@ -64,17 +64,17 @@ describe('corretor', () => {
   it('acusa número de colunas errado', () => {
     const r = checkQuery(SQL, DATASET_SQL, 'SELECT * FROM clientes', 'SELECT nome FROM clientes');
     expect(r.correct).toBe(false);
-    if (!r.correct) expect(r.reason).toMatch(/coluna/);
+    if (!r.correct) expect(r.reason.key).toBe('sql.cols');
   });
   it('acusa ordem errada quando a ordem importa', () => {
     const r = checkQuery(SQL, DATASET_SQL, 'SELECT nome, preco FROM produtos ORDER BY preco ASC', 'SELECT nome, preco FROM produtos ORDER BY preco DESC', true);
     expect(r.correct).toBe(false);
-    if (!r.correct) expect(r.reason).toMatch(/ordem/);
+    if (!r.correct) expect(r.reason.key).toBe('sql.order');
   });
   it('traduz erros e bloqueia comandos que alteram dados', () => {
     const a = runQuery(SQL, DATASET_SQL, 'SELECT nomee FROM clientes');
     expect(a.ok).toBe(false);
-    if (!a.ok) expect(a.error).toMatch(/não existe/);
+    if (!a.ok) expect(a.error.key).toBe('sql.noColumn');
     const b = runQuery(SQL, DATASET_SQL, 'DELETE FROM clientes');
     expect(b.ok).toBe(false);
     const c = runQuery(SQL, DATASET_SQL, "SELECT replace(nome, 'a', 'o') FROM clientes");

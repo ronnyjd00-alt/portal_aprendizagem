@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { isGraded, type Step } from '../content/types';
 import { XP, comboBonus } from '../engine/progress';
 import { sfx } from '../engine/sfx';
-import { Fox, FoxSays } from './Fox';
+import { Mascot } from './Mascot';
+import { MascotSays } from './MascotSays';
+import { useApp } from '../context';
 import { rich } from './RichText';
 import { BuildView, ChoiceView, ConceptView, SqlView, type Report } from './Steps';
 
@@ -31,6 +33,7 @@ export function LessonPlayer({
   mode: 'lesson' | 'review';
   events: PlayerEvents;
 }) {
+  const { t, mascot } = useApp();
   const [queue, setQueue] = useState<QueueItem[]>(items);
   const [idx, setIdx] = useState(0);
   const [report, setReport] = useState<Report | null>(null);
@@ -102,23 +105,23 @@ export function LessonPlayer({
   return (
     <div className="player">
       <header className="player-top">
-        <button className="icon-btn" onClick={events.onExit} aria-label="Sair">✕</button>
+        <button className="icon-btn" onClick={events.onExit} aria-label={t('common.close')}>✕</button>
         <div className="bar"><div className="bar-fill" style={{ width: `${pct}%` }} /></div>
         <div className={`combo ${combo >= 2 ? 'on' : ''} ${comboFlash ? 'flash' : ''}`}>🔥 x{combo}</div>
       </header>
-      <div className="player-title muted small">{mode === 'review' ? '🔁 Revisão do dia' : title}</div>
+      <div className="player-title muted small">{mode === 'review' ? `🔁 ${t('lesson.review')}` : title}</div>
 
       <main className="player-body" key={`${idx}-${step.id}`}>
-        {item.requeued && <div className="badge again">↩️ De novo, agora você consegue!</div>}
-        {step.kind === 'intro' && <FoxSays text={step.fox} size={110} />}
+        {item.requeued && <div className="badge again">↩️ {t('lesson.again')}</div>}
+        {step.kind === 'intro' && <MascotSays text={step.fox} size={110} auto />}
         {step.kind === 'concept' && <ConceptView step={step} />}
         {(step.kind === 'choice' || step.kind === 'mistake') && <ChoiceView step={step} locked={locked} onReport={onReport} />}
         {step.kind === 'build' && <BuildView step={step} locked={locked} onReport={onReport} />}
         {step.kind === 'sql' && <SqlView step={step} locked={locked} onReport={onReport} />}
         {step.kind === 'recap' && (
           <div className="recap">
-            <Fox mood="celebrate" size={90} />
-            <h2>O que você aprendeu</h2>
+            <Mascot id={mascot} mood="celebrate" size={90} />
+            <h2>{t('lesson.learned')}</h2>
             <ul>{step.points.map((p, i) => <li key={i}>{rich(p)}</li>)}</ul>
           </div>
         )}
@@ -127,7 +130,7 @@ export function LessonPlayer({
       {!isGraded(step) && (
         <footer className="player-foot">
           <button className="btn primary wide" onClick={() => { sfx('tap'); next(); }}>
-            {idx + 1 >= total ? 'Concluir' : 'Continuar'}
+            {idx + 1 >= total ? t('common.finish') : t('common.continue')}
           </button>
         </footer>
       )}
@@ -135,16 +138,16 @@ export function LessonPlayer({
       {report && (
         <div className={`sheet ${report.correct ? 'ok' : 'bad'}`} role="status">
           <div className="sheet-inner">
-            <Fox mood={report.correct ? 'celebrate' : 'thinking'} size={56} />
+            <Mascot id={mascot} mood={report.correct ? 'celebrate' : 'thinking'} size={56} />
             <div className="sheet-text">
-              <strong>{report.correct ? pickPraise() : report.retryable ? 'Quase lá!' : 'Ainda não…'}</strong>
+              <strong>{report.correct ? pick(t('lesson.praise')) : report.retryable ? t('lesson.almost') : t('lesson.notYet')}</strong>
               {report.message.split('\n').map((l, i) => <p key={i}>{rich(l)}</p>)}
             </div>
           </div>
           {report.retryable && !report.correct ? (
-            <button className="btn wide" onClick={() => setReport(null)}>Tentar de novo</button>
+            <button className="btn wide" onClick={() => setReport(null)}>{t('common.tryAgain')}</button>
           ) : (
-            <button className={`btn wide ${report.correct ? 'primary' : 'danger'}`} onClick={next}>Continuar</button>
+            <button className={`btn wide ${report.correct ? 'primary' : 'danger'}`} onClick={next}>{t('common.continue')}</button>
           )}
         </div>
       )}
@@ -152,7 +155,7 @@ export function LessonPlayer({
   );
 }
 
-const PRAISE = ['Mandou bem!', 'Isso aí!', 'Perfeito!', 'Arrasou!', 'Show!', 'Na mosca!'];
-function pickPraise() {
-  return PRAISE[Math.floor(Math.random() * PRAISE.length)];
+function pick(list: string) {
+  const items = list.split('|');
+  return items[Math.floor(Math.random() * items.length)];
 }

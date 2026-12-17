@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { World } from '../content/types';
-import { Fox } from './Fox';
+import { Mascot } from './Mascot';
+import { useApp } from '../context';
 
 // Mapa do mundo desenhado em SVG: caminho sinuoso, cenário e fases por cima.
 // Para trocar o visual por uma ilustração gerada por IA, basta pôr a imagem em <image> no fundo;
@@ -24,16 +25,22 @@ function rand(seed: number) {
 export function WorldMap({
   world,
   stars,
+  placedOut = [],
   onPlay,
 }: {
   world: World;
   stars: Record<string, number>;
+  placedOut?: string[];
   onPlay: (levelIndex: number) => void;
 }) {
+  const { t, mascot } = useApp();
   const n = world.levels.length;
   const H = TOP + (n - 1) * GAP + 180;
   const pts = world.levels.map((_, i) => nodePos(i, n));
-  const done = (i: number) => (world.levels[i].lesson ? (stars[world.levels[i].lesson!.id] ?? 0) > 0 : false);
+  const done = (i: number) => {
+    const l = world.levels[i].lesson;
+    return l ? (stars[l.id] ?? 0) > 0 || placedOut.includes(l.id) : false;
+  };
   const unlocked = (i: number) => i === 0 || done(i - 1);
   const current = world.levels.findIndex((l, i) => unlocked(i) && !done(i) && l.lesson);
   const scroller = useRef<HTMLDivElement>(null);
@@ -224,7 +231,7 @@ export function WorldMap({
               transform={`translate(${p.x} ${p.y})`}
               onClick={() => isOpen && onPlay(i)}
               role="button"
-              aria-label={`Fase ${lvl.number}: ${lvl.title}${isOpen ? '' : ' (bloqueada)'}`}
+              aria-label={`${t('map.level', { n: lvl.number })}: ${lvl.title}${isOpen ? '' : ` (${t('map.locked')})`}`}
               tabIndex={isOpen ? 0 : -1}
               onKeyDown={(e) => e.key === 'Enter' && isOpen && onPlay(i)}
             >
@@ -251,7 +258,7 @@ export function WorldMap({
                 </text>
               </g>
               {!lvl.lesson && (
-                <text y={r + 44} textAnchor="middle" fontSize="10" fill="#fff" fontWeight="700">em construção</text>
+                <text y={r + 44} textAnchor="middle" fontSize="10" fill="#fff" fontWeight="700">{t('map.building')}</text>
               )}
             </g>
           );
@@ -259,7 +266,7 @@ export function WorldMap({
 
         {current >= 0 && (
           <foreignObject x={pts[current].x + (pts[current].x > W / 2 ? -130 : 45)} y={pts[current].y - 60} width="90" height="90">
-            <div className="map-fox"><Fox size={80} /></div>
+            <div className="map-fox"><Mascot id={mascot} size={80} /></div>
           </foreignObject>
         )}
       </svg>

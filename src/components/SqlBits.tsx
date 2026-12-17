@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { QueryResult } from '../engine/sqlCore';
+import { useApp } from '../context';
 import { run, tablePreview } from '../engine/sql';
 import { TABLE_NAMES } from '../content/sql/dataset';
 
 export function ResultTable({ result, max = 20 }: { result: QueryResult; max?: number }) {
-  if (result.columns.length === 0) return <p className="muted">A consulta rodou, mas não devolveu linhas.</p>;
+  const { t } = useApp();
+  if (result.columns.length === 0) return <p className="muted">{t('step.noRows')}</p>;
   const rows = result.rows.slice(0, max);
   return (
     <div className="result-wrap">
@@ -25,7 +27,8 @@ export function ResultTable({ result, max = 20 }: { result: QueryResult; max?: n
         </tbody>
       </table>
       <p className="muted small">
-        {result.rows.length} linha(s){result.rows.length > max ? `, mostrando ${max}` : ''}
+        {t('step.rows', { n: result.rows.length })}
+        {result.rows.length > max ? t('step.rowsShown', { n: max }) : ''}
       </p>
     </div>
   );
@@ -55,20 +58,21 @@ function highlight(code: string) {
 
 /** Exemplo do conceito: o aluno toca em Executar e vê o resultado real. */
 export function RunnableExample({ code }: { code: string }) {
+  const { t } = useApp();
   const [res, setRes] = useState<QueryResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
   return (
     <div className="example">
       <div className="example-head">
-        <span>Exemplo</span>
+        <span>{t('step.example')}</span>
         <button
           className="btn small"
           onClick={async () => {
             const r = await run(code);
-            if (r.ok) { setRes(r.result); setErr(null); } else setErr(r.error);
+            if (r.ok) { setRes(r.result); setErr(null); } else setErr(t(r.error.key, r.error.vars));
           }}
         >
-          ▶ Executar
+          ▶ {t('step.run')}
         </button>
       </div>
       <SqlCode code={code} />
@@ -80,6 +84,7 @@ export function RunnableExample({ code }: { code: string }) {
 
 /** Gaveta com as tabelas do café, para o aluno consultar nomes de colunas e valores. */
 export function TablesDrawer() {
+  const { t } = useApp();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<string>(TABLE_NAMES[0]);
   const [data, setData] = useState<QueryResult | null>(null);
@@ -90,7 +95,7 @@ export function TablesDrawer() {
   return (
     <div className="drawer">
       <button className="link-btn" onClick={() => setOpen(!open)}>
-        📋 {open ? 'Esconder tabelas' : 'Ver tabelas do café'}
+        📋 {open ? t('step.hideTables') : t('step.tables')}
       </button>
       {open && (
         <div className="drawer-body">
@@ -109,6 +114,7 @@ export function TablesDrawer() {
 }
 
 export function SqlEditor({ value, onChange, onRun }: { value: string; onChange: (v: string) => void; onRun: () => void }) {
+  const { t } = useApp();
   const ref = useRef<HTMLTextAreaElement>(null);
   return (
     <div className="editor">
@@ -118,14 +124,14 @@ export function SqlEditor({ value, onChange, onRun }: { value: string; onChange:
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        placeholder="Escreva sua consulta aqui…"
+        placeholder={t('step.placeholder')}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onRun(); }
         }}
         rows={4}
       />
-      <div className="kbd-hint muted small">Ctrl + Enter executa</div>
+      <div className="kbd-hint muted small">{t('step.ctrlEnter')}</div>
     </div>
   );
 }

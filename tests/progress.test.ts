@@ -50,3 +50,27 @@ describe('estrelas e combo', () => {
     expect(comboBonus(4)).toBe(0);
   });
 });
+
+import { levelOf, xpForLevel, unlockedAchievements, lastDays } from '../src/engine/progress';
+describe('nível e conquistas', () => {
+  it('curva de níveis', () => {
+    expect(xpForLevel(1)).toBe(0);
+    expect(xpForLevel(2)).toBe(100);
+    expect(levelOf(0).level).toBe(1);
+    expect(levelOf(99).level).toBe(1);
+    expect(levelOf(100).level).toBe(2);
+    expect(levelOf(350)).toEqual({ level: 3, into: 50, span: 300 });
+  });
+  it('conquistas', () => {
+    const p = { ...emptyProgress(), stars: { a: 3, boss: 1 }, bestStreak: 3, xpTotal: 10 };
+    const got = unlockedAchievements(p, ['boss']);
+    expect([...got].sort()).toEqual(['boss', 'first', 'perfect', 'streak3']);
+  });
+  it('últimos dias', () => {
+    const p = { ...emptyProgress(), xpByDay: { '2026-12-17': 40 } };
+    const d = lastDays(p, 7, '2026-12-17');
+    expect(d).toHaveLength(7);
+    expect(d[6]).toEqual({ day: '2026-12-17', xp: 40 });
+    expect(d[0].day).toBe('2026-12-11');
+  });
+});

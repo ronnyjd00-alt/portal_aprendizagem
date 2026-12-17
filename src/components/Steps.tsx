@@ -5,6 +5,7 @@ import { check, run } from '../engine/sql';
 import { rich } from './RichText';
 import { ResultTable, RunnableExample, SqlCode, SqlEditor, TablesDrawer } from './SqlBits';
 import { sfx } from '../engine/sfx';
+import { useApp } from '../context';
 
 export interface Report {
   correct: boolean;
@@ -14,13 +15,14 @@ export interface Report {
 }
 
 export function ConceptView({ step }: { step: ConceptStep }) {
+  const { t } = useApp();
   return (
     <div className="concept">
       <h2>{step.title}</h2>
       {step.body.map((p, i) => <p key={i}>{rich(p)}</p>)}
       {step.syntax && (
         <div className="syntax">
-          <span className="label">Sintaxe</span>
+          <span className="label">{t('step.syntax')}</span>
           <SqlCode code={step.syntax} />
         </div>
       )}
@@ -51,13 +53,14 @@ export function ChoiceView({
   locked: boolean;
   onReport: (r: Report) => void;
 }) {
+  const { t } = useApp();
   const options = useMemo(() => shuffle(step.options, step.id), [step]);
   const [sel, setSel] = useState<number | null>(null);
   const question = step.kind === 'choice' ? step.question : step.prompt;
   const code = step.kind === 'choice' ? step.code : step.wrongCode;
   return (
     <div className="choice">
-      {step.kind === 'mistake' && <span className="badge warn">🔍 Erro comum</span>}
+      {step.kind === 'mistake' && <span className="badge warn">🔍 {t('step.mistake')}</span>}
       <h2>{rich(question)}</h2>
       {code && <SqlCode code={code} />}
       <div className="options">
@@ -78,16 +81,17 @@ export function ChoiceView({
         onClick={() => {
           const o = options[sel!];
           const right = options.find((x) => x.correct)!;
-          onReport({ correct: !!o.correct, message: o.correct ? o.why : `${o.why} Resposta: ${right.text}` });
+          onReport({ correct: !!o.correct, message: o.correct ? o.why : `${o.why}\n${t('lesson.answer', { a: right.text })}` });
         }}
       >
-        Verificar
+        {t('common.check')}
       </button>
     </div>
   );
 }
 
 export function BuildView({ step, locked, onReport }: { step: BuildStep; locked: boolean; onReport: (r: Report) => void }) {
+  const { t } = useApp();
   const bank = useMemo(
     () => shuffle([...step.answer, ...(step.distractors ?? [])].map((t, i) => ({ t, i })), step.id),
     [step],
@@ -96,10 +100,10 @@ export function BuildView({ step, locked, onReport }: { step: BuildStep; locked:
   const built = picked.map((i) => bank.find((b) => b.i === i)!.t);
   return (
     <div className="build">
-      <span className="badge">🧩 Monte a consulta</span>
+      <span className="badge">🧩 {t('step.build')}</span>
       <h2>{rich(step.prompt)}</h2>
       <div className="build-line">
-        {built.length === 0 && <span className="muted">Toque nos blocos abaixo, na ordem certa</span>}
+        {built.length === 0 && <span className="muted">{t('step.buildEmpty')}</span>}
         {picked.map((i, pos) => (
           <button key={i} className="token placed" disabled={locked} onClick={() => setPicked(picked.filter((_, p) => p !== pos))}>
             {bank.find((b) => b.i === i)!.t}
@@ -123,16 +127,17 @@ export function BuildView({ step, locked, onReport }: { step: BuildStep; locked:
         disabled={picked.length === 0 || locked}
         onClick={() => {
           const ok = built.join(' ') === step.answer.join(' ');
-          onReport({ correct: ok, message: ok ? step.explain : `${step.explain} Resposta: ${step.answer.join(' ')}` });
+          onReport({ correct: ok, message: ok ? step.explain : `${step.explain}\n${t('lesson.answer', { a: step.answer.join(' ') })}` });
         }}
       >
-        Verificar
+        {t('common.check')}
       </button>
     </div>
   );
 }
 
 export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boolean; onReport: (r: Report) => void }) {
+  const { t } = useApp();
   const [code, setCode] = useState(step.starter ?? '');
   const [res, setRes] = useState<QueryResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -141,7 +146,7 @@ export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boo
 
   const doRun = async () => {
     const r = await run(code);
-    if (r.ok) { setRes(r.result); setErr(null); } else { setErr(r.error); setRes(null); }
+    if (r.ok) { setRes(r.result); setErr(null); } else { setErr(t(r.error.key, r.error.vars)); setRes(null); }
   };
 
   const doCheck = async () => {
@@ -151,13 +156,13 @@ export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boo
       if (r.correct) {
         setRes(r.result);
         setErr(null);
-        onReport({ correct: true, message: 'Resultado igual ao esperado. Consulta aprovada! ✅' });
+        onReport({ correct: true, message: t('step.approved') });
       } else {
         if (r.result) setRes(r.result);
         const n = fails + 1;
         setFails(n);
         const hint = step.hints[Math.min(n - 1, step.hints.length - 1)];
-        onReport({ correct: false, retryable: true, message: `${r.reason}${hint ? `\n💡 Dica: ${hint}` : ''}` });
+        onReport({ correct: false, retryable: true, message: `${t(r.reason.key, r.reason.vars)}${hint ? `\n${t('step.hint', { h: hint })}` : ''}` });
       }
     } finally {
       setBusy(false);
@@ -166,13 +171,13 @@ export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boo
 
   return (
     <div className="sqlstep">
-      <span className="badge code">⌨️ Escreva SQL</span>
+      <span className="badge code">⌨️ {t('step.sql')}</span>
       <h2>{rich(step.prompt)}</h2>
       <TablesDrawer />
       <SqlEditor value={code} onChange={setCode} onRun={doRun} />
       <div className="row">
-        <button className="btn" onClick={doRun} disabled={locked}>▶ Executar</button>
-        <button className="btn primary" onClick={doCheck} disabled={locked || busy || !code.trim()}>Verificar</button>
+        <button className="btn" onClick={doRun} disabled={locked}>▶ {t('step.run')}</button>
+        <button className="btn primary" onClick={doCheck} disabled={locked || busy || !code.trim()}>{t('common.check')}</button>
       </div>
       {fails >= 2 && !locked && (
         <button
@@ -182,11 +187,11 @@ export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boo
             onReport({
               correct: false,
               revealed: true,
-              message: `Sem problema, faz parte! Leia a solução com calma:\n${step.solution}\nEsse exercício volta no fim da lição para você fazer sozinho.`,
+              message: t('step.solutionMsg', { s: step.solution }),
             });
           }}
         >
-          👀 Ver solução
+          👀 {t('step.showSolution')}
         </button>
       )}
       {err && <p className="error">{err}</p>}

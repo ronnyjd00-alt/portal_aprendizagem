@@ -29,7 +29,7 @@ const l1: Lesson = {
     {
       kind: 'intro',
       id: 'i',
-      fox: 'Oi! Eu sou a Rubi 🦊 e acabei de herdar um café. Os dados dele estão num banco de dados, e eu preciso da sua ajuda para entender o que tem lá. Bora?',
+      fox: 'Acabei de herdar um café! Os dados dele estão num banco de dados, e eu preciso da sua ajuda para entender o que tem lá. Bora?',
     },
     {
       kind: 'concept',
