@@ -122,10 +122,10 @@ function baseTerrainHeight(x: number, z: number): number {
     h = THREE.MathUtils.lerp(h, 2.35, t);
   }
 
-  const cafeDist = Math.hypot(x + 7.4, z - 11.2);
-  if (cafeDist < 3.6) {
-    const t = 1 - THREE.MathUtils.smoothstep(cafeDist, 1.4, 3.6);
-    h = THREE.MathUtils.lerp(h, 0.55, t);
+  const cafeDist = Math.hypot(x + 9.4, z - 10.6);
+  if (cafeDist < 3.8) {
+    const t = 1 - THREE.MathUtils.smoothstep(cafeDist, 1.5, 3.8);
+    h = THREE.MathUtils.lerp(h, 0.56, t);
   }
 
   const rDist = Math.abs(z - riverCenterZ(x));
@@ -248,9 +248,10 @@ export function buildValleyScenery(): ValleyScenery {
   const isReserved = (x: number, z: number, pad = 2.0): boolean => {
     if (Math.abs(z - riverCenterZ(x)) < riverHalfWidth(x) + 1.0) return true;
     if (distanceToTrail(x, z) < pad) return true;
-    if (Math.hypot(x + 7.8, z - 11.2) < 3.6) return true;
-    if (Math.hypot(x - 0.6, z + 14.0) < 4.4) return true;
-    if (Math.hypot(x - 4.8, z - 10.0) < 2.2) return true;
+    if (PHASE_COORDS.some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.4)) return true;
+    if (Math.hypot(x + 9.4, z - 10.6) < 4.2) return true;
+    if (Math.hypot(x - 0.6, z + 14.8) < 4.6) return true;
+    if (Math.hypot(x - 7.4, z - 5.2) < 2.2) return true;
     return false;
   };
 
@@ -357,12 +358,14 @@ export function buildValleyScenery(): ValleyScenery {
     [-1.1, -11.2],
     [2.3, -11.2],
   ];
-  const lanterns: PropPlacement[] = lanternCoords.map(([x, z], idx) => ({
-    model: '/models/lantern.glb',
-    position: [x, terrainHeight(x, z) - 0.04, z],
-    rotationY: idx * 0.9,
-    scale: 1.05,
-  }));
+  const lanterns: PropPlacement[] = lanternCoords
+    .filter(([x, z]) => !PHASE_COORDS.some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.05))
+    .map(([x, z], idx) => ({
+      model: '/models/lantern.glb',
+      position: [x, terrainHeight(x, z) - 0.04, z],
+      rotationY: idx * 0.9,
+      scale: 1.05,
+    }));
 
   const lilies: PropPlacement[] = [-10, -7.2, -4.5, 3.8, 6.4, 9.2, 12.1].map((x, idx) => {
     const z = riverCenterZ(x) + (idx % 2 === 0 ? -0.45 : 0.48);

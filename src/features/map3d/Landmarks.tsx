@@ -6,23 +6,23 @@ import { riverCenterZ, terrainHeight } from './layout';
 /** Marcos arquitetônicos montados exclusivamente com modelos GLB prontos (Kenney Fantasy Town, Castle e Nature Kits). */
 export function ValleyLandmarks({ theme }: { theme: Theme }) {
   const positions = useMemo(() => {
-    const cafeX = -7.8;
-    const cafeZ = 11.4;
+    const cafeX = -9.4;
+    const cafeZ = 10.6;
     const cafeY = terrainHeight(cafeX, cafeZ);
 
     const bridgeX = -0.2;
     const bridgeZ = riverCenterZ(bridgeX);
 
     const castleX = 0.6;
-    const castleZ = -14.2;
+    const castleZ = -14.8;
     const castleY = terrainHeight(castleX, castleZ);
 
     const archX = -0.85;
     const archZ = -5.0;
     const archY = terrainHeight(archX, archZ);
 
-    const campX = 5.4;
-    const campZ = 4.9;
+    const campX = 7.4;
+    const campZ = 5.2;
     const campY = terrainHeight(campX, campZ);
 
     const fountainX = -4.0;
@@ -50,9 +50,9 @@ export function ValleyLandmarks({ theme }: { theme: Theme }) {
         <GlbModel url="/models/house-wall-window.glb" position={[0.5, 0, 0]} rotation={[0, Math.PI / 2, 0]} />
         <GlbModel url="/models/house-wall-window.glb" position={[-0.5, 0, 0]} rotation={[0, -Math.PI / 2, 0]} />
         <GlbModel url="/models/house-roof-gable.glb" position={[0, 1.0, 0]} scale={[1.08, 1.08, 1.08]} />
-        {/* Barraca de café ao lado da casinha */}
-        <GlbModel url="/models/stall-red.glb" position={[1.55, 0, 0.45]} rotation={[0, -0.35, 0]} scale={0.95} />
-        <GlbModel url="/models/sign.glb" position={[2.2, 0, 1.1]} rotation={[0, -0.4, 0]} scale={0.9} />
+        {/* Barraca de café ao lado da casinha (afastada do círculo da Fase 1) */}
+        <GlbModel url="/models/stall-red.glb" position={[1.35, 0, -0.65]} rotation={[0, -0.45, 0]} scale={0.95} />
+        <GlbModel url="/models/sign.glb" position={[1.7, 0, 0.35]} rotation={[0, -0.4, 0]} scale={0.9} />
         {isNight && (
           <pointLight position={[0.8, 1.3, 1.2]} color="#ffb547" intensity={7} distance={8} decay={2} />
         )}

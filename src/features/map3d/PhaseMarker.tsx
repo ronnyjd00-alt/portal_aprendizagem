@@ -219,7 +219,7 @@ export function PhaseMarker({ phase, state, stars, selected, onSelect }: PhaseMa
       )}
 
       <Html
-        position={[0, state === 'current' ? 2.42 : 1.12, 0]}
+        position={[0, state === 'current' ? 2.72 : 1.18, 0]}
         center
         distanceFactor={16}
         zIndexRange={[10, 0]}
