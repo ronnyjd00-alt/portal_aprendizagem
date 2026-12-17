@@ -9,23 +9,26 @@ import { Mascot } from '../../shared/mascot/Mascot';
 import { Button, Card, ProgressBar } from '../../shared/ui';
 import { TRACKS, useProfile, type TrackId } from '../../shared/profile';
 import { trackProgress } from '../../shared/progressSummary';
-import { WORLD1 } from '../../content/sql/world1';
+import { getWorld1 } from '../../content/sql/w1';
+import type { ContentLang } from '../../content/sql/w1/i18n';
 import '../home/home.css';
 
 /** Apresentação de uma trilha: o que se aprende, vídeo da Rubi, mundos e fases. */
 export function TrackPage() {
   const { id } = useParams();
-  const { t } = useTranslation('home');
+  const { t, i18n } = useTranslation('home');
   const tc = useTranslation('common').t;
+  const lang = ((i18n.language?.slice(0, 2) ?? 'pt') === 'en' ? 'en' : (i18n.language?.slice(0, 2) ?? 'pt') === 'es' ? 'es' : 'pt') as ContentLang;
+  const world1 = getWorld1(lang);
   const profile = useProfile();
   const progress = usePortalProgress(profile);
   const navigate = useNavigate();
   const info = TRACKS.find((x) => x.id === id);
   if (!info) return <Navigate to="/trilhas" replace />;
-  const tp = trackProgress(info.id as TrackId, progress);
+  const tp = trackProgress(info.id as TrackId, progress, lang);
   const outcomes = t(`track.outcomes.${info.id}`, { returnObjects: true }) as string[];
   const levels = info.id === 'sql'
-    ? WORLD1.levels.map((l) => ({ n: l.number, title: l.title, has: !!l.lesson, stars: l.lesson ? progress.stars[l.lesson.id] ?? 0 : 0 }))
+    ? world1.levels.map((l) => ({ n: l.number, title: l.title, has: !!l.lesson, stars: l.lesson ? progress.stars[l.lesson.id] ?? 0 : 0 }))
     : Array.from({ length: info.world1Levels }, (_, i) => ({ n: i + 1, title: '', has: false, stars: 0 }));
   const nextN = levels.find((l) => l.has && !l.stars)?.n;
 
@@ -69,7 +72,7 @@ export function TrackPage() {
             <h2 className="sec-title">{t('track.worlds')}</h2>
             <Card>
               <div className="world-head">
-                <h3>{t('track.world1')}{info.id === 'sql' ? ` · ${WORLD1.title.split('·')[1]?.trim() ?? ''}` : ''}</h3>
+                <h3>{t('track.world1')}{info.id === 'sql' ? ` · ${world1.title.split('·')[1]?.trim() ?? ''}` : ''}</h3>
                 <span className="t2 small">{t('continue.count', { done: tp.done, total: tp.total })}</span>
               </div>
               <ProgressBar value={tp.done / tp.total} />

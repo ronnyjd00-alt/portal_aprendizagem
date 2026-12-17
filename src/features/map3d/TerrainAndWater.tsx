@@ -1,18 +1,20 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
+import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../../shared/theme/theme';
 import type { Theme } from '../../shared/profile';
 import {
   distanceToTrail,
   FUTURE_MODULES,
-  MODULE1_PHASES,
+  PHASE_COORDS,
   riverCenterZ,
   riverHalfWidth,
   terrainHeight,
   TRAIL_CURVE_2D,
   trailPoint3D,
+  type PhasePoint,
 } from './layout';
 import { GlbModel } from './models';
 
@@ -95,9 +97,11 @@ export function ValleyTerrain({ theme }: { theme: Theme }) {
  */
 export function WindingPathRibbon({
   theme,
+  phases,
   currentPhaseIndex,
 }: {
   theme: Theme;
+  phases: PhasePoint[];
   currentPhaseIndex: number;
 }) {
   const pulseRef = useRef<THREE.MeshStandardMaterial>(null);
@@ -150,7 +154,7 @@ export function WindingPathRibbon({
     for (let i = 1; i < totalBeads; i++) {
       const t = i / totalBeads;
       const p = trailPoint3D(t);
-      const nearPhase = MODULE1_PHASES.some((ph) => Math.hypot(p.x - ph.x, p.z - ph.z) < 1.15);
+      const nearPhase = PHASE_COORDS.some(([px, pz]) => Math.hypot(p.x - px, p.z - pz) < 1.15);
       if (nearPhase) continue;
       nodes.push({ pos: [p.x, p.y + 0.16, p.z], t });
     }
@@ -166,8 +170,8 @@ export function WindingPathRibbon({
     pulseRef.current.emissiveIntensity = 0.75 + Math.sin(clock.getElapsedTime() * 3.4) * 0.35;
   });
 
-  const currentT = MODULE1_PHASES[Math.min(currentPhaseIndex, MODULE1_PHASES.length - 1)]?.curveT ?? 0;
-  const prevT = currentPhaseIndex > 0 ? MODULE1_PHASES[currentPhaseIndex - 1].curveT : 0;
+  const currentT = phases[Math.min(currentPhaseIndex, phases.length - 1)]?.curveT ?? 0;
+  const prevT = currentPhaseIndex > 0 ? phases[currentPhaseIndex - 1]?.curveT ?? 0 : 0;
 
   return (
     <group>
@@ -269,6 +273,7 @@ export function AnimatedRiver({ theme }: { theme: Theme }) {
 
 /** Próximos módulos ao fundo cobertos por nuvens suaves que se dissipam quando desbloqueados. */
 export function FutureModulesMist({ unlocked, theme }: { unlocked: boolean; theme: Theme }) {
+  const { t } = useTranslation('map3d');
   const cloudsRef = useRef<THREE.Group>(null);
   const opacityRef = useRef(unlocked ? 0 : 0.86);
   const reduced = prefersReducedMotion();
@@ -347,8 +352,8 @@ export function FutureModulesMist({ unlocked, theme }: { unlocked: boolean; them
           <div className="m3d-future-tag">
             <span>{unlocked ? '✨' : '☁️'}</span>
             <div>
-              <strong>{m.title}</strong>
-              <small>{unlocked ? 'Desbloqueado em breve' : m.subtitle}</small>
+              <strong>{t(m.titleKey)}</strong>
+              <small>{unlocked ? t('future.unlockedSoon') : t(m.subKey)}</small>
             </div>
           </div>
         </Html>

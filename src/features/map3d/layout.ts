@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import { WORLD1 } from '../../content/sql/world1';
+import { getWorld1 } from '../../content/sql/w1';
+import type { ContentLang } from '../../content/sql/w1/i18n';
+import type { World } from '../../content/types';
 
-export type WorldLevel = (typeof WORLD1.levels)[number];
+export type WorldLevel = World['levels'][number];
 
 export interface PhasePoint {
   index: number;
@@ -30,29 +32,37 @@ export function riverHalfWidth(x: number): number {
   return 1.75 + Math.sin(x * 0.25 + 1.1) * 0.28;
 }
 
-/** Pontos de controle do caminho principal serpenteante (Fase 1 → Ponte → Chefe 8). */
+/** Pontos de controle do caminho principal serpenteante (Fase 1 → Ponte → Chefe 12). */
 const TRAIL_CONTROL: [number, number][] = [
-  [-5.6, 11.2], // 0: Fase 1 — Abrindo o Café
-  [-1.2, 9.6],  // 1: Fase 2 — O Cardápio
-  [4.8, 6.8],   // 2: Fase 3 — Peneira de Dados
-  [1.2, 4.6],   // 3: Fase 4 — Filtros Combinados (margem sul seca antes da ponte)
-  [-0.2, 0.94], // 4: Ponte de madeira sobre o centro do rio
-  [-2.7, -3.8], // 5: Fase 5 — Caça-Palavras (prado norte plano após a ponte)
-  [1.2, -5.8],  // 6: Fase 6 — O Mistério do Vazio
-  [4.4, -8.6],  // 7: Fase 7 — Ranking do Café
-  [0.6, -11.4], // 8: Fase 8 — Chefe: A Inspeção (diante do Castelo)
+  [-6.2, 11.4], // 0: Fase 1
+  [-2.2, 10.6], // 1: Fase 2
+  [2.2, 9.6],   // 2: Fase 3
+  [6.8, 8.6],   // 3: Fase 4
+  [4.2, 5.6],   // 4: Fase 5
+  [0.8, 4.5],   // 5: Fase 6 (margem sul seca antes da ponte)
+  [-0.2, 0.94], // 6: Ponte de madeira sobre o centro do rio
+  [-3.2, -3.4], // 7: Fase 7 (prado norte plano após a ponte)
+  [-6.2, -6.2], // 8: Fase 8
+  [-2.2, -8.2], // 9: Fase 9
+  [2.4, -6.8],  // 10: Fase 10
+  [5.4, -9.4],  // 11: Fase 11
+  [0.6, -11.4], // 12: Fase 12 — Chefe (diante do Castelo)
 ];
 
-/** Posições exatas das 8 fases jogáveis do Módulo 1 (Mundo 1 de SQL). */
-const PHASE_COORDS: [number, number][] = [
-  [-5.6, 11.2], // 1 — Abrindo o Café
-  [-1.2, 9.6],  // 2 — O Cardápio
-  [4.8, 6.8],   // 3 — Peneira de Dados
-  [1.2, 4.6],   // 4 — Filtros Combinados
-  [-2.7, -3.8], // 5 — Caça-Palavras
-  [1.2, -5.8],  // 6 — O Mistério do Vazio
-  [4.4, -8.6],  // 7 — Ranking do Café
-  [0.6, -11.4], // 8 — Chefe: A Inspeção
+/** Posições exatas das 12 fases jogáveis do Módulo 1 (Mundo 1 de SQL). */
+export const PHASE_COORDS: [number, number][] = [
+  [-6.2, 11.4], // 1
+  [-2.2, 10.6], // 2
+  [2.2, 9.6],   // 3
+  [6.8, 8.6],   // 4
+  [4.2, 5.6],   // 5
+  [0.8, 4.5],   // 6
+  [-3.2, -3.4], // 7
+  [-6.2, -6.2], // 8
+  [-2.2, -8.2], // 9
+  [2.4, -6.8],  // 10
+  [5.4, -9.4],  // 11
+  [0.6, -11.4], // 12 (Chefe)
 ];
 
 export const TRAIL_CURVE_2D = new THREE.CatmullRomCurve3(
@@ -164,22 +174,26 @@ export function trailPoint3D(t: number): THREE.Vector3 {
   return new THREE.Vector3(p.x, y, p.z);
 }
 
-export const MODULE1_PHASES: PhasePoint[] = WORLD1.levels.slice(0, 8).map((level, index) => {
-  const [x, z] = PHASE_COORDS[index];
-  return {
+const PHASE_GEOMETRY = PHASE_COORDS.map(([x, z]) => ({
+  x,
+  y: terrainHeight(x, z),
+  z,
+  curveT: nearestCurveT(x, z),
+}));
+
+export function getModule1Phases(lang: ContentLang): PhasePoint[] {
+  const world = getWorld1(lang);
+  return world.levels.slice(0, PHASE_GEOMETRY.length).map((level, index) => ({
     index,
     level,
-    x,
-    y: terrainHeight(x, z),
-    z,
-    curveT: nearestCurveT(x, z),
-  };
-});
+    ...PHASE_GEOMETRY[index],
+  }));
+}
 
 /** Próximos módulos visíveis ao fundo (cobertos por nuvens enquanto bloqueados). */
 export const FUTURE_MODULES = [
-  { id: 'mod-2', title: 'Rio dos Filtros', subtitle: 'COUNT, SUM e GROUP BY', x: -5.8, z: -18.5 },
-  { id: 'mod-3', title: 'Torre de Performance', subtitle: 'JOINs e Índices', x: 7.4, z: -19.8 },
+  { id: 'mod-2', titleKey: 'future.mod2Title', subKey: 'future.mod2Sub', x: -5.8, z: -18.5 },
+  { id: 'mod-3', titleKey: 'future.mod3Title', subKey: 'future.mod3Sub', x: 7.4, z: -19.8 },
 ] as const;
 
 /** Pedras de caminho ao longo da trilha (denso e bem visível entre cada fase). */
