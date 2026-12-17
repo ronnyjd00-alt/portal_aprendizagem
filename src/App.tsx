@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { WORLD1, findLesson } from './content/sql/world1';
 import type { Lesson } from './content/types';
 import { isGraded } from './content/types';
@@ -54,6 +54,17 @@ const TRACKS = [
   { id: 'es', emoji: '🇪🇸', ready: false, hue: '#c94fd6' },
 ] as const;
 
+const World3D = lazy(() => import('./components/World3D').then((m) => ({ default: m.World3D })));
+
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 const LESSONS = WORLD1.levels.flatMap((l) => (l.lesson ? [l.lesson] : []));
 const BOSS_IDS = WORLD1.levels.filter((l) => l.boss && l.lesson).map((l) => l.lesson!.id);
 
@@ -62,6 +73,7 @@ export default function App() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
   const [screen, setScreen] = useState<Screen>({ name: 'hub' });
   const [panel, setPanel] = useState<'streak' | 'xp' | null>(null);
+  const [view3d, setView3d] = useState(() => localStorage.getItem('trilha:view') !== '2d' && hasWebGL());
   const [streakUpPending, setStreakUpPending] = useState(false);
   // durante o onboarding, idioma e mascote ainda não estão salvos
   const [draftLocale, setDraftLocale] = useState<Locale>(() => detectLocale());
@@ -200,6 +212,13 @@ export default function App() {
     );
   } else if (screen.name === 'map' || screen.name === 'brief') {
     const level = screen.name === 'brief' ? WORLD1.levels[screen.levelIndex] : null;
+    const isDone = (i: number) => {
+      const l = WORLD1.levels[i].lesson;
+      return !!l && ((progress.stars[l.id] ?? 0) > 0 || progress.placedOut.includes(l.id));
+    };
+    const mapStates = WORLD1.levels.map((l, i) =>
+      isDone(i) ? 'done' : (i === 0 || isDone(i - 1)) && l.lesson ? 'open' : 'locked',
+    ) as ('done' | 'open' | 'locked')[];
     body = (
       <div className="app map-screen">
         <header className="top overlay">
@@ -207,12 +226,32 @@ export default function App() {
           {hud}
         </header>
         <div className="world-chip">☕ {t('map.world', { n: 1 })} · {SQL_MODULES[0].title[locale]}</div>
-        <WorldMap
-          world={WORLD1}
-          stars={progress.stars}
-          placedOut={progress.placedOut}
-          onPlay={(i) => { sfx('tap'); setScreen({ name: 'brief', levelIndex: i }); }}
-        />
+        {view3d ? (
+          <Suspense fallback={<div className="world3d loading"><Mascot id={mascot} size={90} mood="thinking" /></div>}>
+            <World3D
+              world={WORLD1}
+              states={mapStates}
+              stars={WORLD1.levels.map((l) => (l.lesson ? progress.stars[l.lesson.id] ?? 0 : 0))}
+              current={mapStates.findIndex((st, i) => st === 'open' && !!WORLD1.levels[i].lesson)}
+              mascot={mascot}
+              labels={{ building: t('map.building') }}
+              onPlay={(i) => { sfx('tap'); setScreen({ name: 'brief', levelIndex: i }); }}
+            />
+          </Suspense>
+        ) : (
+          <WorldMap
+            world={WORLD1}
+            stars={progress.stars}
+            placedOut={progress.placedOut}
+            onPlay={(i) => { sfx('tap'); setScreen({ name: 'brief', levelIndex: i }); }}
+          />
+        )}
+        <button
+          className="view-toggle"
+          onClick={() => { const v = !view3d; setView3d(v); localStorage.setItem('trilha:view', v ? '3d' : '2d'); }}
+        >
+          {view3d ? '🗺️ 2D' : '🧊 3D'}
+        </button>
         <nav className="map-dock">
           <button className="dock-btn" onClick={startReview} disabled={due.length === 0}>
             🔁 {t('map.review')} {due.length > 0 && <span className="dot">{due.length}</span>}

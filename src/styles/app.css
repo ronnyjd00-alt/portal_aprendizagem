@@ -337,3 +337,22 @@ button.hud-pill:hover { transform: translateY(-1px); }
 .overview .player-foot { position: fixed; left: 0; right: 0; max-width: 720px; margin: 0 auto; }
 .levelup, .new-ach { background: #f1e9ff; color: var(--purple); font-weight: 900; padding: 8px 14px; border-radius: 14px; margin: 0; animation: pop .5s backwards; }
 button.rcard { border: 0; font: inherit; }
+
+/* mapa 3D */
+.world3d { flex: 1; position: relative; background: linear-gradient(#bfe6ff, #e8f6ff); touch-action: none; }
+.world3d.loading { display: grid; place-items: center; }
+.world3d canvas { display: block; }
+.n3d { display: flex; flex-direction: column; align-items: center; gap: 3px; transform: translateY(-34px); user-select: none; }
+.n3d-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 1.2rem; color: #fff; background: linear-gradient(145deg, #a56bff, #6a2fe0); box-shadow: 0 4px 0 #4a1fb0, 0 6px 14px #0004; border: 3px solid #fff; }
+.n3d.done .n3d-num { background: linear-gradient(145deg, #ffd860, #f0a020); box-shadow: 0 4px 0 #b97500, 0 6px 14px #0004; }
+.n3d.locked .n3d-num { background: linear-gradient(145deg, #e6ebef, #a3aeb7); box-shadow: 0 4px 0 #7f8a93; font-size: 1rem; }
+.n3d.boss .n3d-num { width: 54px; height: 54px; font-size: 1.4rem; }
+.n3d.current .n3d-num { animation: nodepulse 1.4s ease-in-out infinite; }
+@keyframes nodepulse { 50% { transform: scale(1.12); } }
+.n3d-title { background: #fffffff2; border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; color: #2d3b2d; box-shadow: 0 2px 6px #0002; }
+.n3d.locked .n3d-title { opacity: .75; }
+.n3d-soon { font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #0008; }
+.n3d-stars span { color: #0003; font-size: 15px; text-shadow: 0 1px 0 #fff8; }
+.n3d-stars span.on { color: #ffcc00; text-shadow: 0 1px 2px #a06000; }
+.m3d-mascot { animation: bob 2.6s ease-in-out infinite; pointer-events: none; }
+.view-toggle { position: absolute; right: 12px; bottom: 74px; z-index: 6; border: 0; background: #fff; border-radius: 14px; padding: 8px 12px; font-weight: 900; box-shadow: 0 4px 0 #0002; }
