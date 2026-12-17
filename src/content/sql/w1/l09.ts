@@ -94,7 +94,7 @@ const pt: T = {
   c1: {
     title: 'Contar: três jeitos de COUNT',
     body: [
-      'Uma **função de agregação** pega muitas linhas e devolve um único valor. Serve para responder "quantos?", "quanto?" e "qual a média?" sem ler a tabela inteira. Um aviso: os nomes das tabelas e das colunas ficam em português porque o café é brasileiro.',
+      'Uma **função de agregação** pega muitas linhas e devolve um único valor. Serve para responder "quantos?", "quanto?" e "qual a média?" sem ler a tabela inteira.',
       '`COUNT(*)` conta **linhas**, não importa o que tem dentro. `COUNT(coluna)` conta só as linhas em que a coluna **não é NULL**. `COUNT(DISTINCT coluna)` conta os valores diferentes, ignorando repetidos e NULL. Na tabela de clientes, `COUNT(*)` dá 10, `COUNT(email)` dá 7 (três clientes sem email) e `COUNT(DISTINCT cidade)` dá 4.',
       'Por isso a escolha importa. Para "quantos clientes temos?", use `COUNT(*)`. Para "quantos têm email cadastrado?", use `COUNT(email)`. Para "em quantas cidades vendemos?", use `COUNT(DISTINCT cidade)`.',
     ],
@@ -210,7 +210,7 @@ const en: T = {
   c1: {
     title: 'Counting: three kinds of COUNT',
     body: [
-      'An **aggregate function** takes many rows and returns a single value. It answers "how many?", "how much?" and "what is the average?" without reading the whole table. A note: the table and column names are in Portuguese because the café is Brazilian.',
+      'An **aggregate function** takes many rows and returns a single value. It answers "how many?", "how much?" and "what is the average?" without reading the whole table.',
       '`COUNT(*)` counts **rows**, no matter what is inside. `COUNT(column)` counts only the rows where the column is **not NULL**. `COUNT(DISTINCT column)` counts different values, ignoring repeats and NULL. In the clients table, `COUNT(*)` gives 10, `COUNT(email)` gives 7 (three customers have no email) and `COUNT(DISTINCT cidade)` gives 4.',
       'That is why the choice matters. For "how many customers do we have?", use `COUNT(*)`. For "how many have an email on file?", use `COUNT(email)`. For "in how many cities do we sell?", use `COUNT(DISTINCT cidade)`.',
     ],
@@ -326,7 +326,7 @@ const es: T = {
   c1: {
     title: 'Contar: tres formas de COUNT',
     body: [
-      'Una **función de agregación** toma muchas filas y devuelve un solo valor. Sirve para responder "¿cuántos?", "¿cuánto?" y "¿cuál es el promedio?" sin leer toda la tabla. Una nota: los nombres de las tablas y de las columnas están en portugués porque el café es brasileño.',
+      'Una **función de agregación** toma muchas filas y devuelve un solo valor. Sirve para responder "¿cuántos?", "¿cuánto?" y "¿cuál es el promedio?" sin leer toda la tabla.',
       '`COUNT(*)` cuenta **filas**, no importa lo que tengan dentro. `COUNT(columna)` cuenta solo las filas en que la columna **no es NULL**. `COUNT(DISTINCT columna)` cuenta los valores distintos, ignorando repetidos y NULL. En la tabla de clientes, `COUNT(*)` da 10, `COUNT(email)` da 7 (tres clientes sin correo) y `COUNT(DISTINCT cidade)` da 4.',
       'Por eso importa la elección. Para "¿cuántos clientes tenemos?", usa `COUNT(*)`. Para "¿cuántos tienen correo registrado?", usa `COUNT(email)`. Para "¿en cuántas ciudades vendemos?", usa `COUNT(DISTINCT cidade)`.',
     ],

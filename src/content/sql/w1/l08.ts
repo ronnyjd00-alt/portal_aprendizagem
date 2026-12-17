@@ -99,7 +99,7 @@ const pt: T = {
     title: 'Funções de texto',
     body: [
       'Uma **função escalar** recebe um valor e devolve outro valor, linha por linha. Ela não muda a tabela, só o que aparece no resultado. Para texto: `UPPER` e `LOWER` mudam a caixa, `LENGTH` conta as letras, `SUBSTR(texto, início, tamanho)` pega um pedaço (a primeira letra é a posição 1), `TRIM` tira espaços das pontas e `REPLACE(texto, velho, novo)` troca um trecho por outro.',
-      'O operador `||` junta textos: `nome || \' de \' || cidade`. **Se qualquer parte for NULL, o resultado inteiro vira NULL.** Veremos como evitar isso mais adiante. Um aviso: os nomes das tabelas e das colunas ficam em português porque o café é brasileiro.',
+      'O operador `||` junta textos: `nome || \' de \' || cidade`. **Se qualquer parte for NULL, o resultado inteiro vira NULL.** Veremos como evitar isso mais adiante.',
       'Por que usar? Para limpar dados que vieram bagunçados (espaços sobrando, caixa misturada), montar etiquetas e comparar textos sem depender de como alguém digitou.',
     ],
     tip: 'No SQLite, UPPER e LOWER só convertem as letras de A a Z. Letras com acento, como o ã de São, não mudam. Outros bancos tratam isso de forma diferente. Em outros bancos: o SQL Server usa LEN em vez de LENGTH, o MySQL e o PostgreSQL têm CONCAT(a, b), e SUBSTRING(texto, início, tamanho) existe no PostgreSQL, no MySQL e no SQL Server. Cuidado: o CONCAT do MySQL devolve NULL se algum argumento for NULL, e o do PostgreSQL ignora os NULL.',
@@ -215,7 +215,7 @@ const en: T = {
     title: 'Text functions',
     body: [
       'A **scalar function** takes a value and returns another value, row by row. It does not change the table, only what shows up in the result. For text: `UPPER` and `LOWER` change the case, `LENGTH` counts the letters, `SUBSTR(text, start, length)` takes a piece (the first letter is position 1), `TRIM` removes spaces from the ends and `REPLACE(text, old, new)` swaps one piece for another.',
-      'The `||` operator joins texts: `nome || \' de \' || cidade`. **If any part is NULL, the whole result becomes NULL.** We will see how to avoid that later. A note: the table and column names are in Portuguese because the café is Brazilian.',
+      'The `||` operator joins texts: `nome || \' de \' || cidade`. **If any part is NULL, the whole result becomes NULL.** We will see how to avoid that later.',
       'Why use them? To clean messy data (extra spaces, mixed case), to build labels, and to compare texts without depending on how someone typed them.',
     ],
     tip: 'In SQLite, UPPER and LOWER only convert the letters A to Z. Accented letters, like the ã in São, do not change. Other databases handle this differently. In other databases: SQL Server uses LEN instead of LENGTH, MySQL and PostgreSQL have CONCAT(a, b), and SUBSTRING(text, start, length) exists in PostgreSQL, MySQL and SQL Server. Careful: MySQL CONCAT returns NULL if any argument is NULL, while PostgreSQL ignores NULL values.',
@@ -331,7 +331,7 @@ const es: T = {
     title: 'Funciones de texto',
     body: [
       'Una **función escalar** recibe un valor y devuelve otro valor, fila por fila. No cambia la tabla, solo lo que aparece en el resultado. Para texto: `UPPER` y `LOWER` cambian las mayúsculas, `LENGTH` cuenta las letras, `SUBSTR(texto, inicio, largo)` toma un pedazo (la primera letra es la posición 1), `TRIM` quita espacios de los extremos y `REPLACE(texto, viejo, nuevo)` cambia un trozo por otro.',
-      'El operador `||` une textos: `nome || \' de \' || cidade`. **Si cualquier parte es NULL, todo el resultado pasa a ser NULL.** Más adelante veremos cómo evitarlo. Una nota: los nombres de las tablas y de las columnas están en portugués porque el café es brasileño.',
+      'El operador `||` une textos: `nome || \' de \' || cidade`. **Si cualquier parte es NULL, todo el resultado pasa a ser NULL.** Más adelante veremos cómo evitarlo.',
       '¿Para qué sirven? Para limpiar datos desordenados (espacios de más, mayúsculas mezcladas), armar etiquetas y comparar textos sin depender de cómo los escribió alguien.',
     ],
     tip: 'En SQLite, UPPER y LOWER solo convierten las letras de la A a la Z. Las letras con tilde, como la ã de São, no cambian. Otros motores lo manejan distinto. En otros motores: SQL Server usa LEN en lugar de LENGTH, MySQL y PostgreSQL tienen CONCAT(a, b), y SUBSTRING(texto, inicio, largo) existe en PostgreSQL, MySQL y SQL Server. Cuidado: el CONCAT de MySQL devuelve NULL si algún argumento es NULL, y el de PostgreSQL ignora los NULL.',

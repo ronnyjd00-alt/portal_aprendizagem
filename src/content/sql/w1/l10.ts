@@ -238,7 +238,6 @@ const en = make({
   c1: {
     title: 'GROUP BY: one result per group',
     body: [
-      'Remember: the table names are in Portuguese because the café is Brazilian (`produtos` = products, `clientes` = customers, `pedidos` = orders).',
       'Before, `COUNT(*)` and `SUM` summed up the whole table in **one** row. With `GROUP BY` the table is split into groups, one for each value of the column, and the calculation runs **inside each group**.',
       'Why do this? Because most business questions look like "how much, **per** something": sales per product, customers per city, orders per status.',
       'Golden rule: in the `SELECT` you can only put the `GROUP BY` columns and aggregate functions (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`).',
@@ -337,7 +336,6 @@ const es = make({
   c1: {
     title: 'GROUP BY: un resultado por grupo',
     body: [
-      'Recuerda: los nombres de las tablas están en portugués porque el café es brasileño (`produtos` = productos, `clientes` = clientes, `pedidos` = pedidos).',
       'Antes, `COUNT(*)` y `SUM` resumían toda la tabla en **una** fila. Con `GROUP BY` la tabla se divide en grupos, uno por cada valor de la columna, y el cálculo se hace **dentro de cada grupo**.',
       '¿Para qué? Porque casi toda pregunta de negocio tiene la forma "cuánto, **por** algo": ventas por producto, clientes por ciudad, pedidos por estado.',
       'Regla de oro: en el `SELECT` solo pueden aparecer las columnas del `GROUP BY` y las funciones de agregación (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`).',

@@ -187,7 +187,7 @@ const en: T = {
   c1: {
     title: 'Pick the columns, not the whole table',
     body: [
-      '`SELECT` says **what** to show and `FROM` says **where from**. After `SELECT` you list the columns separated by **commas**, and the result comes in the order you wrote them. The table and column names are in Portuguese because the café is Brazilian; the SQL words stay in English.',
+      '`SELECT` says **what** to show and `FROM` says **where from**. After `SELECT` you list the columns separated by **commas**, and the result comes in the order you wrote them.',
       '`*` means "all columns". It is great for **peeking** at a table you have never seen. But in queries that you keep, such as reports and apps, it is better to avoid it.',
       'Why? First, the result changes by itself if someone adds or removes a column. Second, you carry data nobody asked for, which makes everything heavier and harder to read. Third, listing the columns makes your intention clear.',
     ],
@@ -285,7 +285,7 @@ const es: T = {
   c1: {
     title: 'Elige las columnas, no la tabla completa',
     body: [
-      '`SELECT` dice **qué** mostrar y `FROM` dice **de dónde**. Después de `SELECT` listas las columnas separadas por **comas**, y el resultado sale en el orden en que las escribiste. Los nombres de tablas y columnas están en portugués porque el café es brasileño; las palabras de SQL quedan en inglés.',
+      '`SELECT` dice **qué** mostrar y `FROM` dice **de dónde**. Después de `SELECT` listas las columnas separadas por **comas**, y el resultado sale en el orden en que las escribiste.',
       '`*` significa "todas las columnas". Es excelente para **echar un vistazo** a una tabla que nunca viste. Pero en consultas que se guardan, como informes y aplicaciones, es mejor evitarlo.',
       '¿Por qué? Primero, el resultado cambia solo si alguien crea o borra una columna. Segundo, traes datos que nadie pidió, y eso lo vuelve más pesado y más difícil de leer. Tercero, listar las columnas deja clara tu intención.',
     ],

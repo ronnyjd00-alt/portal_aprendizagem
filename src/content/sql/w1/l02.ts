@@ -173,7 +173,7 @@ const en: T = {
   c1: {
     title: 'Primary key: the row\'s ID number',
     body: [
-      'Two customers can both be called Ana and live in the same city. So the database does not get confused, every row gets a **unique identifier**: the **primary key**. In the café, it is the `id` column of each table. (The table names are in Portuguese because the café is Brazilian.)',
+      'Two customers can both be called Ana and live in the same city. So the database does not get confused, every row gets a **unique identifier**: the **primary key**. In the café, it is the `id` column of each table. ()',
       'A primary key **never repeats** and **can never be empty**. That is why name and city do not work as keys: two equal values would leave the database unsure which row is which.',
       'When the café grows, the `id` stops anyone from changing or deleting the wrong row.',
     ],
@@ -266,7 +266,7 @@ const es: T = {
   c1: {
     title: 'Clave primaria: el número de identidad de la fila',
     body: [
-      'Dos clientas pueden llamarse Ana y vivir en la misma ciudad. Para que la base no se confunda, cada fila recibe un **identificador único**: la **clave primaria**. En el café es la columna `id` de cada tabla. (Los nombres de las tablas están en portugués porque el café es brasileño.)',
+      'Dos clientas pueden llamarse Ana y vivir en la misma ciudad. Para que la base no se confunda, cada fila recibe un **identificador único**: la **clave primaria**. En el café es la columna `id` de cada tabla. ()',
       'La clave primaria **no se repite** y **no puede quedar vacía**. Por eso nombre y ciudad no sirven como clave: dos valores iguales dejarían a la base sin saber qué fila es cuál.',
       'Cuando el café crece, el `id` evita que alguien cambie o borre la fila equivocada.',
     ],

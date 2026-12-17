@@ -177,7 +177,7 @@ const en = make({
     'SQLite: aggregate functions',
     'PostgreSQL: Tutorial, aggregate functions',
   ],
-  fox: 'The health inspection has arrived and wants reports right now. Later, the owner of the café will ask me which products sell badly. You already know everything you need, and I trust you. (The table names are in Portuguese because the café is Brazilian.)',
+  fox: 'The health inspection has arrived and wants reports right now. Later, the owner of the café will ask me which products sell badly. You already know everything you need, and I trust you. ()',
   p: [
     'Report 1: **nome** and **estoque** of products with stock **below 30**, from **lowest** stock to highest.',
     'Report 2: **id**, **data** and **status** of orders that were **not** delivered (pending or canceled).',
@@ -255,7 +255,7 @@ const es = make({
     'SQLite: funciones de agregación',
     'PostgreSQL: Tutorial, funciones de agregación',
   ],
-  fox: 'Llegó la inspección sanitaria y quiere informes ahora mismo. Después, la dueña del café me va a preguntar qué productos se venden mal. Ya sabes todo lo que necesitas y confío en ti. (Los nombres de las tablas están en portugués porque el café es brasileño.)',
+  fox: 'Llegó la inspección sanitaria y quiere informes ahora mismo. Después, la dueña del café me va a preguntar qué productos se venden mal. Ya sabes todo lo que necesitas y confío en ti. ()',
   p: [
     'Informe 1: **nome** y **estoque** de los productos con stock **menor a 30**, del **menor** stock al mayor.',
     'Informe 2: **id**, **data** y **status** de los pedidos que **no** fueron entregados (pendientes o cancelados).',

@@ -86,7 +86,7 @@ const pt: T = {
       'Cada **linha** da tabela é um registro, ou seja, uma coisa só: um cliente, um produto, um pedido. Cada **coluna** é uma informação que todo registro tem: nome, preço, cidade.',
       'Para olhar o que existe, usamos o comando `SELECT`. O `*` quer dizer "todas as colunas" e o `FROM` diz de qual tabela. Por enquanto é só um primeiro olhar: vamos estudar o `SELECT` com calma mais à frente.',
     ],
-    tip: 'Execute e conte: são 12 linhas (produtos) e 5 colunas. Os nomes das tabelas e das colunas ficam sempre em português, igual ao banco do café.',
+    tip: 'Execute e conte: são 12 linhas (produtos) e 5 colunas.',
   },
   c2: {
     title: 'Planilha e banco: parecidos, mas não iguais',
@@ -182,11 +182,11 @@ const en: T = {
   c1: {
     title: 'A database is a set of tables',
     body: [
-      'A **database** is an organized place to keep information. Inside it, each subject lives in its own **table**. Rubi\'s café has three: `clientes` (customers), `produtos` (products) and `pedidos` (orders). The table names are in Portuguese because the café is Brazilian.',
+      'A **database** is an organized place to keep information. Inside it, each subject lives in its own **table**. Rubi\'s café has three: `clientes`, `produtos` and `pedidos`.',
       'Each **row** of a table is one record: one customer, one product, one order. Each **column** is a piece of information that every record has: name, price, city.',
       'To look at the data we use the `SELECT` command. The `*` means "all columns" and `FROM` says which table. For now this is just a first look. We will study `SELECT` properly later.',
     ],
-    tip: 'Run it and count: 12 rows (products) and 5 columns. Table and column names always stay in Portuguese, just like the café\'s database.',
+    tip: 'Run it and count: 12 rows (products) and 5 columns.',
   },
   c2: {
     title: 'Spreadsheet and database: alike, but not the same',
@@ -282,11 +282,11 @@ const es: T = {
   c1: {
     title: 'Una base de datos es un conjunto de tablas',
     body: [
-      'Una **base de datos** es un lugar organizado para guardar información. Dentro de ella, cada tema vive en una **tabla**. El café de Rubi tiene tres: `clientes`, `produtos` (productos) y `pedidos`. Los nombres de las tablas están en portugués porque el café es brasileño.',
+      'Una **base de datos** es un lugar organizado para guardar información. Dentro de ella, cada tema vive en una **tabla**. El café de Rubi tiene tres: `clientes`, `produtos` y `pedidos`.',
       'Cada **fila** de la tabla es un registro: un cliente, un producto, un pedido. Cada **columna** es un dato que todo registro tiene: nombre, precio, ciudad.',
       'Para mirar los datos usamos el comando `SELECT`. El `*` significa "todas las columnas" y `FROM` indica de qué tabla. Por ahora es solo un primer vistazo. Estudiaremos `SELECT` con calma más adelante.',
     ],
-    tip: 'Ejecútalo y cuenta: son 12 filas (productos) y 5 columnas. Los nombres de tablas y columnas siempre quedan en portugués, igual que la base del café.',
+    tip: 'Ejecútalo y cuenta: son 12 filas (productos) y 5 columnas.',
   },
   c2: {
     title: 'Hoja de cálculo y base de datos: parecidas, pero no iguales',

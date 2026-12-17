@@ -278,7 +278,7 @@ const en = make({
     body: [
       'A query is written starting with `SELECT`, but the database **runs** it like this: `FROM` (where rows come from), `WHERE` (drops rows), `GROUP BY` (forms groups), `HAVING` (drops groups), `SELECT` (computes columns and aliases), `ORDER BY` (sorts) and `LIMIT` (cuts).',
       'Why know this? Because almost every "strange" error comes from here: a filter in the wrong place, an alias used too early, a cut made before sorting.',
-      'Look at the example: first products with no stock are removed, then rows are grouped by category, then only groups with 3 or more stay, only then `SELECT` creates the alias `produtos`, and finally it sorts and cuts to 2. (The table names are in Portuguese because the café is Brazilian.)',
+      'Look at the example: first products with no stock are removed, then rows are grouped by category, then only groups with 3 or more stay, only then `SELECT` creates the alias `produtos`, and finally it sorts and cuts to 2. ()',
     ],
     tip: 'Memorize the chant: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. It solves half of your doubts.',
   },
@@ -394,7 +394,7 @@ const es = make({
     body: [
       'La consulta se escribe empezando por `SELECT`, pero el banco la **ejecuta** así: `FROM` (de dónde vienen las filas), `WHERE` (descarta filas), `GROUP BY` (forma grupos), `HAVING` (descarta grupos), `SELECT` (calcula columnas y alias), `ORDER BY` (ordena) y `LIMIT` (corta).',
       '¿Por qué saberlo? Porque casi todo error "raro" viene de aquí: un filtro en el lugar equivocado, un alias usado demasiado pronto, un corte hecho antes de ordenar.',
-      'Mira el ejemplo: primero se quitan los productos sin stock, luego se agrupa por categoría, luego quedan solo los grupos con 3 o más, recién entonces el `SELECT` crea el alias `produtos`, y al final ordena y corta en 2. (Los nombres de las tablas están en portugués porque el café es brasileño.)',
+      'Mira el ejemplo: primero se quitan los productos sin stock, luego se agrupa por categoría, luego quedan solo los grupos con 3 o más, recién entonces el `SELECT` crea el alias `produtos`, y al final ordena y corta en 2. ()',
     ],
     tip: 'Memoriza el estribillo: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. Resuelve la mitad de las dudas.',
   },

@@ -64,3 +64,12 @@ Regras:
 DEFINIÇÃO DOS TIPOS:
 {conteúdo de src/content/types.ts}
 ```
+
+## Banco traduzido por idioma (Mundo 1 novo)
+A lição é escrita uma vez com os nomes canônicos do banco em português (`dataset.ts`). Cada idioma tem um dicionário
+em `src/content/sql/w1/schema-i18n.ts` (`LOCALE_NAMES` para tabelas, colunas e valores; `LESSON_NAMES` para apelidos e
+rótulos das consultas). `getWorld1(lang)` devolve a lição já traduzida e `getDatasetSql(lang)` o banco no idioma, então
+a pessoa escreve `SELECT name FROM customers` em inglês e `SELECT nombre FROM clientes` em espanhol. Para abrir um
+idioma novo: acrescente uma entrada nos dois dicionários, traduza os textos das lições e rode `npm test`.
+Nomes próprios de pessoas, cidades e produtos do café ficam como estão. O teste confere que cada consulta devolve o
+mesmo número de linhas no banco traduzido e no original.

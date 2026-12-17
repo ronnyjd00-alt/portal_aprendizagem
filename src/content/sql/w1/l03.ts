@@ -209,7 +209,7 @@ const en: T = {
   c1: {
     title: 'Numbers and text',
     body: [
-      'Every piece of data has a **type**, which says what kind of thing it is and what you can do with it. The most common ones: **integer** (1, 120, no decimals), **decimal** (6.50, with decimals) and **text** ("Cappuccino"). The table and column names stay in Portuguese because the café is Brazilian.',
+      'Every piece of data has a **type**, which says what kind of thing it is and what you can do with it. The most common ones: **integer** (1, 120, no decimals), **decimal** (6.50, with decimals) and **text** ("Cappuccino").',
       'In SQLite, integer is `INTEGER`, decimal is `REAL` and text is `TEXT`. The `typeof(column)` function shows the type of the stored value. The `AS` just gives a name to the result column.',
       'Careful with money: the `REAL` decimal is approximate, and sums like 0.1 + 0.2 can give 0.30000000000000004. In databases like PostgreSQL there is `NUMERIC`, which is exact and better for money. Another option is to store the amount in cents, as an integer.',
     ],
@@ -327,7 +327,7 @@ const es: T = {
   c1: {
     title: 'Números y texto',
     body: [
-      'Todo dato tiene un **tipo**, que dice qué clase de cosa es y qué se puede hacer con él. Los más comunes: **entero** (1, 120, sin decimales), **decimal** (6.50, con decimales) y **texto** ("Cappuccino"). Los nombres de tablas y columnas quedan en portugués porque el café es brasileño.',
+      'Todo dato tiene un **tipo**, que dice qué clase de cosa es y qué se puede hacer con él. Los más comunes: **entero** (1, 120, sin decimales), **decimal** (6.50, con decimales) y **texto** ("Cappuccino").',
       'En SQLite, el entero se llama `INTEGER`, el decimal `REAL` y el texto `TEXT`. La función `typeof(columna)` muestra el tipo del valor guardado. El `AS` solo le da un nombre a la columna del resultado.',
       'Cuidado con el dinero: el decimal `REAL` es aproximado, y cuentas como 0.1 + 0.2 pueden dar 0.30000000000000004. En bases como PostgreSQL existe `NUMERIC`, que es exacto y más indicado para dinero. Otra opción es guardar el valor en centavos, como entero.',
     ],

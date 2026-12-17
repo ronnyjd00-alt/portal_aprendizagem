@@ -4,6 +4,7 @@ import { W1_LESSONS } from '../src/content/sql/w1';
 import { CONTENT_LANGS } from '../src/content/sql/w1/i18n';
 import { DATASET_SQL } from '../src/content/sql/dataset';
 import { runQuery } from '../src/engine/sqlCore';
+import { getDatasetSql, localizeLesson } from '../src/content/sql/w1/schema-i18n';
 import type { Step } from '../src/content/types';
 
 let SQL: SqlJsStatic;
@@ -49,16 +50,26 @@ describe('Mundo 1 (novo) em 3 idiomas', () => {
               }
             }
           });
-          it('todo SQL executa no banco', () => {
-            for (const s of lesson.steps) {
-              if (s.kind === 'concept' && s.example) expect(runQuery(SQL, DATASET_SQL, s.example).ok, s.id).toBe(true);
-              if (s.kind === 'sql') {
-                const r = runQuery(SQL, DATASET_SQL, s.solution);
-                expect(r.ok, s.id).toBe(true);
-                if (r.ok) expect(r.result.rows.length, s.id).toBeGreaterThan(0);
+          it('todo SQL executa no banco traduzido e dá o mesmo número de linhas que em português', () => {
+            const ds = getDatasetSql(lang);
+            const loc2 = localizeLesson(lesson, lang);
+            lesson.steps.forEach((orig, i) => {
+              const s = loc2.steps[i];
+              const pairs: [string, string][] = [];
+              if (s.kind === 'concept' && s.example && orig.kind === 'concept') pairs.push([s.example, orig.example!]);
+              if (s.kind === 'sql' && orig.kind === 'sql') pairs.push([s.solution, orig.solution]);
+              if (s.kind === 'build') pairs.push([s.answer.join(' '), s.answer.join(' ')]);
+              for (const [q] of pairs) {
+                const r = runQuery(SQL, ds, q);
+                expect(r.ok, `${lang} ${s.id}: ${q} ${JSON.stringify(r)}`).toBe(true);
+                if (r.ok && s.kind === 'sql') expect(r.result.rows.length, `${lang} ${s.id}`).toBeGreaterThan(0);
               }
-              if (s.kind === 'build') expect(runQuery(SQL, DATASET_SQL, s.answer.join(' ')).ok, s.id).toBe(true);
-            }
+              if (s.kind === 'sql' && orig.kind === 'sql') {
+                const a = runQuery(SQL, DATASET_SQL, orig.solution);
+                const b = runQuery(SQL, ds, s.solution);
+                if (a.ok && b.ok) expect(b.result.rows.length, `${lang} ${s.id} linhas`).toBe(a.result.rows.length);
+              }
+            });
           });
         });
       }

@@ -91,7 +91,7 @@ const pt: T = {
     body: [
       '`ORDER BY coluna` ordena o resultado. `ASC` (crescente) é o padrão e `DESC` (decrescente) inverte. Em texto, a ordem é alfabética; em datas gravadas como texto, `2026-11-02` ordena certo porque ano, mês e dia vêm nessa ordem.',
       'Dá para ordenar por várias colunas, separadas por vírgula. A segunda só desempata o que a primeira deixou igual: `ORDER BY categoria, preco DESC` agrupa por categoria e, dentro de cada uma, mostra do mais caro ao mais barato. Cada coluna tem o seu próprio ASC ou DESC.',
-      '**Sem ORDER BY, o banco não promete ordem nenhuma.** Ela pode até parecer certa hoje e mudar amanhã. Se a ordem importa para quem lê, sempre peça. Um detalhe: nas tabelas deste curso, os nomes estão em português porque o café é brasileiro.',
+      '**Sem ORDER BY, o banco não promete ordem nenhuma.** Ela pode até parecer certa hoje e mudar amanhã. Se a ordem importa para quem lê, sempre peça.',
     ],
     tip: 'Dá para ordenar por uma coluna que você nem mostra no SELECT. A ordem dos clientes por idade não exige que a idade apareça.',
   },
@@ -195,7 +195,7 @@ const en: T = {
     body: [
       '`ORDER BY column` sorts the result. `ASC` (ascending) is the default and `DESC` (descending) reverses it. Text is sorted alphabetically. Dates stored as text, like `2026-11-02`, sort correctly because year, month and day come in that order.',
       'You can sort by several columns, separated by commas. The second one only breaks ties left by the first: `ORDER BY categoria, preco DESC` groups by category and, inside each one, shows the priciest first. Each column has its own ASC or DESC.',
-      '**Without ORDER BY, the database promises no order at all.** It may look right today and change tomorrow. If the reader needs an order, always ask for it. A note: the table names are in Portuguese because the café is Brazilian.',
+      '**Without ORDER BY, the database promises no order at all.** It may look right today and change tomorrow. If the reader needs an order, always ask for it.',
     ],
     tip: 'You can sort by a column you do not show in the SELECT. Sorting customers by age does not require showing the age.',
   },
@@ -299,7 +299,7 @@ const es: T = {
     body: [
       '`ORDER BY columna` ordena el resultado. `ASC` (ascendente) es el valor por defecto y `DESC` (descendente) lo invierte. El texto se ordena alfabéticamente. Las fechas guardadas como texto, como `2026-11-02`, se ordenan bien porque el año, el mes y el día vienen en ese orden.',
       'Puedes ordenar por varias columnas, separadas por comas. La segunda solo desempata lo que la primera dejó igual: `ORDER BY categoria, preco DESC` agrupa por categoría y, dentro de cada una, muestra primero lo más caro. Cada columna tiene su propio ASC o DESC.',
-      '**Sin ORDER BY, la base de datos no promete ningún orden.** Puede verse bien hoy y cambiar mañana. Si quien lee necesita un orden, siempre pídelo. Una nota: los nombres de las tablas están en portugués porque el café es brasileño.',
+      '**Sin ORDER BY, la base de datos no promete ningún orden.** Puede verse bien hoy y cambiar mañana. Si quien lee necesita un orden, siempre pídelo.',
     ],
     tip: 'Puedes ordenar por una columna que no muestras en el SELECT. Ordenar clientes por edad no obliga a mostrar la edad.',
   },

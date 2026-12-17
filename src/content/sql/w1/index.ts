@@ -1,5 +1,8 @@
 import type { World } from '../../types';
 import type { ContentLang, LocalizedLesson } from './i18n';
+import { localizeLesson } from './schema-i18n';
+
+export { getDatasetSql, tableNames, localizeSql } from './schema-i18n';
 
 const modules = import.meta.glob<{ lesson: LocalizedLesson }>('./l*.ts', { eager: true });
 
@@ -14,7 +17,7 @@ export function getWorld1(lang: ContentLang): World {
     title: lang === 'en' ? 'World 1 · First steps with data' : lang === 'es' ? 'Mundo 1 · Primeros pasos con datos' : 'Mundo 1 · Primeiros passos com dados',
     description: '',
     levels: W1_LESSONS.map((l) => {
-      const lesson = l[lang] ?? l.pt;
+      const lesson = localizeLesson(l[lang] ?? l.pt, lang);
       return { id: lesson.id, number: l.number, title: lesson.title, boss: l.boss, lesson };
     }),
   };
