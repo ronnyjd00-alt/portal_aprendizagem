@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { QueryResult } from '../engine/sqlCore';
-import { run, tablePreview } from '../engine/sql';
-import { TABLE_NAMES } from '../content/sql/dataset';
+import { run, tablePreview, getTableNames } from '../engine/sql';
 
 export function ResultTable({ result, max = 20 }: { result: QueryResult; max?: number }) {
   if (result.columns.length === 0) return <p className="muted">A consulta rodou, mas não devolveu linhas.</p>;
@@ -81,7 +80,7 @@ export function RunnableExample({ code }: { code: string }) {
 /** Gaveta com as tabelas do café, para o aluno consultar nomes de colunas e valores. */
 export function TablesDrawer() {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<string>(TABLE_NAMES[0]);
+  const [tab, setTab] = useState<string>(() => getTableNames()[0]);
   const [data, setData] = useState<QueryResult | null>(null);
   useEffect(() => {
     if (!open) return;
@@ -95,7 +94,7 @@ export function TablesDrawer() {
       {open && (
         <div className="drawer-body">
           <div className="tabs">
-            {TABLE_NAMES.map((t) => (
+            {getTableNames().map((t) => (
               <button key={t} className={`chip ${t === tab ? 'on' : ''}`} onClick={() => setTab(t)}>
                 {t}
               </button>
