@@ -79,6 +79,15 @@ export const LESSON_NAMES: Record<'en' | 'es', LocaleNames> = {
   },
 };
 
+/** Cada fase nova pode registrar seus apelidos e rótulos em ./names-NN.ts (export const names). */
+const extraModules = import.meta.glob<{ names: Record<'en' | 'es', LocaleNames> }>('./names-*.ts', { eager: true });
+for (const m of Object.values(extraModules)) {
+  for (const l of ['en', 'es'] as const) {
+    Object.assign(LESSON_NAMES[l].names, m.names[l]?.names ?? {});
+    Object.assign(LESSON_NAMES[l].values, m.names[l]?.values ?? {});
+  }
+}
+
 function lookup(map: Record<string, string>, key: string): string | undefined {
   if (key in map) return map[key];
   const lower = key.toLowerCase();
