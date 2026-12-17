@@ -35,12 +35,24 @@ const TRAIL_CONTROL: [number, number][] = [
   [-5.6, 11.2], // 0: Fase 1 — Abrindo o Café
   [-1.2, 9.6],  // 1: Fase 2 — O Cardápio
   [4.8, 6.8],   // 2: Fase 3 — Peneira de Dados
-  [0.5, 3.6],   // 3: Fase 4 — Filtros Combinados
-  [-0.2, 0.3],  // 4: Ponte de madeira sobre o rio
-  [-3.2, -3.0], // 5: Fase 5 — Caça-Palavras
+  [1.2, 4.6],   // 3: Fase 4 — Filtros Combinados (margem sul seca antes da ponte)
+  [-0.2, 0.94], // 4: Ponte de madeira sobre o centro do rio
+  [-2.7, -3.8], // 5: Fase 5 — Caça-Palavras (prado norte plano após a ponte)
   [1.2, -5.8],  // 6: Fase 6 — O Mistério do Vazio
   [4.4, -8.6],  // 7: Fase 7 — Ranking do Café
   [0.6, -11.4], // 8: Fase 8 — Chefe: A Inspeção (diante do Castelo)
+];
+
+/** Posições exatas das 8 fases jogáveis do Módulo 1 (Mundo 1 de SQL). */
+const PHASE_COORDS: [number, number][] = [
+  [-5.6, 11.2], // 1 — Abrindo o Café
+  [-1.2, 9.6],  // 2 — O Cardápio
+  [4.8, 6.8],   // 3 — Peneira de Dados
+  [1.2, 4.6],   // 4 — Filtros Combinados
+  [-2.7, -3.8], // 5 — Caça-Palavras
+  [1.2, -5.8],  // 6 — O Mistério do Vazio
+  [4.4, -8.6],  // 7 — Ranking do Café
+  [0.6, -11.4], // 8 — Chefe: A Inspeção
 ];
 
 export const TRAIL_CURVE_2D = new THREE.CatmullRomCurve3(
@@ -81,8 +93,8 @@ function nearestCurveT(x: number, z: number): number {
   return bestT;
 }
 
-/** Altura contínua do relevo do vale (prado sul, leito do rio, colina norte e montanhas ao fundo). */
-export function terrainHeight(x: number, z: number): number {
+/** Relevo base contínuo do vale (sem os platôs circulares das fases). */
+function baseTerrainHeight(x: number, z: number): number {
   const northSlope = THREE.MathUtils.smoothstep(-z, -6, 15) * 1.95;
 
   const rolling =
@@ -116,6 +128,29 @@ export function terrainHeight(x: number, z: number): number {
   return h;
 }
 
+/** Platôs nivelados pré-calculados para garantir que o círculo de cada fase fique 100% plano e completo. */
+const PHASE_PLATEAUS = PHASE_COORDS.map(([px, pz]) => ({
+  x: px,
+  z: pz,
+  y: Math.max(0.56, baseTerrainHeight(px, pz)),
+}));
+
+/** Altura contínua do relevo do vale com platôs circulares nivelados em todas as 8 fases. */
+export function terrainHeight(x: number, z: number): number {
+  let h = baseTerrainHeight(x, z);
+
+  for (let i = 0; i < PHASE_PLATEAUS.length; i++) {
+    const pad = PHASE_PLATEAUS[i];
+    const d = Math.hypot(x - pad.x, z - pad.z);
+    if (d < 2.75) {
+      const flat = 1 - THREE.MathUtils.smoothstep(d, 1.55, 2.75);
+      h = THREE.MathUtils.lerp(h, pad.y, flat);
+    }
+  }
+
+  return h;
+}
+
 /** Ponto 3D sobre a trilha no parâmetro t ∈ [0,1], subindo suavemente sobre o tabuleiro da ponte. */
 export function trailPoint3D(t: number): THREE.Vector3 {
   const p = TRAIL_CURVE_2D.getPointAt(THREE.MathUtils.clamp(t, 0, 1));
@@ -128,18 +163,6 @@ export function trailPoint3D(t: number): THREE.Vector3 {
   }
   return new THREE.Vector3(p.x, y, p.z);
 }
-
-/** Posições exatas das 8 fases jogáveis do Módulo 1 (Mundo 1 de SQL). */
-const PHASE_COORDS: [number, number][] = [
-  [-5.6, 11.2], // 1 — Abrindo o Café
-  [-1.2, 9.6],  // 2 — O Cardápio
-  [4.8, 6.8],   // 3 — Peneira de Dados
-  [0.5, 3.6],   // 4 — Filtros Combinados
-  [-3.2, -3.0], // 5 — Caça-Palavras
-  [1.2, -5.8],  // 6 — O Mistério do Vazio
-  [4.4, -8.6],  // 7 — Ranking do Café
-  [0.6, -11.4], // 8 — Chefe: A Inspeção
-];
 
 export const MODULE1_PHASES: PhasePoint[] = WORLD1.levels.slice(0, 8).map((level, index) => {
   const [x, z] = PHASE_COORDS[index];
@@ -314,7 +337,7 @@ export function buildValleyScenery(): ValleyScenery {
     [1.8, 2.4],
     [-1.6, 1.9],
     [1.3, -1.6],
-    [-4.3, -3.5],
+    [-4.6, -4.0],
     [2.7, -6.2],
     [5.4, -9.2],
     [-1.1, -11.2],

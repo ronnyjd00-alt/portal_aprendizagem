@@ -17,8 +17,8 @@ export function ValleyLandmarks({ theme }: { theme: Theme }) {
     const castleZ = -14.2;
     const castleY = terrainHeight(castleX, castleZ);
 
-    const archX = -2.0;
-    const archZ = -4.2;
+    const archX = -0.85;
+    const archZ = -5.0;
     const archY = terrainHeight(archX, archZ);
 
     const campX = 5.4;

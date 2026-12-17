@@ -19,7 +19,7 @@ import { GlbModel } from './models';
 /** Terreno 3D esculpido com relevo suave, margens do rio, trilha contrastada e encostas verdes. */
 export function ValleyTerrain({ theme }: { theme: Theme }) {
   const geometry = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(54, 48, 112, 98);
+    const geo = new THREE.PlaneGeometry(54, 48, 140, 124);
     geo.rotateX(-Math.PI / 2);
 
     const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -104,7 +104,7 @@ export function WindingPathRibbon({
   const reduced = prefersReducedMotion();
 
   const { roadGeo, guideNodes } = useMemo(() => {
-    const samples = 110;
+    const samples = 130;
     const roadVerts: number[] = [];
     const roadIndices: number[] = [];
 

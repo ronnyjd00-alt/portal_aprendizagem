@@ -170,18 +170,34 @@ export function PhaseMarker({ phase, state, stars, selected, onSelect }: PhaseMa
     >
       <GlbModel
         url="/models/platform-stone.glb"
-        position={[0, -0.05, 0]}
-        scale={phase.level.boss ? 1.35 : 1.08}
+        position={[0, 0.09, 0]}
+        scale={phase.level.boss ? 1.42 : 1.16}
         tint={state === 'locked' ? '#636d80' : undefined}
       />
 
-      <mesh ref={pulseRef} position={[0, 0.24, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[phase.level.boss ? 1.08 : 0.86, phase.level.boss ? 1.32 : 1.08, 36]} />
+      {/* Base circular interna sutil para fechar o medalhão da fase em 360° */}
+      <mesh position={[0, 0.16, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[phase.level.boss ? 1.08 : 0.86, 40]} />
         <meshBasicMaterial
           color={selected ? '#ffffff' : ringColor}
           transparent
-          opacity={state === 'locked' ? 0.5 : 0.96}
+          opacity={state === 'current' ? 0.22 : state === 'done' ? 0.16 : 0.12}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-1}
+        />
+      </mesh>
+
+      <mesh ref={pulseRef} position={[0, 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[phase.level.boss ? 1.06 : 0.84, phase.level.boss ? 1.32 : 1.08, 48]} />
+        <meshBasicMaterial
+          color={selected ? '#ffffff' : ringColor}
+          transparent
+          opacity={state === 'locked' ? 0.62 : 0.98}
           side={THREE.DoubleSide}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-2}
         />
       </mesh>
 
