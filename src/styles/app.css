@@ -354,5 +354,5 @@ button.rcard { border: 0; font: inherit; }
 .n3d-soon { font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #0008; }
 .n3d-stars span { color: #0003; font-size: 15px; text-shadow: 0 1px 0 #fff8; }
 .n3d-stars span.on { color: #ffcc00; text-shadow: 0 1px 2px #a06000; }
-.m3d-mascot { animation: bob 2.6s ease-in-out infinite; pointer-events: none; }
+.m3d-mascot { animation: bob 2.6s ease-in-out infinite; pointer-events: none; filter: drop-shadow(3px 0 0 #1b1030) drop-shadow(-3px 0 0 #1b1030) drop-shadow(0 3px 0 #1b1030) drop-shadow(0 -3px 0 #1b1030) drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
 .view-toggle { position: absolute; right: 12px; bottom: 74px; z-index: 6; border: 0; background: #fff; border-radius: 14px; padding: 8px 12px; font-weight: 900; box-shadow: 0 4px 0 #0002; }

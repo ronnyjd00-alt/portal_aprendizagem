@@ -3,11 +3,29 @@
 // abre, as nuvens se dissipam e o cenário cresce. Para um visual realista, um cenário gerado
 // (Gaussian Splat do Marble) pode entrar no lugar de <Island/>; as posições das fases continuam aqui.
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Clone, Environment, Html, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
+import { Clone, Environment, Html, OrbitControls, Sparkles, useGLTF, useTexture } from '@react-three/drei';
+import { Bloom, DepthOfField, EffectComposer, Noise, Vignette } from '@react-three/postprocessing';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { World } from '../content/types';
 import { Mascot, type MascotId } from './Mascot';
+
+let mist: THREE.CanvasTexture | null = null;
+/** Névoa suave (gradiente radial) para esconder as fases ainda trancadas. */
+function mistTexture() {
+  if (mist) return mist;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,0.95)');
+  r.addColorStop(0.5, 'rgba(255,255,255,0.45)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  mist = new THREE.CanvasTexture(c);
+  return mist;
+}
 
 function rand(seed: number) {
   const x = Math.sin(seed * 999.13) * 43758.5453;
@@ -62,12 +80,13 @@ export function World3D({
         gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.15 }}
       >
         <Suspense fallback={null}>
-          <Environment files={`${import.meta.env.BASE_URL}hdr/sky_2k.hdr`} background backgroundBlurriness={0.02} environmentIntensity={0.9} />
+          <Environment files={`${import.meta.env.BASE_URL}hdr/sunset_2k.hdr`} background backgroundBlurriness={0.03} environmentIntensity={1.1} />
         </Suspense>
-        <fog attach="fog" args={['#cfe3f2', 60, 130]} />
+        <fog attach="fog" args={['#f0c69a', 70, 160]} />
         <directionalLight
-          position={[18, 22, 10]}
-          intensity={1.6}
+          position={[-20, 12, 14]}
+          color="#ffb877"
+          intensity={2.4}
           castShadow
           shadow-mapSize={[1024, 1024]}
           shadow-camera-left={-22}
@@ -86,6 +105,13 @@ export function World3D({
           ))}
           <Cafe pos={pts[pts.length - 1]} />
         </Suspense>
+        <Sparkles count={90} scale={[34, 6, 34]} position={[0, 3, 0]} size={4} speed={0.3} color="#ffd9a0" opacity={0.9} />
+        <EffectComposer multisampling={0}>
+          <Bloom intensity={0.55} luminanceThreshold={0.72} mipmapBlur />
+          <DepthOfField focusDistance={0.04} focalLength={0.1} bokehScale={1.2} />
+          <Vignette eskil={false} offset={0.25} darkness={0.55} />
+          <Noise opacity={0.025} />
+        </EffectComposer>
         {world.levels.map((lvl, i) => (
           <LevelNode
             key={lvl.id}
@@ -192,7 +218,7 @@ function Water() {
   return (
     <mesh ref={ref} rotation-x={-Math.PI / 2} position={[0, -1.1, 0]} receiveShadow>
       <circleGeometry args={[80, 64]} />
-      <meshStandardMaterial color="#3fb4e6" roughness={0.18} metalness={0.2} transparent opacity={0.9} />
+      <meshStandardMaterial color="#2f7fa8" roughness={0.12} metalness={0.35} transparent opacity={0.92} envMapIntensity={1.4} />
     </mesh>
   );
 }
@@ -277,8 +303,8 @@ function Zone({ index, pos, state, boss }: { index: number; pos: THREE.Vector3; 
     if (clouds.current) {
       clouds.current.position.y = THREE.MathUtils.lerp(clouds.current.position.y, open ? 9 : 0, k * 0.6);
       clouds.current.children.forEach((c) => {
-        const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial;
-        m.opacity = THREE.MathUtils.lerp(m.opacity, open ? 0 : 0.6, k);
+        const m = (c as THREE.Sprite).material as THREE.SpriteMaterial;
+        m.opacity = THREE.MathUtils.lerp(m.opacity, open ? 0 : 0.7, k);
       });
       clouds.current.visible = clouds.current.position.y < 8.5;
     }
@@ -292,10 +318,13 @@ function Zone({ index, pos, state, boss }: { index: number; pos: THREE.Vector3; 
       </group>
       <group ref={clouds} position={[0, 0, 0]}>
         {[0, 1, 2, 3, 4].map((k) => (
-          <mesh key={k} scale={[1, 0.5, 1]} position={[pos.x + Math.cos(k * 1.25 + index) * 2.7, pos.y + 1.6 + (k % 2) * 0.3, pos.z + Math.sin(k * 1.25 + index) * 2.7]}>
-            <sphereGeometry args={[0.7 + (k % 3) * 0.2, 14, 10]} />
-            <meshStandardMaterial color="#ffffff" emissive="#dfe9f5" emissiveIntensity={0.55} transparent opacity={0.6} depthWrite={false} roughness={1} />
-          </mesh>
+          <sprite
+            key={k}
+            scale={[3.4 + (k % 3) * 0.5, 2.4, 1]}
+            position={[pos.x + Math.cos(k * 1.25 + index) * 1.6, pos.y + 1.5 + (k % 2) * 0.4, pos.z + Math.sin(k * 1.25 + index) * 1.6]}
+          >
+            <spriteMaterial map={mistTexture()} transparent opacity={0.75} depthWrite={false} color="#f3e6ff" />
+          </sprite>
         ))}
       </group>
     </>
@@ -384,6 +413,8 @@ function Cafe({ pos }: { pos: THREE.Vector3 }) {
       <Model name="WoodenChair_01" position={[1.6, 0, 1.5]} scale={1.1} rotY={2.6} />
       <Model name="Lantern_01" position={[2.2, 0.8, 0.8]} scale={0.8} />
       <Model name="stone_fire_pit" position={[-2.2, 0, 1.2]} scale={1.0} />
+      <pointLight position={[2.2, 1.6, 0.8]} color="#ffb04a" intensity={14} distance={9} decay={2} />
+      <pointLight position={[-2.2, 0.8, 1.2]} color="#ff8a3a" intensity={10} distance={7} decay={2} />
     </group>
   );
 }
