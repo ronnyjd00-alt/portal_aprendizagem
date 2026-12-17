@@ -1,10 +1,10 @@
-// Mapa 3D do mundo (three.js + react-three-fiber). Custo zero: tudo é geometria procedural.
+// Mapa 3D do mundo (three.js + react-three-fiber). Modelos escaneados e texturas PBR CC0 do Poly Haven (polyhaven.com), custo zero.
 // Cada fase tem a sua "clareira" de cenário. Fases bloqueadas ficam cobertas por nuvens; quando a fase
 // abre, as nuvens se dissipam e o cenário cresce. Para um visual realista, um cenário gerado
 // (Gaussian Splat do Marble) pode entrar no lugar de <Island/>; as posições das fases continuam aqui.
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, OrbitControls, Sky } from '@react-three/drei';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Clone, Environment, Html, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { World } from '../content/types';
 import { Mascot, type MascotId } from './Mascot';
@@ -61,10 +61,10 @@ export function World3D({
         camera={{ position: [0, 34, 38], fov: 42 }}
         gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.15 }}
       >
-        <Sky sunPosition={[30, 18, 10]} turbidity={6} rayleigh={1.2} mieCoefficient={0.004} />
-        <fog attach="fog" args={['#d6efff', 45, 95]} />
-        <hemisphereLight args={['#eaf7ff', '#6aa84f', 1.4]} />
-        <ambientLight intensity={0.25} />
+        <Suspense fallback={null}>
+          <Environment files={`${import.meta.env.BASE_URL}hdr/sky_2k.hdr`} background backgroundBlurriness={0.02} environmentIntensity={0.9} />
+        </Suspense>
+        <fog attach="fog" args={['#cfe3f2', 60, 130]} />
         <directionalLight
           position={[18, 22, 10]}
           intensity={1.6}
@@ -75,12 +75,17 @@ export function World3D({
           shadow-camera-top={22}
           shadow-camera-bottom={-22}
         />
-        <Water />
-        <Island />
-        <Path pts={pts} />
-        {world.levels.map((lvl, i) => (
-          <Zone key={lvl.id} index={i} pos={pts[i]} state={states[i]} boss={!!lvl.boss} />
-        ))}
+        <Suspense fallback={null}>
+          <Water />
+          <Island />
+          <Path pts={pts} />
+        </Suspense>
+        <Suspense fallback={null}>
+          {world.levels.map((lvl, i) => (
+            <Zone key={lvl.id} index={i} pos={pts[i]} state={states[i]} boss={!!lvl.boss} />
+          ))}
+          <Cafe pos={pts[pts.length - 1]} />
+        </Suspense>
         {world.levels.map((lvl, i) => (
           <LevelNode
             key={lvl.id}
@@ -98,7 +103,6 @@ export function World3D({
             }}
           />
         ))}
-        <Cafe pos={pts[pts.length - 1]} />
         {current >= 0 && (
           <Html position={[pts[current].x + 2.4, pts[current].y + 1.2, pts[current].z + 0.6]} center distanceFactor={14} zIndexRange={[20, 0]}>
             <div className="m3d-mascot"><Mascot id={mascot} size={90} /></div>
@@ -150,34 +154,33 @@ function CameraRig({ target }: { target: THREE.Vector3 }) {
   );
 }
 
+const T = (n: string) => `${import.meta.env.BASE_URL}tex/${n}`;
+
+function useTiled(files: string[], repeat: number) {
+  const tex = useTexture(files);
+  (Array.isArray(tex) ? tex : [tex]).forEach((t) => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeat, repeat);
+    t.anisotropy = 8;
+  });
+  return tex as THREE.Texture[];
+}
+
 function Island() {
+  const [diff, nor, arm] = useTiled([T('grass_ground_diff.jpg'), T('grass_ground_nor.jpg'), T('grass_ground_arm.jpg')], 22);
+  diff.colorSpace = THREE.SRGBColorSpace;
   const geo = useMemo(() => {
-    const g = new THREE.CircleGeometry(21, 140, 0, Math.PI * 2);
+    const g = new THREE.CircleGeometry(21, 160, 0, Math.PI * 2);
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position as THREE.BufferAttribute;
-    const colors: number[] = [];
-    const grass = new THREE.Color('#86d65a');
-    const grass2 = new THREE.Color('#5fbf4a');
-    const sand = new THREE.Color('#e9d39a');
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const y = heightAt(x, z);
-      pos.setY(i, y);
-      const d = Math.sqrt(x * x + z * z);
-      const c = d > 15.6 ? sand : grass.clone().lerp(grass2, (Math.sin(x * 1.3) * Math.cos(z * 1.1) + 1) / 2);
-      colors.push(c.r, c.g, c.b);
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
     g.computeVertexNormals();
     return g;
   }, []);
   return (
-    <group>
-      <mesh geometry={geo} receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.95} flatShading />
-      </mesh>
-    </group>
+    <mesh geometry={geo} receiveShadow>
+      <meshStandardMaterial map={diff} color="#a6d46f" normalMap={nor} aoMap={arm} roughnessMap={arm} roughness={1} metalness={0} />
+    </mesh>
   );
 }
 
@@ -195,34 +198,49 @@ function Water() {
 }
 
 function Path({ pts }: { pts: THREE.Vector3[] }) {
-  const stones = useMemo(() => {
+  const [diff, nor, arm] = useTiled([T('rocky_trail_diff.jpg'), T('rocky_trail_nor.jpg'), T('rocky_trail_arm.jpg')], 1);
+  diff.colorSpace = THREE.SRGBColorSpace;
+  const geo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()), false, 'catmullrom', 0.4);
-    const n = 170;
-    return Array.from({ length: n }, (_, i) => {
-      const p = curve.getPointAt(i / (n - 1));
-      const tng = curve.getTangentAt(i / (n - 1));
-      const side = new THREE.Vector3(-tng.z, 0, tng.x).normalize();
-      const off = (rand(i + 3) - 0.5) * 0.7;
-      const x = p.x + side.x * off;
-      const z = p.z + side.z * off;
-      return { x, y: heightAt(x, z) + 0.04, z, s: 0.35 + rand(i) * 0.25, r: rand(i + 9) * Math.PI };
-    });
+    const n = 240;
+    const half = 0.95;
+    const v: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const p = curve.getPointAt(t);
+      const tg = curve.getTangentAt(t);
+      const sd = new THREE.Vector3(-tg.z, 0, tg.x).normalize();
+      for (const k of [-1, 1]) {
+        const x = p.x + sd.x * half * k;
+        const z = p.z + sd.z * half * k;
+        v.push(x, heightAt(x, z) + 0.05, z);
+        uv.push(k < 0 ? 0 : 1, t * 26);
+      }
+      if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
   }, [pts]);
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => {
-    const m = new THREE.Matrix4();
-    stones.forEach((s, i) => {
-      m.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s.r, 0)), new THREE.Vector3(s.s * 1.6, 0.12, s.s));
-      ref.current!.setMatrixAt(i, m);
-    });
-    ref.current!.instanceMatrix.needsUpdate = true;
-  }, [stones]);
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, stones.length]} receiveShadow castShadow>
-      <cylinderGeometry args={[0.5, 0.55, 1, 7]} />
-      <meshStandardMaterial color="#f2dca8" roughness={0.9} flatShading />
-    </instancedMesh>
+    <mesh geometry={geo} receiveShadow>
+      <meshStandardMaterial map={diff} normalMap={nor} aoMap={arm} roughnessMap={arm} roughness={1} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+    </mesh>
   );
+}
+
+const M = (n: string) => `${import.meta.env.BASE_URL}models/${n}.glb`;
+const MODEL_NAMES = ['jacaranda_tree', 'shrub_02', 'shrub_04', 'fern_02', 'rock_07', 'rock_09', 'rock_moss_set_01', 'tree_stump_01', 'CoffeeCart_01', 'WoodenTable_01', 'WoodenChair_01', 'Lantern_01', 'stone_fire_pit'];
+MODEL_NAMES.forEach((n) => useGLTF.preload(M(n)));
+
+function Model({ name, position, scale = 1, rotY = 0 }: { name: string; position: [number, number, number]; scale?: number; rotY?: number }) {
+  const { scene } = useGLTF(M(name));
+  return <Clone object={scene} position={position} scale={scale} rotation-y={rotY} castShadow receiveShadow />;
 }
 
 /** Cenário de cada fase: árvores, pedras e flores. Bloqueada = escondida sob nuvens; aberta = cresce. */
@@ -230,14 +248,23 @@ function Zone({ index, pos, state, boss }: { index: number; pos: THREE.Vector3; 
   const group = useRef<THREE.Group>(null);
   const clouds = useRef<THREE.Group>(null);
   const items = useMemo(() => {
-    return Array.from({ length: boss ? 9 : 6 }, (_, k) => {
+    const kinds: [string, number][] = [['shrub_02', 1.3], ['fern_02', 1.6], ['rock_07', 0.45], ['shrub_04', 1.2], ['rock_moss_set_01', 0.5], ['fern_02', 1.4], ['rock_09', 0.45], ['tree_stump_01', 0.7], ['shrub_02', 1.0]];
+    const list = Array.from({ length: boss ? 9 : 7 }, (_, k) => {
       const a = rand(index * 31 + k) * Math.PI * 2;
-      const r = 2 + rand(index * 17 + k) * 2.4;
+      const r = 2.6 + rand(index * 17 + k) * 2.2;
       const x = pos.x + Math.cos(a) * r;
       const z = pos.z + Math.sin(a) * r;
-      const kind = rand(index * 7 + k * 3) > 0.35 ? 'tree' : rand(k + index) > 0.5 ? 'rock' : 'flower';
-      return { x, z, y: heightAt(x, z), kind, s: 0.7 + rand(index + k * 5) * 0.6, hue: rand(index * 3 + k) };
+      const [name, sc] = kinds[(k + index) % kinds.length];
+      return { x, y: heightAt(x, z), z, name, s: sc * (0.8 + rand(index + k * 5) * 0.5), rot: rand(k * 7 + index) * 6.28 };
     });
+    // uma árvore grande por clareira (exceto o topo, onde fica o café)
+    if (index < 7 && index % 2 === 0) {
+      const a = rand(index * 5 + 2) * Math.PI * 2;
+      const x = pos.x + Math.cos(a) * 4.2;
+      const z = pos.z + Math.sin(a) * 4.2;
+      list.push({ x, y: heightAt(x, z), z, name: 'jacaranda_tree', s: 0.26, rot: rand(index) * 6.28 });
+    }
+    return list;
   }, [index, pos, boss]);
   const open = state !== 'locked';
   useFrame((_, dt) => {
@@ -260,32 +287,7 @@ function Zone({ index, pos, state, boss }: { index: number; pos: THREE.Vector3; 
     <>
       <group ref={group} position={[pos.x, 0, pos.z]} scale={open ? 1 : 0.45}>
         {items.map((it, k) => (
-          <group key={k} position={[it.x - pos.x, it.y, it.z - pos.z]} scale={it.s}>
-            {it.kind === 'tree' && (
-              <>
-                <mesh position={[0, 0.5, 0]} castShadow>
-                  <cylinderGeometry args={[0.12, 0.18, 1, 6]} />
-                  <meshStandardMaterial color="#7a4b26" />
-                </mesh>
-                <mesh position={[0, 1.5, 0]} castShadow>
-                  <icosahedronGeometry args={[0.85, 0]} />
-                  <meshStandardMaterial color={open ? new THREE.Color().setHSL(0.26 + it.hue * 0.08, 0.6, 0.42) : '#8e9a8e'} flatShading />
-                </mesh>
-              </>
-            )}
-            {it.kind === 'rock' && (
-              <mesh position={[0, 0.2, 0]} castShadow>
-                <dodecahedronGeometry args={[0.45, 0]} />
-                <meshStandardMaterial color="#b9bfb4" flatShading />
-              </mesh>
-            )}
-            {it.kind === 'flower' && (
-              <mesh position={[0, 0.25, 0]}>
-                <sphereGeometry args={[0.22, 8, 6]} />
-                <meshStandardMaterial color={open ? new THREE.Color().setHSL(it.hue, 0.8, 0.65) : '#aaa'} emissive={open ? '#331100' : '#000'} />
-              </mesh>
-            )}
-          </group>
+          <Model key={k} name={it.name} position={[it.x - pos.x, it.y, it.z - pos.z]} scale={it.s} rotY={it.rot} />
         ))}
       </group>
       <group ref={clouds} position={[0, 0, 0]}>
@@ -371,36 +373,17 @@ function LevelNode({
 }
 
 function Cafe({ pos }: { pos: THREE.Vector3 }) {
-  const x = pos.x * 0.2;
-  const z = pos.z * 0.2;
+  const x = pos.x * 0.2 - 2.6;
+  const z = pos.z * 0.2 - 1.4;
   const y = heightAt(x, z);
   return (
-    <group position={[x - 2.4, y, z - 1.2]} rotation-y={0.6}>
-      <mesh position={[0, 1, 0]} castShadow receiveShadow>
-        <boxGeometry args={[3, 2, 2.4]} />
-        <meshStandardMaterial color="#ffe7c2" />
-      </mesh>
-      <mesh position={[0, 2.55, 0]} castShadow>
-        <coneGeometry args={[2.4, 1.3, 4]} />
-        <meshStandardMaterial color="#e8553f" flatShading />
-      </mesh>
-      <mesh position={[0, 0.75, 1.21]}>
-        <boxGeometry args={[0.8, 1.4, 0.05]} />
-        <meshStandardMaterial color="#8a5a33" />
-      </mesh>
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 1.05, 1.2, 1.21]}>
-          <boxGeometry args={[0.6, 0.6, 0.05]} />
-          <meshStandardMaterial color="#8fd3e8" emissive="#3a7a90" emissiveIntensity={0.3} />
-        </mesh>
-      ))}
-      {/* toldo listrado */}
-      {Array.from({ length: 6 }).map((_, k) => (
-        <mesh key={k} position={[-1.25 + k * 0.5, 1.75, 1.45]} rotation-x={0.5}>
-          <boxGeometry args={[0.5, 0.05, 0.7]} />
-          <meshStandardMaterial color={k % 2 ? '#ffffff' : '#ff6f61'} />
-        </mesh>
-      ))}
+    <group position={[x, y, z]} rotation-y={0.5}>
+      <Model name="CoffeeCart_01" position={[0, 0, 0]} scale={1.2} />
+      <Model name="WoodenTable_01" position={[2.2, 0, 0.8]} scale={1.1} />
+      <Model name="WoodenChair_01" position={[2.9, 0, 1.3]} scale={1.1} rotY={-2} />
+      <Model name="WoodenChair_01" position={[1.6, 0, 1.5]} scale={1.1} rotY={2.6} />
+      <Model name="Lantern_01" position={[2.2, 0.8, 0.8]} scale={0.8} />
+      <Model name="stone_fire_pit" position={[-2.2, 0, 1.2]} scale={1.0} />
     </group>
   );
 }
