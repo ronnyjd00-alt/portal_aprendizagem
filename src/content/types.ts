@@ -44,6 +44,8 @@ export interface BuildStep {
   prompt: string;
   answer: string[]; // blocos na ordem certa
   distractors?: string[];
+  /** Opcional: por que cada bloco que sobra está errado, para o diagnóstico (chave = o bloco). */
+  distractorWhy?: Record<string, string>;
   explain: string;
 }
 

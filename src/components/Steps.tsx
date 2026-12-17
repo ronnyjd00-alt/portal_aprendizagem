@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { getSqlLang } from '../engine/sql';
+import { answerLabel, diagnoseBuild } from '../content/sql/w1/diagnose';
 import type { BuildStep, ChoiceStep, ConceptStep, MistakeStep, SqlStep } from '../content/types';
 import type { QueryResult } from '../engine/sqlCore';
 import { check, run } from '../engine/sql';
@@ -123,7 +125,11 @@ export function BuildView({ step, locked, onReport }: { step: BuildStep; locked:
         disabled={picked.length === 0 || locked}
         onClick={() => {
           const ok = built.join(' ') === step.answer.join(' ');
-          onReport({ correct: ok, message: ok ? step.explain : `${step.explain} Resposta: ${step.answer.join(' ')}` });
+          const lang = getSqlLang();
+          onReport({
+            correct: ok,
+            message: ok ? step.explain : `${diagnoseBuild(step.answer, built, lang, step.distractorWhy)} ${answerLabel(lang)}: ${step.answer.join(' ')}`,
+          });
         }}
       >
         Verificar
