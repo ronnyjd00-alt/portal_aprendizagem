@@ -2,5 +2,16 @@
 .mascot-look { transform: translate(calc(var(--look-x, 0) * 4px), calc(var(--look-y, 0) * 3px)) rotate(calc(var(--look-x, 0) * 5deg)); transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
 .mascot-breathe { animation: mascot-breathe 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
 .mood-thinking .mascot-breathe { animation-duration: 4.5s; }
+.mascot-blink { animation: mascot-blink 4.6s ease-in-out infinite; transform-origin: 50% 60%; }
 @keyframes mascot-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, .975) translateY(1px); } }
+@keyframes mascot-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.955); } }
+.mascot img,
 .mascot svg { display: block; }
+/* dentro do Mascot, o movimento vem do wrapper (.mascot-breathe/.mascot-look), não das animações legadas de .fox-* */
+.mascot .fox { animation: none; filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-look { transform: none !important; transition: none !important; }
+  .mascot-breathe,
+  .mascot-blink { animation: none !important; }
+}

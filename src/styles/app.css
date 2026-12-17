@@ -70,13 +70,16 @@ code { background: #eef1ea; padding: 1px 6px; border-radius: 6px; font-family: u
 .track .badge { align-self: flex-start; }
 
 /* raposa */
-.fox { flex-shrink: 0; filter: drop-shadow(0 4px 4px #0002); }
+.fox { display: block; flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 4px 4px #0002); }
 .fox-happy { animation: bob 2.6s ease-in-out infinite; }
 .fox-celebrate { animation: hop .7s ease-in-out infinite alternate; }
 .fox-thinking { animation: tilt 2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @keyframes hop { to { transform: translateY(-10px) rotate(-4deg); } }
 @keyframes tilt { 50% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .fox-happy, .fox-celebrate, .fox-thinking, .map-fox { animation: none !important; }
+}
 .fox-says { display: flex; gap: 12px; align-items: flex-end; }
 .bubble { position: relative; background: #fff; border-radius: 18px; padding: 14px 16px 8px; box-shadow: 0 3px 0 #dfe6d8, 0 0 0 2px #e6ece0 inset; flex: 1; }
 .bubble::before { content: ''; position: absolute; left: -9px; bottom: 22px; border: 10px solid transparent; border-right-color: #fff; border-left: 0; }

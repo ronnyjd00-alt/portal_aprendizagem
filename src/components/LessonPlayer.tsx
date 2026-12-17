@@ -135,7 +135,7 @@ export function LessonPlayer({
       {report && (
         <div className={`sheet ${report.correct ? 'ok' : 'bad'}`} role="status">
           <div className="sheet-inner">
-            <Fox mood={report.correct ? 'celebrate' : 'thinking'} size={56} />
+            <Fox mood={report.correct ? 'celebrate' : 'oops'} size={64} />
             <div className="sheet-text">
               <strong>{report.correct ? pickPraise() : report.retryable ? 'Quase lá!' : 'Ainda não…'}</strong>
               {report.message.split('\n').map((l, i) => <p key={i}>{rich(l)}</p>)}
