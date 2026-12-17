@@ -1,0 +1,1258 @@
+/* Onboarding — 10 telas, 2 temas (Noite / Dia), 100% baseado em tokens CSS. */
+
+.ob-root {
+  /* Paleta das mascotes Bento (coruja) e Luna (gata), no mesmo estilo da Rubi */
+  --ob-ink: #2b1a12;
+  --ob-eye-shine: #ffffff;
+  --ob-bento-body: #6b5344;
+  --ob-bento-wing: #4f3c31;
+  --ob-bento-belly: #f3e5d0;
+  --ob-bento-face: #faefe0;
+  --ob-bento-feather: #9c826e;
+  --ob-bento-glasses: #d4a03e;
+  --ob-bento-beak: #f09c38;
+  --ob-bento-scarf: #3a7ca5;
+  --ob-bento-scarf-knot: #285d7d;
+  --ob-luna-body: #3e4369;
+  --ob-luna-ear-inner: #d6859b;
+  --ob-luna-muzzle: #f5f2fb;
+  --ob-luna-eye: #3dd6c6;
+  --ob-luna-nose: #e07b96;
+  --ob-luna-moon: #ffd56b;
+  --ob-luna-collar: #d95d7a;
+  --ob-luna-tag: #ffb547;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+  background: var(--bg-0);
+  color: var(--text);
+}
+
+/* ---------- Mascotes Bento e Luna ---------- */
+.ob-char-outline { stroke: var(--ob-ink); }
+.ob-char-stroke { stroke: var(--ob-ink); }
+.ob-char-ink { fill: var(--ob-ink); }
+.ob-char-eye-shine { fill: var(--ob-eye-shine); }
+
+.ob-bento-body { fill: var(--ob-bento-body); }
+.ob-bento-wing { fill: var(--ob-bento-wing); }
+.ob-bento-belly { fill: var(--ob-bento-belly); }
+.ob-bento-face { fill: var(--ob-bento-face); }
+.ob-bento-feather { stroke: var(--ob-bento-feather); }
+.ob-bento-glasses { stroke: var(--ob-bento-glasses); }
+.ob-bento-beak { fill: var(--ob-bento-beak); }
+.ob-bento-scarf { fill: var(--ob-bento-scarf); }
+.ob-bento-scarf-knot { fill: var(--ob-bento-scarf-knot); }
+
+.ob-luna-body { fill: var(--ob-luna-body); }
+.ob-luna-ear-inner { fill: var(--ob-luna-ear-inner); }
+.ob-luna-muzzle { fill: var(--ob-luna-muzzle); }
+.ob-luna-eye { fill: var(--ob-luna-eye); }
+.ob-luna-nose { fill: var(--ob-luna-nose); }
+.ob-luna-moon { fill: var(--ob-luna-moon); }
+.ob-luna-collar { fill: var(--ob-luna-collar); }
+.ob-luna-tag { fill: var(--ob-luna-tag); }
+
+.ob-mascot-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ob-blink 4.6s ease-in-out infinite;
+}
+
+@keyframes ob-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+
+/* ---------- Tela 0 — Boas-vindas ---------- */
+.ob-welcome {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 16px 20px calc(24px + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.ob-welcome-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.ob-welcome-top .ui-chip {
+  min-height: 48px;
+  background: var(--bg-1);
+  box-shadow: var(--shadow);
+}
+
+.ob-root .ui-btn.ghost {
+  min-height: 48px;
+}
+
+.ob-root .ui-select .check {
+  z-index: 3;
+}
+
+.ob-brand {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.ob-welcome-main {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+.ob-welcome-mascot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ob-welcome-bubble .ui-bubble {
+  background: var(--bg-1);
+  box-shadow: var(--shadow);
+  text-align: center;
+  border-radius: 18px;
+}
+
+.ob-welcome-card {
+  width: 100%;
+  background: color-mix(in srgb, var(--bg-1) 92%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sheet);
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.ob-welcome-title {
+  font-size: clamp(28px, 4.4vw, 44px);
+  line-height: 1.08;
+  font-weight: 800;
+}
+
+.ob-welcome-sub {
+  margin: 12px auto 0;
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.55;
+  max-width: 42ch;
+}
+
+.ob-welcome-actions {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+}
+
+/* Botão secundário sólido na tela 0 para a cena nunca aparecer através dele */
+.ui-btn.secondary.ob-btn-solid {
+  background: var(--bg-1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: var(--border);
+}
+.ui-btn.secondary.ob-btn-solid:hover:not(:disabled) {
+  background: var(--bg-0);
+}
+
+.ob-lang-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ---------- Layout dividido (Telas 1–8) ---------- */
+.ob-split {
+  display: grid;
+  grid-template-rows: clamp(176px, 30dvh, 250px) minmax(0, 1fr);
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.ob-stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 176px;
+}
+
+.ob-stage-actor {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  height: 100%;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 20px 18px;
+}
+
+.ob-stage-mascot {
+  flex: 0 0 auto;
+  transform: scale(0.76);
+  transform-origin: bottom center;
+}
+
+.ob-stage-bubble {
+  flex: 0 1 260px;
+  margin-bottom: 18px;
+}
+
+.ob-stage-bubble .ui-bubble {
+  background: var(--bg-1);
+  box-shadow: var(--shadow);
+  max-width: 310px;
+}
+
+/* Extras SVG dinâmicos sobre a LivingScene */
+.ob-scene-extras {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.ob-extra {
+  position: absolute;
+  filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--bg-0) 45%, transparent));
+}
+
+.ob-extra-balloon {
+  top: 8%;
+  left: 10%;
+  width: clamp(56px, 9vw, 96px);
+}
+
+.ob-extra-sql {
+  bottom: 12%;
+  left: 6%;
+  width: clamp(132px, 18vw, 196px);
+}
+
+.ob-extra-python {
+  bottom: 20%;
+  right: 8%;
+  width: clamp(64px, 9vw, 96px);
+}
+
+.ob-extra-excel {
+  bottom: 26%;
+  left: 24%;
+  width: clamp(54px, 8vw, 84px);
+}
+
+.ob-extra-powerbi {
+  top: 24%;
+  right: 22%;
+  width: clamp(66px, 9vw, 98px);
+}
+
+.ob-extra-lanterns {
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, 80%);
+}
+
+.ob-float-slow {
+  animation: ob-float 5.5s ease-in-out infinite;
+}
+
+@keyframes ob-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+/* ---------- Painel do passo (vidro fosco) ---------- */
+.ob-panel {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg-0) 76%, var(--surface));
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-top: 1px solid var(--border);
+}
+
+.ob-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--bg-0) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.ob-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.ob-back-btn:hover {
+  background: var(--surface-strong);
+  border-color: var(--accent);
+}
+
+.ob-progress-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ob-topbar .ui-chip {
+  min-height: 48px;
+}
+
+.ob-panel-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 20px 18px 24px;
+}
+
+.ob-step-frame {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.ob-step-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.ob-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 8;
+  padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg-0) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}
+
+.ob-footer .ui-btn {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ---------- Tipografia e campos ---------- */
+.ob-title {
+  font-size: clamp(23px, 2.4vw, 30px);
+  line-height: 1.18;
+  font-weight: 800;
+}
+
+.ob-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.ob-header-group {
+  display: grid;
+  gap: 6px;
+}
+
+.ob-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ob-sub,
+.ob-helper {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.ob-counter {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.ob-field {
+  display: grid;
+  gap: 8px;
+}
+
+.ob-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ob-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border-radius: var(--r-input);
+  border: 1.5px solid var(--border);
+  background: var(--bg-1);
+  color: var(--text);
+  font: 500 16px/1.3 var(--font-body);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ob-input::placeholder {
+  color: var(--text-2);
+  opacity: 0.72;
+}
+
+.ob-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ob-input.has-error {
+  border-color: var(--error);
+}
+
+.ob-input-lg {
+  min-height: 60px;
+  font-size: 21px;
+  font-weight: 600;
+  padding: 14px 18px;
+}
+
+.ob-hint {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.ob-hint.is-error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* ---------- Tela 2 — Idade ---------- */
+.ob-age-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ui-chip.ob-age-chip {
+  min-height: 48px;
+  min-width: 82px;
+  padding: 0 18px;
+  justify-content: center;
+  font-size: 15.5px;
+}
+
+.ob-link-subtle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 500 14px var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ob-link-subtle:hover,
+.ob-link-subtle.active {
+  color: var(--text);
+}
+
+.ob-under13-card {
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--primary) 12%, var(--bg-1));
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  display: grid;
+  gap: 6px;
+}
+
+.ob-under13-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.ob-under13-hint {
+  font-size: 13px;
+}
+
+/* ---------- Tela 3 — Interesses ---------- */
+.ob-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ob-track-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  height: 100%;
+  min-height: 122px;
+  padding: 14px 12px;
+}
+
+.ob-track-badge {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: var(--font-title);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  flex: 0 0 auto;
+}
+
+.ob-track-name {
+  font-family: var(--font-title);
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.ob-track-pitch {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.ob-soon-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.ob-soon-heading {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.ob-soon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ob-soon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font: 600 13.5px var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
+.ob-soon-chip:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--surface-strong);
+}
+
+.ob-soon-chip.joined {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--text);
+}
+
+.ob-soon-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* ---------- Tela 4 — Meta ---------- */
+.ob-goal-list {
+  display: grid;
+  gap: 9px;
+}
+
+.ob-goal-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 12px 40px 12px 14px;
+}
+
+.ob-goal-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+.ob-goal-label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ob-goal-detail {
+  padding-top: 4px;
+}
+
+/* ---------- Tela 5 — Nível ---------- */
+.ob-level-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ob-level-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ob-track-pill {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+}
+
+.ob-substep-tag {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ob-level-list {
+  display: grid;
+  gap: 10px;
+}
+
+.ob-level-card {
+  display: grid;
+  gap: 4px;
+  min-height: 64px;
+  padding: 14px 40px 14px 16px;
+}
+
+.ob-level-desc {
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.ob-placement-box {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+/* ---------- Tela 6 — Ritmo ---------- */
+.ob-pace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ob-pace-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 98px;
+  padding: 14px;
+}
+
+.ob-popular-badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ob-pace-mins {
+  font-family: var(--font-title);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.ob-pace-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ob-projection-card {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.ob-projection-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ob-projection-num {
+  color: var(--accent);
+  font-family: var(--font-title);
+  font-size: 18px;
+}
+
+.ob-reminder-box {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ob-reminder-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+}
+
+.ob-reminder-head h2 {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.ob-reminder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ob-time-input {
+  width: auto;
+  min-width: 116px;
+  min-height: 48px;
+  padding: 8px 12px;
+}
+
+.ob-reminder-status {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+/* ---------- Tela 7 — Companheiro e Tema ---------- */
+.ob-mascot-carousel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ob-mascot-slide {
+  min-width: 0;
+}
+
+.ob-mascot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  height: 100%;
+  padding: 14px 8px;
+}
+
+.ob-mascot-art {
+  height: 78px;
+  display: grid;
+  place-items: center;
+}
+
+.ob-mascot-name {
+  font-family: var(--font-title);
+  font-size: 16px;
+}
+
+.ob-mascot-trait {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.ob-theme-section {
+  display: grid;
+  gap: 4px;
+}
+
+.ob-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ob-theme-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+
+.ob-theme-desc {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* Miniatura viva dos temas Noite e Dia usando tokens isolados */
+.ob-theme-mini {
+  position: relative;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.ob-theme-mini.preview-night {
+  --m-sky-top: #0b1020;
+  --m-sky-bot: #1c2747;
+  --m-hill-1: #1b2542;
+  --m-hill-2: #2a375e;
+  --m-orb: #ffe7a8;
+  --m-win: #ffb547;
+  --m-pill: #3dd6c6;
+  background: linear-gradient(180deg, var(--m-sky-top), var(--m-sky-bot));
+}
+
+.ob-theme-mini.preview-day {
+  --m-sky-top: #a9d8f0;
+  --m-sky-bot: #fbe7c6;
+  --m-hill-1: #b9d7a8;
+  --m-hill-2: #7fb070;
+  --m-orb: #fffbe8;
+  --m-win: #f59e0b;
+  --m-pill: #0fa89a;
+  background: linear-gradient(180deg, var(--m-sky-top), var(--m-sky-bot));
+}
+
+.ob-mini-orb {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--m-orb);
+}
+
+.ob-mini-hill-back {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 14px;
+  height: 28px;
+  border-radius: 50% 50% 0 0;
+  background: var(--m-hill-1);
+}
+
+.ob-mini-hill-front {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -6px;
+  height: 28px;
+  border-radius: 60% 40% 0 0;
+  background: var(--m-hill-2);
+}
+
+.ob-mini-window {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--m-win);
+}
+
+.ob-mini-pill {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 34px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--m-pill);
+}
+
+/* ---------- Tela 8 — Montando e Resumo da Trilha ---------- */
+.ob-building {
+  padding-top: 12px;
+}
+
+.ob-build-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ob-build-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: border-color 0.25s, color 0.25s, background-color 0.25s;
+}
+
+.ob-build-item.done {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.ob-check-dot {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  color: var(--on-primary);
+  transition: background-color 0.25s, border-color 0.25s;
+}
+
+.ob-check-dot.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ob-check-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: ob-pulse 1s ease-in-out infinite;
+}
+
+@keyframes ob-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.ob-plan-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.ob-plan-block {
+  display: grid;
+  gap: 12px;
+}
+
+.ob-plan-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ob-plan-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ob-plan-track-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ob-plan-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 14px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  font-size: 14.5px;
+}
+
+.ob-plan-pill.primary {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.ob-plan-arrow {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ob-plan-divider {
+  height: 1px;
+  background: var(--border);
+}
+
+.ob-plan-stats {
+  display: grid;
+  gap: 12px;
+}
+
+.ob-plan-xp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--xp) 18%, transparent);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--xp) 38%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ob-plan-first-phase {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* ---------- Tela 9 — Sheet de Auth e Waitlist ---------- */
+.ob-sheet-sub {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.ob-sheet-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.ob-auth-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.ob-guardian-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ob-email-form {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ob-legal {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.ob-legal-link {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* ---------- Responsividade Desktop (60% cena / 40% painel) ---------- */
+@media (min-width: 960px) {
+  .ob-welcome-main {
+    max-width: 560px;
+  }
+
+  .ob-welcome-card {
+    padding: 36px 36px 32px;
+  }
+
+  .ob-welcome-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ob-split {
+    grid-template-rows: 1fr;
+    grid-template-columns: 60% 40%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .ob-stage {
+    height: 100%;
+  }
+
+  .ob-stage-actor {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 40px 40px 10vh;
+    gap: 18px;
+  }
+
+  .ob-stage-mascot {
+    transform: scale(1.22);
+  }
+
+  .ob-stage-bubble {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+  }
+
+  .ob-stage-bubble .ui-bubble {
+    max-width: 340px;
+    font-size: 16px;
+    padding: 14px 18px;
+    border-radius: 20px;
+  }
+
+  .ob-panel {
+    height: 100dvh;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .ob-topbar {
+    padding: 16px 24px;
+  }
+
+  .ob-panel-body {
+    padding: 28px 28px 28px;
+  }
+
+  .ob-footer {
+    padding: 16px 28px 22px;
+  }
+}
+
+/* Grade de 3 colunas no desktop largo (1280px–1920px) */
+@media (min-width: 1200px) {
+  .ob-tracks-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Ajustes para telas bem estreitas (360px) */
+@media (max-width: 400px) {
+  .ob-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .ob-panel-body {
+    padding: 16px 14px 20px;
+  }
+
+  .ob-footer {
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .ob-mascot-carousel {
+    grid-template-columns: 1fr;
+  }
+
+  .ob-mascot-card {
+    flex-direction: row;
+    text-align: left;
+    padding: 10px 38px 10px 12px;
+  }
+
+  .ob-mascot-art {
+    height: 60px;
+    width: 60px;
+    flex: 0 0 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-mascot-blink,
+  .ob-float-slow,
+  .ob-check-pulse {
+    animation: none !important;
+  }
+}
