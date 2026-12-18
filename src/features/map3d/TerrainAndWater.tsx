@@ -8,18 +8,20 @@ import type { Theme } from '../../shared/profile';
 import {
   distanceToTrail,
   FUTURE_MODULES,
+  getTrailCurve,
   PHASE_COORDS,
   riverCenterZ,
   riverHalfWidth,
   terrainHeight,
-  TRAIL_CURVE_2D,
   trailPoint3D,
+  WORLD2_PHASE_COORDS,
   type PhasePoint,
+  type WorldNum,
 } from './layout';
 import { GlbModel } from './models';
 
-/** Terreno 3D esculpido com relevo suave, margens do rio, trilha contrastada e encostas verdes. */
-export function ValleyTerrain({ theme }: { theme: Theme }) {
+/** Terreno 3D esculpido com relevo e paleta distintos por mundo (Prado Verde no W1, Bosque de Outono/Cânion no W2). */
+export function ValleyTerrain({ theme, worldNum = 1 }: { theme: Theme; worldNum?: WorldNum }) {
   const geometry = useMemo(() => {
     const geo = new THREE.PlaneGeometry(54, 48, 140, 124);
     geo.rotateX(-Math.PI / 2);
@@ -27,28 +29,42 @@ export function ValleyTerrain({ theme }: { theme: Theme }) {
     const pos = geo.attributes.position as THREE.BufferAttribute;
     const colors = new Float32Array(pos.count * 3);
 
-    const grassLight = new THREE.Color(theme === 'day' ? '#6db953' : '#2d554f');
-    const grassMid = new THREE.Color(theme === 'day' ? '#4e9b45' : '#1f3e42');
-    const meadowGold = new THREE.Color(theme === 'day' ? '#8ec75b' : '#386357');
-    const trailBorder = new THREE.Color(theme === 'day' ? '#8f6f44' : '#4a3d2d');
-    const trailDirt = new THREE.Color(theme === 'day' ? '#ebd09a' : '#8a7659');
+    const isW2 = worldNum === 2;
+    const grassLight = new THREE.Color(
+      isW2 ? (theme === 'day' ? '#cf9448' : '#3d2c59') : theme === 'day' ? '#6db953' : '#2d554f',
+    );
+    const grassMid = new THREE.Color(
+      isW2 ? (theme === 'day' ? '#a76e33' : '#271e42') : theme === 'day' ? '#4e9b45' : '#1f3e42',
+    );
+    const meadowGold = new THREE.Color(
+      isW2 ? (theme === 'day' ? '#e3b25d' : '#513775') : theme === 'day' ? '#8ec75b' : '#386357',
+    );
+    const trailBorder = new THREE.Color(
+      isW2 ? (theme === 'day' ? '#6b5346' : '#39324d') : theme === 'day' ? '#8f6f44' : '#4a3d2d',
+    );
+    const trailDirt = new THREE.Color(
+      isW2 ? (theme === 'day' ? '#e2dad0' : '#7b7496') : theme === 'day' ? '#ebd09a' : '#8a7659',
+    );
     const riverSand = new THREE.Color(theme === 'day' ? '#d4be8e' : '#4a5568');
-    const riverBed = new THREE.Color(theme === 'day' ? '#3a7b8c' : '#1b3552');
-    const cliffRock = new THREE.Color(theme === 'day' ? '#7b8779' : '#364563');
+    const riverBed = new THREE.Color(
+      isW2 ? (theme === 'day' ? '#1f6c7a' : '#1a2f63') : theme === 'day' ? '#3a7b8c' : '#1b3552',
+    );
+    const cliffRock = new THREE.Color(
+      isW2 ? (theme === 'day' ? '#8a6f64' : '#3d345e') : theme === 'day' ? '#7b8779' : '#364563',
+    );
     const c = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const y = terrainHeight(x, z);
+      const y = terrainHeight(x, z, worldNum);
       pos.setY(i, y);
 
       const n = (Math.sin(x * 0.35) * Math.cos(z * 0.35) + 1) * 0.5;
       c.copy(grassMid).lerp(grassLight, n);
       if (z > 2 && n > 0.55) c.lerp(meadowGold, (n - 0.55) * 0.75);
 
-      // Caminho destacado com borda escura suave + centro areia dourada clara
-      const tDist = distanceToTrail(x, z);
+      const tDist = distanceToTrail(x, z, worldNum);
       if (tDist < 2.05) {
         const edge = 1 - THREE.MathUtils.smoothstep(tDist, 1.05, 2.05);
         c.lerp(trailBorder, edge * 0.65);
@@ -58,8 +74,8 @@ export function ValleyTerrain({ theme }: { theme: Theme }) {
         c.lerp(trailDirt, core * 0.95);
       }
 
-      const rDist = Math.abs(z - riverCenterZ(x));
-      const rW = riverHalfWidth(x);
+      const rDist = Math.abs(z - riverCenterZ(x, worldNum));
+      const rW = riverHalfWidth(x, worldNum);
       if (rDist < rW + 1.35) {
         const bank = 1 - THREE.MathUtils.smoothstep(rDist, rW * 0.7, rW + 1.35);
         c.lerp(riverSand, bank * 0.85);
@@ -81,7 +97,7 @@ export function ValleyTerrain({ theme }: { theme: Theme }) {
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
     return geo;
-  }, [theme]);
+  }, [theme, worldNum]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -99,11 +115,13 @@ export function ValleyTerrain({ theme }: { theme: Theme }) {
  */
 export function WindingPathRibbon({
   theme,
+  worldNum = 1,
   phases,
   currentPhaseIndex,
   envFps = 60,
 }: {
   theme: Theme;
+  worldNum?: WorldNum;
   phases: PhasePoint[];
   currentPhaseIndex: number;
   envFps?: number;
@@ -113,6 +131,8 @@ export function WindingPathRibbon({
   const lastStep = useRef(0);
 
   const { roadGeo, guideNodes } = useMemo(() => {
+    const curve = getTrailCurve(worldNum);
+    const coords = worldNum === 2 ? WORLD2_PHASE_COORDS : PHASE_COORDS;
     const samples = 130;
     const roadVerts: number[] = [];
     const roadIndices: number[] = [];
@@ -122,8 +142,8 @@ export function WindingPathRibbon({
 
     for (let i = 0; i <= samples; i++) {
       const t = i / samples;
-      const p = trailPoint3D(t);
-      const tan = TRAIL_CURVE_2D.getTangentAt(t).normalize();
+      const p = trailPoint3D(t, worldNum);
+      const tan = curve.getTangentAt(t).normalize();
       const perp = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
 
       const lx = p.x + perp.x * halfWidth;
@@ -131,10 +151,10 @@ export function WindingPathRibbon({
       const rx = p.x - perp.x * halfWidth;
       const rz = p.z - perp.z * halfWidth;
 
-      const rDist = Math.abs(p.z - riverCenterZ(p.x));
-      const onBridge = rDist < riverHalfWidth(p.x) + 0.65;
-      const ly = onBridge ? p.y + 0.04 : terrainHeight(lx, lz) + 0.07;
-      const ry = onBridge ? p.y + 0.04 : terrainHeight(rx, rz) + 0.07;
+      const rDist = Math.abs(p.z - riverCenterZ(p.x, worldNum));
+      const onBridge = rDist < riverHalfWidth(p.x, worldNum) + 0.65;
+      const ly = onBridge ? p.y + 0.04 : terrainHeight(lx, lz, worldNum) + 0.07;
+      const ry = onBridge ? p.y + 0.04 : terrainHeight(rx, rz, worldNum) + 0.07;
 
       roadVerts.push(lx, ly, lz, rx, ry, rz);
 
@@ -158,8 +178,8 @@ export function WindingPathRibbon({
     const nodes: { pos: [number, number, number]; t: number }[] = [];
     for (let i = 1; i < totalBeads; i++) {
       const t = i / totalBeads;
-      const p = trailPoint3D(t);
-      const nearPhase = PHASE_COORDS.some(([px, pz]) => Math.hypot(p.x - px, p.z - pz) < 1.15);
+      const p = trailPoint3D(t, worldNum);
+      const nearPhase = coords.some(([px, pz]) => Math.hypot(p.x - px, p.z - pz) < 1.15);
       if (nearPhase) continue;
       nodes.push({ pos: [p.x, p.y + 0.16, p.z], t });
     }
@@ -168,7 +188,7 @@ export function WindingPathRibbon({
       roadGeo: rGeo,
       guideNodes: nodes,
     };
-  }, []);
+  }, [worldNum]);
 
   useEffect(() => () => roadGeo.dispose(), [roadGeo]);
 
@@ -200,7 +220,15 @@ export function WindingPathRibbon({
       {/* Leito da estrada destacado (areia dourada quente no Dia / pedra iluminada na Noite) */}
       <mesh geometry={roadGeo} receiveShadow>
         <meshStandardMaterial
-          color={theme === 'day' ? '#f3dfa8' : '#7b6b53'}
+          color={
+            worldNum === 2
+              ? theme === 'day'
+                ? '#eae3d9'
+                : '#726a8f'
+              : theme === 'day'
+                ? '#f3dfa8'
+                : '#7b6b53'
+          }
           roughness={0.86}
           metalness={0.02}
           polygonOffset
@@ -277,8 +305,16 @@ function BeadBatch({
   );
 }
 
-/** Rio animado que serpenteia pelo vale com reflexos suaves e ondas leves. */
-export function AnimatedRiver({ theme, envFps = 60 }: { theme: Theme; envFps?: number }) {
+/** Rio animado que serpenteia pelo vale com reflexos suaves e curva distinta por mundo. */
+export function AnimatedRiver({
+  theme,
+  worldNum = 1,
+  envFps = 60,
+}: {
+  theme: Theme;
+  worldNum?: WorldNum;
+  envFps?: number;
+}) {
   const meshRef = useRef<THREE.Mesh>(null);
   const reduced = prefersReducedMotion();
   const lastStep = useRef(0);
@@ -290,12 +326,12 @@ export function AnimatedRiver({ theme, envFps = 60 }: { theme: Theme; envFps?: n
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const localZ = pos.getZ(i);
-      pos.setZ(i, riverCenterZ(x) + localZ);
+      pos.setZ(i, riverCenterZ(x, worldNum) + localZ);
       pos.setY(i, -0.14);
     }
     geo.computeVertexNormals();
     return geo;
-  }, []);
+  }, [worldNum]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -317,9 +353,25 @@ export function AnimatedRiver({ theme, envFps = 60 }: { theme: Theme; envFps?: n
   return (
     <mesh ref={meshRef} geometry={geometry} receiveShadow>
       <meshStandardMaterial
-        color={theme === 'day' ? '#3ec4e0' : '#1f5a8a'}
-        emissive={theme === 'day' ? '#176c85' : '#0d2e4f'}
-        emissiveIntensity={theme === 'day' ? 0.25 : 0.4}
+        color={
+          worldNum === 2
+            ? theme === 'day'
+              ? '#24a5b5'
+              : '#254c96'
+            : theme === 'day'
+              ? '#3ec4e0'
+              : '#1f5a8a'
+        }
+        emissive={
+          worldNum === 2
+            ? theme === 'day'
+              ? '#115263'
+              : '#132459'
+            : theme === 'day'
+              ? '#176c85'
+              : '#0d2e4f'
+        }
+        emissiveIntensity={theme === 'day' ? 0.25 : 0.42}
         roughness={0.34}
         metalness={0.08}
         transparent
@@ -420,14 +472,34 @@ export function FutureModulesMist({ unlocked, theme }: { unlocked: boolean; them
   );
 }
 
-/** Domo de céu com degradê suave para Dia (azul quente) e Noite (#0E1424). */
-export function SkyDome({ theme }: { theme: Theme }) {
+/** Domo de céu com degradê adaptado ao bioma e tema (Dia/Noite). */
+export function SkyDome({ theme, worldNum = 1 }: { theme: Theme; worldNum?: WorldNum }) {
   const uniforms = useMemo(
     () => ({
-      uTop: { value: new THREE.Color(theme === 'day' ? '#67b7e8' : '#080d1a') },
-      uHorizon: { value: new THREE.Color(theme === 'day' ? '#f8e6c8' : '#1b2747') },
+      uTop: {
+        value: new THREE.Color(
+          worldNum === 2
+            ? theme === 'day'
+              ? '#4b66ad'
+              : '#0b091c'
+            : theme === 'day'
+              ? '#67b7e8'
+              : '#080d1a',
+        ),
+      },
+      uHorizon: {
+        value: new THREE.Color(
+          worldNum === 2
+            ? theme === 'day'
+              ? '#f7c492'
+              : '#2b1b4a'
+            : theme === 'day'
+              ? '#f8e6c8'
+              : '#1b2747',
+        ),
+      },
     }),
-    [theme],
+    [theme, worldNum],
   );
 
   return (
@@ -460,8 +532,16 @@ export function SkyDome({ theme }: { theme: Theme }) {
   );
 }
 
-/** Partículas atmosféricas: vagalumes âmbar (#FFB547) à noite e folhas douradas de dia. */
-export function AtmosphereParticles({ theme, envFps = 60 }: { theme: Theme; envFps?: number }) {
+/** Partículas atmosféricas: vagalumes/faíscas à noite e folhas outonais/douradas de dia. */
+export function AtmosphereParticles({
+  theme,
+  worldNum = 1,
+  envFps = 60,
+}: {
+  theme: Theme;
+  worldNum?: WorldNum;
+  envFps?: number;
+}) {
   const pointsRef = useRef<THREE.Points>(null);
   const reduced = prefersReducedMotion();
   const count = 90;
@@ -510,10 +590,18 @@ export function AtmosphereParticles({ theme, envFps = 60 }: { theme: Theme; envF
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={theme === 'night' ? 0.24 : 0.18}
-        color={theme === 'night' ? '#ffb547' : '#f4d37a'}
+        size={theme === 'night' ? 0.24 : 0.19}
+        color={
+          worldNum === 2
+            ? theme === 'night'
+              ? '#a585ff'
+              : '#eb7042'
+            : theme === 'night'
+              ? '#ffb547'
+              : '#f4d37a'
+        }
         transparent
-        opacity={theme === 'night' ? 0.92 : 0.72}
+        opacity={theme === 'night' ? 0.92 : 0.78}
         sizeAttenuation
         depthWrite={false}
       />

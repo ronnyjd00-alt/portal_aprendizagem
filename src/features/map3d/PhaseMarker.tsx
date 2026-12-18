@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../../shared/theme/theme';
 import { GlbModel } from './models';
-import { trailPoint3D, type PhasePoint } from './layout';
+import { trailPoint3D, type PhasePoint, type WorldNum } from './layout';
 
 export type PhaseState = 'done' | 'current' | 'locked';
 
@@ -44,11 +44,13 @@ function makeRubiFallbackTexture(): THREE.CanvasTexture {
  * pela trilha (TRAIL_CURVE_2D) até a próxima fase desbloqueada.
  */
 export function RubiWalker({
+  worldNum = 1,
   phases,
   targetIndex,
   walkFromIndex,
   onWalkDone,
 }: {
+  worldNum?: WorldNum;
   phases: PhasePoint[];
   targetIndex: number;
   walkFromIndex: number | null;
@@ -114,7 +116,7 @@ export function RubiWalker({
       const moveK = THREE.MathUtils.clamp((walkProgress.current - 0.2) / 0.8, 0, 1);
       const eased = moveK < 0.5 ? 2 * moveK * moveK : 1 - Math.pow(-2 * moveK + 2, 2) / 2;
       const curT = THREE.MathUtils.lerp(fromT.current, toT.current, eased);
-      const pt = trailPoint3D(curT);
+      const pt = trailPoint3D(curT, worldNum);
       const hop = Math.abs(Math.sin(walkProgress.current * Math.PI * 7)) * 0.45;
       groupRef.current.position.set(pt.x, pt.y + 1.28 + hop, pt.z);
       if (walkProgress.current >= 1 && !notified.current) {

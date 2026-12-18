@@ -3,6 +3,8 @@ import { getWorld1, getWorld2 } from '../../content/sql/w1';
 import type { ContentLang } from '../../content/sql/w1/i18n';
 import type { World } from '../../content/types';
 
+export type WorldNum = 1 | 2;
+
 export type WorldLevel = World['levels'][number];
 
 export interface PhasePoint {
@@ -22,13 +24,19 @@ export interface PropPlacement {
   sway?: boolean;
 }
 
-/** Linha central do rio serpenteando pelo vale (eixo Z em função de X). */
-export function riverCenterZ(x: number): number {
+/** Linha central do rio serpenteando pelo vale (Mundo 1 suave vs Mundo 2 em S acentuado). */
+export function riverCenterZ(x: number, worldNum: WorldNum = 1): number {
+  if (worldNum === 2) {
+    return 0.2 + Math.sin(x * 0.25) * 3.8;
+  }
   return 0.4 + Math.sin(x * 0.16) * 1.85 + Math.cos(x * 0.08) * 0.6;
 }
 
 /** Largura aproximada do leito do rio no ponto X. */
-export function riverHalfWidth(x: number): number {
+export function riverHalfWidth(x: number, worldNum: WorldNum = 1): number {
+  if (worldNum === 2) {
+    return 1.65 + Math.cos(x * 0.2) * 0.18;
+  }
   return 1.75 + Math.sin(x * 0.25 + 1.1) * 0.28;
 }
 
@@ -65,6 +73,32 @@ export const PHASE_COORDS: [number, number][] = [
   [0.6, -11.4], // 12 (Chefe)
 ];
 
+/** Mundo 2 · Juntando tabelas (fases 13–21): começa no sudeste, cruza a ponte oeste e sobe à Cidadela Gêmea. */
+const WORLD2_TRAIL_CONTROL: [number, number][] = [
+  [5.4, 9.4],   // 13
+  [1.2, 9.0],   // 14
+  [-3.6, 7.6],  // 15
+  [-6.2, 0.8],  // 16
+  [-5.6, -3.54], // Ponte Oeste sobre a curva norte do rio
+  [-5.6, -7.8], // 17
+  [-0.6, -6.2], // 18
+  [4.6, -5.2],  // 19
+  [5.4, -8.8],  // 20
+  [-0.6, -11.4], // 21 (Chefe)
+];
+
+export const WORLD2_PHASE_COORDS: [number, number][] = [
+  [5.4, 9.4],
+  [1.2, 9.0],
+  [-3.6, 7.6],
+  [-6.2, 0.8],
+  [-5.6, -7.8],
+  [-0.6, -6.2],
+  [4.6, -5.2],
+  [5.4, -8.8],
+  [-0.6, -11.4],
+];
+
 export const TRAIL_CURVE_2D = new THREE.CatmullRomCurve3(
   TRAIL_CONTROL.map(([x, z]) => new THREE.Vector3(x, 0, z)),
   false,
@@ -72,12 +106,25 @@ export const TRAIL_CURVE_2D = new THREE.CatmullRomCurve3(
   0.45,
 );
 
-const TRAIL_SAMPLES = TRAIL_CURVE_2D.getPoints(120);
+export const WORLD2_TRAIL_CURVE_2D = new THREE.CatmullRomCurve3(
+  WORLD2_TRAIL_CONTROL.map(([x, z]) => new THREE.Vector3(x, 0, z)),
+  false,
+  'catmullrom',
+  0.45,
+);
 
-export function distanceToTrail(x: number, z: number): number {
+export function getTrailCurve(worldNum: WorldNum = 1): THREE.CatmullRomCurve3 {
+  return worldNum === 2 ? WORLD2_TRAIL_CURVE_2D : TRAIL_CURVE_2D;
+}
+
+const TRAIL_SAMPLES_W1 = TRAIL_CURVE_2D.getPoints(120);
+const TRAIL_SAMPLES_W2 = WORLD2_TRAIL_CURVE_2D.getPoints(120);
+
+export function distanceToTrail(x: number, z: number, worldNum: WorldNum = 1): number {
+  const samples = worldNum === 2 ? TRAIL_SAMPLES_W2 : TRAIL_SAMPLES_W1;
   let minD2 = Infinity;
-  for (let i = 0; i < TRAIL_SAMPLES.length; i++) {
-    const p = TRAIL_SAMPLES[i];
+  for (let i = 0; i < samples.length; i++) {
+    const p = samples[i];
     const dx = x - p.x;
     const dz = z - p.z;
     const d2 = dx * dx + dz * dz;
@@ -87,13 +134,14 @@ export function distanceToTrail(x: number, z: number): number {
 }
 
 /** Encontra o parâmetro t (0..1) na curva mais próximo de (x, z). */
-function nearestCurveT(x: number, z: number): number {
+function nearestCurveT(x: number, z: number, worldNum: WorldNum = 1): number {
+  const curve = getTrailCurve(worldNum);
   let bestT = 0;
   let bestD2 = Infinity;
   const steps = 240;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const p = TRAIL_CURVE_2D.getPointAt(t);
+    const p = curve.getPointAt(t);
     const d2 = (p.x - x) ** 2 + (p.z - z) ** 2;
     if (d2 < bestD2) {
       bestD2 = d2;
@@ -103,8 +151,41 @@ function nearestCurveT(x: number, z: number): number {
   return bestT;
 }
 
-/** Relevo base contínuo do vale (sem os platôs circulares das fases). */
-function baseTerrainHeight(x: number, z: number): number {
+/** Relevo base contínuo de cada bioma (sem os platôs circulares das fases). */
+function baseTerrainHeight(x: number, z: number, worldNum: WorldNum = 1): number {
+  if (worldNum === 2) {
+    const canyonWalls = THREE.MathUtils.smoothstep(Math.abs(x), 8.2, 20) * 3.6;
+    const northHighlands = THREE.MathUtils.smoothstep(-z, -4, 15) * 2.15;
+    const backMountain = THREE.MathUtils.smoothstep(-z, 13.5, 22) * 4.4;
+    const undulation =
+      Math.cos(x * 0.22 + 0.5) * Math.sin(z * 0.21) * 0.34 +
+      Math.sin(x * 0.38 - z * 0.28) * 0.12;
+
+    let h = 0.48 + canyonWalls + northHighlands + backMountain + undulation;
+
+    // Platô plano da Cidadela Gêmea ao norte
+    const citadelDist = Math.hypot(x + 0.6, z + 14.8);
+    if (citadelDist < 5.0) {
+      const t = 1 - THREE.MathUtils.smoothstep(citadelDist, 2.0, 5.0);
+      h = THREE.MathUtils.lerp(h, 2.42, t);
+    }
+
+    // Clareira plana do acampamento inicial no sudeste
+    const campDist = Math.hypot(x - 9.2, z - 10.6);
+    if (campDist < 3.6) {
+      const t = 1 - THREE.MathUtils.smoothstep(campDist, 1.4, 3.6);
+      h = THREE.MathUtils.lerp(h, 0.58, t);
+    }
+
+    const rDist = Math.abs(z - riverCenterZ(x, 2));
+    const rW = riverHalfWidth(x, 2);
+    if (rDist < rW + 1.8) {
+      const riverCut = 1 - THREE.MathUtils.smoothstep(rDist, rW * 0.55, rW + 1.8);
+      h = THREE.MathUtils.lerp(h, -0.82, riverCut);
+    }
+    return h;
+  }
+
   const northSlope = THREE.MathUtils.smoothstep(-z, -6, 15) * 1.95;
 
   const rolling =
@@ -128,8 +209,8 @@ function baseTerrainHeight(x: number, z: number): number {
     h = THREE.MathUtils.lerp(h, 0.56, t);
   }
 
-  const rDist = Math.abs(z - riverCenterZ(x));
-  const rW = riverHalfWidth(x);
+  const rDist = Math.abs(z - riverCenterZ(x, 1));
+  const rW = riverHalfWidth(x, 1);
   if (rDist < rW + 1.8) {
     const riverCut = 1 - THREE.MathUtils.smoothstep(rDist, rW * 0.55, rW + 1.8);
     h = THREE.MathUtils.lerp(h, -0.78, riverCut);
@@ -138,19 +219,26 @@ function baseTerrainHeight(x: number, z: number): number {
   return h;
 }
 
-/** Platôs nivelados pré-calculados para garantir que o círculo de cada fase fique 100% plano e completo. */
-const PHASE_PLATEAUS = PHASE_COORDS.map(([px, pz]) => ({
+/** Platôs nivelados pré-calculados para garantir círculos 100% planos e completos nos dois mundos. */
+const PHASE_PLATEAUS_W1 = PHASE_COORDS.map(([px, pz]) => ({
   x: px,
   z: pz,
-  y: Math.max(0.56, baseTerrainHeight(px, pz)),
+  y: Math.max(0.56, baseTerrainHeight(px, pz, 1)),
 }));
 
-/** Altura contínua do relevo do vale com platôs circulares nivelados em todas as 8 fases. */
-export function terrainHeight(x: number, z: number): number {
-  let h = baseTerrainHeight(x, z);
+const PHASE_PLATEAUS_W2 = WORLD2_PHASE_COORDS.map(([px, pz]) => ({
+  x: px,
+  z: pz,
+  y: Math.max(0.58, baseTerrainHeight(px, pz, 2)),
+}));
 
-  for (let i = 0; i < PHASE_PLATEAUS.length; i++) {
-    const pad = PHASE_PLATEAUS[i];
+/** Altura contínua do relevo com platôs circulares nivelados em todas as fases. */
+export function terrainHeight(x: number, z: number, worldNum: WorldNum = 1): number {
+  let h = baseTerrainHeight(x, z, worldNum);
+  const plateaus = worldNum === 2 ? PHASE_PLATEAUS_W2 : PHASE_PLATEAUS_W1;
+
+  for (let i = 0; i < plateaus.length; i++) {
+    const pad = plateaus[i];
     const d = Math.hypot(x - pad.x, z - pad.z);
     if (d < 2.75) {
       const flat = 1 - THREE.MathUtils.smoothstep(d, 1.55, 2.75);
@@ -161,12 +249,13 @@ export function terrainHeight(x: number, z: number): number {
   return h;
 }
 
-/** Ponto 3D sobre a trilha no parâmetro t ∈ [0,1], subindo suavemente sobre o tabuleiro da ponte. */
-export function trailPoint3D(t: number): THREE.Vector3 {
-  const p = TRAIL_CURVE_2D.getPointAt(THREE.MathUtils.clamp(t, 0, 1));
-  const rDist = Math.abs(p.z - riverCenterZ(p.x));
-  const rW = riverHalfWidth(p.x);
-  let y = terrainHeight(p.x, p.z);
+/** Ponto 3D sobre a trilha no parâmetro t ∈ [0,1], subindo suavemente sobre a ponte. */
+export function trailPoint3D(t: number, worldNum: WorldNum = 1): THREE.Vector3 {
+  const curve = getTrailCurve(worldNum);
+  const p = curve.getPointAt(THREE.MathUtils.clamp(t, 0, 1));
+  const rDist = Math.abs(p.z - riverCenterZ(p.x, worldNum));
+  const rW = riverHalfWidth(p.x, worldNum);
+  let y = terrainHeight(p.x, p.z, worldNum);
   if (rDist < rW + 0.9) {
     const bridgeBlend = 1 - THREE.MathUtils.smoothstep(rDist, rW * 0.55, rW + 0.9);
     y = Math.max(y, THREE.MathUtils.lerp(y, 0.56, bridgeBlend));
@@ -174,22 +263,27 @@ export function trailPoint3D(t: number): THREE.Vector3 {
   return new THREE.Vector3(p.x, y, p.z);
 }
 
-const PHASE_GEOMETRY = PHASE_COORDS.map(([x, z]) => ({
+const PHASE_GEOMETRY_W1 = PHASE_COORDS.map(([x, z]) => ({
   x,
-  y: terrainHeight(x, z),
+  y: terrainHeight(x, z, 1),
   z,
-  curveT: nearestCurveT(x, z),
+  curveT: nearestCurveT(x, z, 1),
 }));
 
-const WORLD2_PAD_INDICES = [0, 1, 3, 5, 6, 7, 9, 10, 11];
+const PHASE_GEOMETRY_W2 = WORLD2_PHASE_COORDS.map(([x, z]) => ({
+  x,
+  y: terrainHeight(x, z, 2),
+  z,
+  curveT: nearestCurveT(x, z, 2),
+}));
 
-export function getWorldPhases(worldNum: 1 | 2, lang: ContentLang): PhasePoint[] {
+export function getWorldPhases(worldNum: WorldNum, lang: ContentLang): PhasePoint[] {
   const world = worldNum === 2 ? getWorld2(lang) : getWorld1(lang);
-  const padIndices = worldNum === 2 ? WORLD2_PAD_INDICES : PHASE_GEOMETRY.map((_, i) => i);
-  return world.levels.slice(0, padIndices.length).map((level, index) => ({
+  const geos = worldNum === 2 ? PHASE_GEOMETRY_W2 : PHASE_GEOMETRY_W1;
+  return world.levels.slice(0, geos.length).map((level, index) => ({
     index,
     level,
-    ...PHASE_GEOMETRY[padIndices[index]],
+    ...geos[index],
   }));
 }
 
@@ -204,18 +298,20 @@ export const FUTURE_MODULES = [
 ] as const;
 
 /** Pedras de caminho ao longo da trilha (denso e bem visível entre cada fase). */
-export function buildSteppingStones(): PropPlacement[] {
+export function buildSteppingStones(worldNum: WorldNum = 1): PropPlacement[] {
   const stones: PropPlacement[] = [];
+  const curve = getTrailCurve(worldNum);
+  const coords = worldNum === 2 ? WORLD2_PHASE_COORDS : PHASE_COORDS;
   const count = 64;
   for (let i = 0; i <= count; i++) {
     const t = i / count;
-    const p = TRAIL_CURVE_2D.getPointAt(t);
-    const tan = TRAIL_CURVE_2D.getTangentAt(t);
-    const rDist = Math.abs(p.z - riverCenterZ(p.x));
-    if (rDist < riverHalfWidth(p.x) + 0.65) continue;
-    const nearPhase = PHASE_COORDS.some(([px, pz]) => Math.hypot(p.x - px, p.z - pz) < 1.25);
+    const p = curve.getPointAt(t);
+    const tan = curve.getTangentAt(t);
+    const rDist = Math.abs(p.z - riverCenterZ(p.x, worldNum));
+    if (rDist < riverHalfWidth(p.x, worldNum) + 0.65) continue;
+    const nearPhase = coords.some(([px, pz]) => Math.hypot(p.x - px, p.z - pz) < 1.3);
     if (nearPhase) continue;
-    const y = terrainHeight(p.x, p.z);
+    const y = terrainHeight(p.x, p.z, worldNum);
     stones.push({
       model: '/models/path-stone-circle.glb',
       position: [p.x, y + 0.07, p.z],
@@ -246,19 +342,28 @@ export interface ValleyScenery {
   stones: PropPlacement[];
 }
 
-export function buildValleyScenery(): ValleyScenery {
-  const rand = mulberry32(20261217);
+export function buildValleyScenery(worldNum: WorldNum = 1): ValleyScenery {
+  const rand = mulberry32(worldNum === 2 ? 20261299 : 20261217);
+  const coords = worldNum === 2 ? WORLD2_PHASE_COORDS : PHASE_COORDS;
   const trees: PropPlacement[] = [];
   const foliage: PropPlacement[] = [];
   const rocks: PropPlacement[] = [];
 
   const isReserved = (x: number, z: number, pad = 2.0): boolean => {
-    if (Math.abs(z - riverCenterZ(x)) < riverHalfWidth(x) + 1.0) return true;
-    if (distanceToTrail(x, z) < pad) return true;
-    if (PHASE_COORDS.some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.4)) return true;
-    if (Math.hypot(x + 9.4, z - 10.6) < 4.2) return true;
-    if (Math.hypot(x - 0.6, z + 14.8) < 4.6) return true;
-    if (Math.hypot(x - 7.4, z - 5.2) < 2.2) return true;
+    if (Math.abs(z - riverCenterZ(x, worldNum)) < riverHalfWidth(x, worldNum) + 1.0) return true;
+    if (distanceToTrail(x, z, worldNum) < pad) return true;
+    if (coords.some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.45)) return true;
+    if (worldNum === 2) {
+      if (Math.hypot(x - 8.2, z - 8.8) < 4.2) return true;
+      if (Math.hypot(x + 0.6, z + 14.8) < 5.0) return true;
+      if (Math.hypot(x - 1.2, z - 4.0) < 2.4) return true;
+      if (Math.hypot(x - 5.2, z - riverCenterZ(5.2, 2)) < 2.8) return true;
+      if (Math.hypot(x + 5.6, z - riverCenterZ(-5.6, 2)) < 2.8) return true;
+    } else {
+      if (Math.hypot(x + 9.4, z - 10.6) < 4.2) return true;
+      if (Math.hypot(x - 0.6, z + 14.8) < 4.6) return true;
+      if (Math.hypot(x - 7.4, z - 5.2) < 2.2) return true;
+    }
     return false;
   };
 
@@ -269,18 +374,12 @@ export function buildValleyScenery(): ValleyScenery {
     '/models/tree-pine-round.glb': 0.44,
     '/models/tree-pine-tall.glb': 0.36,
   };
-  const southTrees = [
-    '/models/tree-oak.glb',
-    '/models/tree-detailed.glb',
-    '/models/tree-oak-fall.glb',
-    '/models/tree-pine-round.glb',
-  ];
-  const northTrees = [
-    '/models/tree-pine-tall.glb',
-    '/models/tree-pine-round.glb',
-    '/models/tree-oak.glb',
-    '/models/tree-oak-fall.glb',
-  ];
+  const southTrees = worldNum === 2
+    ? ['/models/tree-oak-fall.glb', '/models/tree-oak-fall.glb', '/models/tree-pine-tall.glb', '/models/tree-detailed.glb']
+    : ['/models/tree-oak.glb', '/models/tree-detailed.glb', '/models/tree-oak-fall.glb', '/models/tree-pine-round.glb'];
+  const northTrees = worldNum === 2
+    ? ['/models/tree-pine-tall.glb', '/models/tree-oak-fall.glb', '/models/tree-pine-round.glb', '/models/tree-oak-fall.glb']
+    : ['/models/tree-pine-tall.glb', '/models/tree-pine-round.glb', '/models/tree-oak.glb', '/models/tree-oak-fall.glb'];
 
   for (let i = 0; i < 90; i++) {
     const x = (rand() - 0.5) * 34;
@@ -291,7 +390,7 @@ export function buildValleyScenery(): ValleyScenery {
     if (tooClose) continue;
     const palette = z < -1 ? northTrees : southTrees;
     const model = palette[Math.floor(rand() * palette.length)];
-    const y = terrainHeight(x, z);
+    const y = terrainHeight(x, z, worldNum);
     const base = treeBaseScale[model] ?? 0.4;
     trees.push({
       model,
@@ -312,14 +411,16 @@ export function buildValleyScenery(): ValleyScenery {
     '/models/fern.glb': 0.15,
     '/models/mushroom-red.glb': 1.05,
   };
-  const foliageModels = Object.keys(foliageScale);
+  const foliageModels = worldNum === 2
+    ? ['/models/mushroom-red.glb', '/models/flower-purple.glb', '/models/flower-yellow.glb', '/models/fern.glb', '/models/bush-detailed.glb']
+    : Object.keys(foliageScale);
 
   for (let i = 0; i < 135; i++) {
     const x = (rand() - 0.5) * 30;
     const z = (rand() - 0.5) * 29;
     if (isReserved(x, z, 1.65)) continue;
     const model = foliageModels[Math.floor(rand() * foliageModels.length)];
-    const y = terrainHeight(x, z);
+    const y = terrainHeight(x, z, worldNum);
     const base = foliageScale[model] ?? 0.5;
     foliage.push({
       model,
@@ -330,19 +431,21 @@ export function buildValleyScenery(): ValleyScenery {
   }
 
   const rockModels = ['/models/rock-large.glb', '/models/rock-medium.glb', '/models/stone-tall.glb'];
-  for (let i = 0; i < 44; i++) {
+  for (let i = 0; i < (worldNum === 2 ? 56 : 44); i++) {
     const x = (rand() - 0.5) * 34;
     const z = (rand() - 0.5) * 32;
-    const rDist = Math.abs(z - riverCenterZ(x));
-    const onBank = rDist > riverHalfWidth(x) * 0.85 && rDist < riverHalfWidth(x) + 1.5;
-    const onRidge = Math.abs(x) > 9.5 || z < -11.5;
+    const rDist = Math.abs(z - riverCenterZ(x, worldNum));
+    const onBank = rDist > riverHalfWidth(x, worldNum) * 0.85 && rDist < riverHalfWidth(x, worldNum) + 1.5;
+    const onRidge = Math.abs(x) > (worldNum === 2 ? 8.2 : 9.5) || z < -11.5;
     if (!onBank && !onRidge) continue;
-    if (distanceToTrail(x, z) < 2.4) continue;
-    if (Math.hypot(x - 0.6, z + 14.0) < 4.2) continue;
+    if (distanceToTrail(x, z, worldNum) < 2.4) continue;
+    if (coords.some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.4)) continue;
+    if (Math.hypot(x - 0.6, z + 14.0) < 4.5) continue;
+    if (worldNum === 2 && (Math.hypot(x - 5.2, z - riverCenterZ(5.2, 2)) < 3.0 || Math.hypot(x + 5.6, z - riverCenterZ(-5.6, 2)) < 3.0)) continue;
     const model = onRidge ? rockModels[Math.floor(rand() * 3)] : rockModels[Math.floor(rand() * 2)];
-    const y = terrainHeight(x, z);
+    const y = terrainHeight(x, z, worldNum);
     const isSpire = model.includes('stone-tall');
-    const base = isSpire ? 1.3 : 0.72;
+    const base = isSpire ? (worldNum === 2 ? 1.55 : 1.3) : 0.78;
     rocks.push({
       model,
       position: [x, y - 0.14, z],
@@ -351,31 +454,43 @@ export function buildValleyScenery(): ValleyScenery {
     });
   }
 
-  const lanternCoords: [number, number][] = [
-    [-6.6, 10.2],
-    [-2.5, 10.6],
-    [1.4, 8.6],
-    [5.8, 5.9],
-    [1.8, 2.4],
-    [-1.6, 1.9],
-    [1.3, -1.6],
-    [-4.6, -4.0],
-    [2.7, -6.2],
-    [5.4, -9.2],
-    [-1.1, -11.2],
-    [2.3, -11.2],
-  ];
+  const lanternCoords: [number, number][] = worldNum === 2
+    ? [
+        [4.4, 10.2],
+        [-0.8, 9.2],
+        [-4.8, 4.4],
+        [-6.6, -2.0],
+        [-3.0, -7.2],
+        [2.0, -5.8],
+        [6.2, -7.0],
+        [-2.2, -11.0],
+        [1.2, -11.0],
+      ]
+    : [
+        [-6.6, 10.2],
+        [-2.5, 10.6],
+        [1.4, 8.6],
+        [5.8, 5.9],
+        [1.8, 2.4],
+        [-1.6, 1.9],
+        [1.3, -1.6],
+        [-4.6, -4.0],
+        [2.7, -6.2],
+        [5.4, -9.2],
+        [-1.1, -11.2],
+        [2.3, -11.2],
+      ];
   const lanterns: PropPlacement[] = lanternCoords
-    .filter(([x, z]) => !PHASE_COORDS.some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.05))
+    .filter(([x, z]) => !coords.some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.05))
     .map(([x, z], idx) => ({
       model: '/models/lantern.glb',
-      position: [x, terrainHeight(x, z) - 0.04, z],
+      position: [x, terrainHeight(x, z, worldNum) - 0.04, z],
       rotationY: idx * 0.9,
       scale: 1.05,
     }));
 
   const lilies: PropPlacement[] = [-10, -7.2, -4.5, 3.8, 6.4, 9.2, 12.1].map((x, idx) => {
-    const z = riverCenterZ(x) + (idx % 2 === 0 ? -0.45 : 0.48);
+    const z = riverCenterZ(x, worldNum) + (idx % 2 === 0 ? -0.45 : 0.48);
     return {
       model: '/models/lily-large.glb',
       position: [x, -0.09, z],
@@ -390,6 +505,6 @@ export function buildValleyScenery(): ValleyScenery {
     rocks,
     lanterns,
     lilies,
-    stones: buildSteppingStones(),
+    stones: buildSteppingStones(worldNum),
   };
 }

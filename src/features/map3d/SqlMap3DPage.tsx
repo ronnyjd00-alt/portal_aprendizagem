@@ -30,7 +30,7 @@ import { LangSwitch, ThemeSwitch } from '../../shared/LangThemeSwitch';
 import { Mascot } from '../../shared/mascot/Mascot';
 import { prefersReducedMotion } from '../../shared/theme/theme';
 import { useProfile, type Theme } from '../../shared/profile';
-import { buildValleyScenery, getWorldPhases, type PhasePoint } from './layout';
+import { buildValleyScenery, getWorldPhases, type PhasePoint, type WorldNum } from './layout';
 import { AdditiveGlow, BakedTreeShadows, preloadValleyModels, PropGroup } from './models';
 import {
   AnimatedRiver,
@@ -267,6 +267,7 @@ function toContentLang(raw?: string): ContentLang {
 
 function ValleyScene({
   theme,
+  worldNum,
   preset,
   phases,
   phaseStates,
@@ -280,6 +281,7 @@ function ValleyScene({
   onSceneReady,
 }: {
   theme: Theme;
+  worldNum: WorldNum;
   preset: QualityPreset;
   phases: PhasePoint[];
   phaseStates: PhaseState[];
@@ -292,7 +294,7 @@ function ValleyScene({
   onSelectPhase: (p: PhasePoint) => void;
   onSceneReady: () => void;
 }) {
-  const scenery = useMemo(() => buildValleyScenery(), []);
+  const scenery = useMemo(() => buildValleyScenery(worldNum), [worldNum]);
   const visibleTrees = useMemo(
     () => scenery.trees.slice(0, Math.ceil(scenery.trees.length * preset.vegetationRatio)),
     [scenery.trees, preset.vegetationRatio],
@@ -310,19 +312,20 @@ function ValleyScene({
 
   return (
     <>
-      <SkyDome theme={theme} />
+      <SkyDome theme={theme} worldNum={worldNum} />
       {isNight && preset.particles && <Stars radius={45} depth={20} count={700} factor={2.6} fade={false} />}
       <SceneLighting theme={theme} preset={preset} />
-      <ValleyTerrain theme={theme} />
+      <ValleyTerrain theme={theme} worldNum={worldNum} />
       <WindingPathRibbon
         theme={theme}
+        worldNum={worldNum}
         phases={phases}
         currentPhaseIndex={currentIndex}
         envFps={preset.envFps}
       />
-      <AnimatedRiver theme={theme} envFps={preset.envFps} />
-      <ValleyLandmarks theme={theme} />
-      <FutureModulesMist unlocked={module2Unlocked} theme={theme} />
+      <AnimatedRiver theme={theme} worldNum={worldNum} envFps={preset.envFps} />
+      <ValleyLandmarks theme={theme} worldNum={worldNum} />
+      {worldNum === 1 && <FutureModulesMist unlocked={module2Unlocked} theme={theme} />}
 
       <PropGroup items={visibleTrees} castShadow={castTreeShadow} envFps={preset.envFps} />
       {preset.bakedTreeShadows && <BakedTreeShadows trees={visibleTrees} />}
@@ -355,13 +358,14 @@ function ValleyScene({
       ))}
 
       <RubiWalker
+        worldNum={worldNum}
         phases={phases}
         targetIndex={currentIndex}
         walkFromIndex={walkFromIndex}
         onWalkDone={onWalkDone}
       />
 
-      {preset.particles && <AtmosphereParticles theme={theme} envFps={preset.envFps} />}
+      {preset.particles && <AtmosphereParticles theme={theme} worldNum={worldNum} envFps={preset.envFps} />}
     </>
   );
 }
@@ -802,7 +806,9 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
             />
             <Suspense fallback={null}>
               <ValleyScene
+                key={activeWorld}
                 theme={theme}
+                worldNum={activeWorld}
                 preset={preset}
                 phases={phases}
                 phaseStates={phaseStates}
