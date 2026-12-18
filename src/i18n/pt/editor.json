@@ -1,0 +1,16 @@
+{
+  "placeholder": "Escreva sua consulta SQL aqui…",
+  "ariaLabel": "Editor de SQL",
+  "srInstructions": "Editor de SQL com autocompletar. Use Tab para aceitar sugestões ou indentar. Pressione Esc e depois Tab para sair do editor.",
+  "hintTab": "Tab completa",
+  "hintRun": "Ctrl+Enter executa",
+  "hintVerify": "Ctrl+Shift+Enter verifica",
+  "hintEscape": "Esc + Tab sai",
+  "suggestionsLabel": "Sugestões de SQL",
+  "kind": {
+    "keyword": "palavra-chave",
+    "function": "função",
+    "table": "tabela",
+    "column": "coluna"
+  }
+}

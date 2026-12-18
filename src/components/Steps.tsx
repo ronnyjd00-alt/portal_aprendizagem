@@ -175,7 +175,7 @@ export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boo
       <span className="badge code">⌨️ Escreva SQL</span>
       <h2>{rich(step.prompt)}</h2>
       <TablesDrawer />
-      <SqlEditor value={code} onChange={setCode} onRun={doRun} />
+      <SqlEditor value={code} onChange={setCode} onRun={doRun} onVerify={doCheck} />
       <div className="row">
         <button className="btn" onClick={doRun} disabled={locked}>▶ Executar</button>
         <button className="btn primary" onClick={doCheck} disabled={locked || busy || !code.trim()}>Verificar</button>

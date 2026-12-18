@@ -1,6 +1,6 @@
 // Carrega o SQLite (WebAssembly) no navegador sob demanda: zero peso no bundle inicial.
 import type { SqlJsStatic } from 'sql.js';
-import { getDatasetSql, tableNames } from '../content/sql/w1/schema-i18n';
+import { getDatasetSql, LOCALE_NAMES, tableNames } from '../content/sql/w1/schema-i18n';
 import type { ContentLang } from '../content/sql/w1/i18n';
 import { checkQuery, runQuery } from './sqlCore';
 
@@ -15,8 +15,40 @@ export function setSqlLang(next: ContentLang) {
 export function getSqlLang(): ContentLang {
   return lang;
 }
-export function getTableNames(): string[] {
-  return tableNames(lang);
+const CANONICAL_COLUMNS: Record<string, string[]> = {
+  clientes: ['id', 'nome', 'cidade', 'email', 'idade'],
+  produtos: ['id', 'nome', 'categoria', 'preco', 'estoque'],
+  pedidos: ['id', 'cliente_id', 'produto_id', 'quantidade', 'data', 'status'],
+};
+
+export function getTableNames(targetLang: ContentLang = lang): string[] {
+  return tableNames(targetLang);
+}
+
+/** Mapa de tabela → colunas no idioma especificado (ou idioma ativo do motor SQL). */
+export function getSchemaColumns(targetLang: ContentLang = lang): Record<string, string[]> {
+  const names = LOCALE_NAMES[targetLang].names;
+  const out: Record<string, string[]> = {};
+  for (const [tbl, cols] of Object.entries(CANONICAL_COLUMNS)) {
+    const locTbl = names[tbl] ?? tbl;
+    out[locTbl] = cols.map((c) => names[c] ?? c);
+  }
+  return out;
+}
+
+/** Lista de colunas do banco no idioma atual (opcionalmente filtrada por tabela). */
+export function getColumnNames(table?: string, targetLang: ContentLang = lang): string[] {
+  const schema = getSchemaColumns(targetLang);
+  if (table) {
+    const lower = table.toLowerCase();
+    const hit = Object.entries(schema).find(([k]) => k.toLowerCase() === lower);
+    return hit ? [...hit[1]] : [];
+  }
+  const seen = new Set<string>();
+  for (const cols of Object.values(schema)) {
+    for (const c of cols) seen.add(c);
+  }
+  return Array.from(seen);
 }
 
 export function loadSql(): Promise<SqlJsStatic> {

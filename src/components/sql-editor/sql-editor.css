@@ -1,0 +1,286 @@
+/* Editor de SQL com realce de sintaxe acessível (Noite e Dia) e barra de autocompletar. */
+.sql-ed-wrap {
+  position: relative;
+  width: 100%;
+  z-index: 60;
+}
+
+.sql-ed-stage {
+  position: relative;
+  width: 100%;
+}
+
+.sql-ed-surface {
+  position: relative;
+  width: 100%;
+  min-height: 124px;
+  border-radius: 14px;
+  border: 2px solid var(--border, #2b3550);
+  background: var(--bg-2, #151b2b);
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sql-ed-surface:focus-within {
+  border-color: var(--primary, #3dd6c6);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #3dd6c6) 24%, transparent);
+}
+
+.sql-ed-surface.escaped {
+  border-style: dashed;
+}
+
+.sql-ed-highlight,
+.sql-ed-textarea {
+  margin: 0;
+  padding: 13px 14px;
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.sql-ed-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--text, #eef3ff);
+  user-select: none;
+}
+
+.sql-ed-textarea {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 124px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--primary, #3dd6c6);
+  -webkit-text-fill-color: transparent;
+}
+
+.sql-ed-textarea::placeholder {
+  color: var(--text-3, #8793ad);
+  -webkit-text-fill-color: var(--text-3, #8793ad);
+}
+
+/* Contraste >= AA no tema Noite + distinção tipográfica para acessibilidade */
+.tok-keyword {
+  color: #5ce1d2;
+  font-weight: 700;
+}
+.tok-function {
+  color: #c8a8ff;
+  font-style: italic;
+  font-weight: 600;
+}
+.tok-table {
+  color: #ffc76b;
+  font-weight: 600;
+  text-decoration: underline dotted rgba(255, 199, 107, 0.65);
+  text-underline-offset: 3px;
+}
+.tok-column {
+  color: #7cc8ff;
+  text-decoration: underline rgba(124, 200, 255, 0.4);
+  text-underline-offset: 3px;
+}
+.tok-string {
+  color: #8be89a;
+}
+.tok-number {
+  color: #ff9c7a;
+  font-weight: 600;
+}
+.tok-comment {
+  color: #8e9bb5;
+  font-style: italic;
+}
+.tok-operator {
+  color: #c6d0e3;
+}
+.tok-plain {
+  color: inherit;
+}
+.tok-paren-match {
+  background: rgba(61, 214, 198, 0.28);
+  border-radius: 3px;
+  outline: 1px solid rgba(61, 214, 198, 0.7);
+}
+
+/* Tema Dia: alto contraste >= AA sobre pergaminho claro */
+[data-theme='day'] .sql-ed-surface {
+  background: #fbf8f1;
+  border-color: #d6ccba;
+}
+[data-theme='day'] .sql-ed-highlight {
+  color: #1f2737;
+}
+[data-theme='day'] .sql-ed-textarea {
+  caret-color: #0b6b63;
+}
+[data-theme='day'] .sql-ed-textarea::placeholder {
+  color: #6b7385;
+  -webkit-text-fill-color: #6b7385;
+}
+[data-theme='day'] .tok-keyword {
+  color: #0b6b63;
+}
+[data-theme='day'] .tok-function {
+  color: #6a30b8;
+}
+[data-theme='day'] .tok-table {
+  color: #9a5200;
+  text-decoration-color: rgba(154, 82, 0, 0.6);
+}
+[data-theme='day'] .tok-column {
+  color: #0d5ea8;
+  text-decoration-color: rgba(13, 94, 168, 0.4);
+}
+[data-theme='day'] .tok-string {
+  color: #1a7431;
+}
+[data-theme='day'] .tok-number {
+  color: #b83c14;
+}
+[data-theme='day'] .tok-comment {
+  color: #5c667a;
+}
+[data-theme='day'] .tok-operator {
+  color: #3a4559;
+}
+[data-theme='day'] .tok-paren-match {
+  background: rgba(11, 107, 99, 0.16);
+  outline-color: rgba(11, 107, 99, 0.55);
+}
+
+/* Lista de autocompletar desktop + faixa rápida touch */
+.sql-ed-popup {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: calc(100% + 4px);
+  z-index: 200;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  background: #192136;
+  border: 1px solid #2e3b5c;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sql-ed-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #eef3ff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-ligatures: none;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sql-ed-option.active,
+.sql-ed-option:hover {
+  background: rgba(61, 214, 198, 0.22);
+}
+
+.sql-ed-kind {
+  font-family: var(--font-body, Inter, sans-serif);
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #c5d0e6;
+}
+
+[data-theme='day'] .sql-ed-popup {
+  background: #ffffff;
+  border-color: #d6ccba;
+  box-shadow: 0 12px 28px rgba(31, 39, 55, 0.16);
+}
+
+[data-theme='day'] .sql-ed-option {
+  color: #1f2737;
+}
+
+[data-theme='day'] .sql-ed-option.active,
+[data-theme='day'] .sql-ed-option:hover {
+  background: rgba(11, 107, 99, 0.12);
+}
+
+[data-theme='day'] .sql-ed-kind {
+  background: rgba(31, 39, 55, 0.08);
+  color: #4a5568;
+}
+
+.sql-ed-mobile-bar {
+  display: none;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 2px 2px;
+}
+
+.sql-ed-mobile-chip {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #2e3b5c;
+  background: #192136;
+  color: #eef3ff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-ligatures: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-theme='day'] .sql-ed-mobile-chip {
+  border-color: #d6ccba;
+  background: #ffffff;
+  color: #1f2737;
+}
+
+.sql-ed-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-3, #8b96ad);
+}
+
+@media (max-width: 640px) {
+  .sql-ed-mobile-bar {
+    display: flex;
+  }
+  .sql-ed-popup {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sql-ed-surface {
+    transition: none;
+  }
+}
