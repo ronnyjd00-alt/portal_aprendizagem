@@ -1,10 +1,12 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, MapControls, Stars, useProgress } from '@react-three/drei';
+import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import type { MapControls as MapControlsImpl } from 'three-stdlib';
 import '../../styles/app.css';
-import { WORLD1, findLesson } from '../../content/sql/world1';
+import { getWorld1 } from '../../content/sql/w1';
+import type { ContentLang } from '../../content/sql/w1/i18n';
 import { isGraded, type Lesson } from '../../content/types';
 import {
   XP,
@@ -19,16 +21,16 @@ import {
   today,
   type Progress,
 } from '../../engine/progress';
-import { loadSql } from '../../engine/sql';
+import { loadSql, setSqlLang } from '../../engine/sql';
 import { isMuted, setMuted, sfx } from '../../engine/sfx';
 import { Fox } from '../../components/Fox';
 import { LessonPlayer, type QueueItem } from '../../components/LessonPlayer';
 import { Button, Card, CountUp, ProgressBar, Sheet, Toast, celebrate } from '../../shared/ui';
-import { ThemeSwitch } from '../../shared/LangThemeSwitch';
+import { LangSwitch, ThemeSwitch } from '../../shared/LangThemeSwitch';
 import { Mascot } from '../../shared/mascot/Mascot';
 import { prefersReducedMotion } from '../../shared/theme/theme';
 import type { Theme } from '../../shared/profile';
-import { buildValleyScenery, MODULE1_PHASES, type PhasePoint } from './layout';
+import { buildValleyScenery, getModule1Phases, type PhasePoint } from './layout';
 import { preloadValleyModels, PropGroup } from './models';
 import {
   AnimatedRiver,
@@ -188,8 +190,14 @@ function SceneLighting({ theme }: { theme: Theme }) {
   );
 }
 
+function toContentLang(raw?: string): ContentLang {
+  const code = (raw ?? 'pt').slice(0, 2).toLowerCase();
+  return code === 'en' || code === 'es' ? code : 'pt';
+}
+
 function ValleyScene({
   theme,
+  phases,
   phaseStates,
   starsMap,
   currentIndex,
@@ -201,6 +209,7 @@ function ValleyScene({
   onSceneReady,
 }: {
   theme: Theme;
+  phases: PhasePoint[];
   phaseStates: PhaseState[];
   starsMap: Record<string, number>;
   currentIndex: number;
@@ -224,7 +233,7 @@ function ValleyScene({
       {isNight && <Stars radius={45} depth={20} count={900} factor={2.8} fade speed={0.4} />}
       <SceneLighting theme={theme} />
       <ValleyTerrain theme={theme} />
-      <WindingPathRibbon theme={theme} currentPhaseIndex={currentIndex} />
+      <WindingPathRibbon theme={theme} phases={phases} currentPhaseIndex={currentIndex} />
       <AnimatedRiver theme={theme} />
       <ValleyLandmarks theme={theme} />
       <FutureModulesMist unlocked={module2Unlocked} theme={theme} />
@@ -248,7 +257,7 @@ function ValleyScene({
           />
         ))}
 
-      {MODULE1_PHASES.map((phase, idx) => (
+      {phases.map((phase, idx) => (
         <PhaseMarker
           key={phase.level.id}
           phase={phase}
@@ -260,6 +269,7 @@ function ValleyScene({
       ))}
 
       <RubiWalker
+        phases={phases}
         targetIndex={currentIndex}
         walkFromIndex={walkFromIndex}
         onWalkDone={onWalkDone}
@@ -272,6 +282,7 @@ function ValleyScene({
 
 /** Tela de carregamento com a Rubi e progresso real dos modelos 3D. */
 function LoadingOverlay({ ready }: { ready: boolean }) {
+  const { t } = useTranslation('map3d');
   const { progress } = useProgress();
   const [hidden, setHidden] = useState(false);
 
@@ -289,9 +300,9 @@ function LoadingOverlay({ ready }: { ready: boolean }) {
     <div className={`m3d-loader ${ready ? 'fade-out' : ''}`} role="status" aria-live="polite">
       <div className="m3d-loader-card">
         <Mascot mood="happy" size={112} />
-        <h2>Preparando o vale...</h2>
-        <p className="t2">Carregando árvores, pontes e fases do Módulo 1</p>
-        <ProgressBar value={pct / 100} label="Carregando mapa 3D" />
+        <h2>{t('loadingTitle')}</h2>
+        <p className="t2">{t('loadingSub')}</p>
+        <ProgressBar value={pct / 100} label={t('loadingProgress')} />
         <span className="t2 m3d-loader-pct">{pct}%</span>
       </div>
     </div>
@@ -300,25 +311,30 @@ function LoadingOverlay({ ready }: { ready: boolean }) {
 
 /** Fallback acessível em cards quando o aparelho não suporta WebGL. */
 function NoWebGLFallback({
+  worldTitle,
+  phases,
   phaseStates,
   starsMap,
   onSelectPhase,
 }: {
+  worldTitle: string;
+  phases: PhasePoint[];
   phaseStates: PhaseState[];
   starsMap: Record<string, number>;
   onSelectPhase: (p: PhasePoint) => void;
 }) {
+  const { t } = useTranslation('map3d');
   return (
     <div className="m3d-fallback">
       <div className="m3d-fallback-head">
         <Mascot mood="happy" size={88} />
         <div>
-          <h2>{WORLD1.title}</h2>
-          <p className="t2">Modo lista simplificado (WebGL indisponível neste aparelho).</p>
+          <h2>{worldTitle}</h2>
+          <p className="t2">{t('fallbackSub')}</p>
         </div>
       </div>
       <div className="m3d-fallback-grid">
-        {MODULE1_PHASES.map((phase, idx) => {
+        {phases.map((phase, idx) => {
           const state = phaseStates[idx];
           const stars = phase.level.lesson ? starsMap[phase.level.lesson.id] ?? 0 : 0;
           return (
@@ -329,13 +345,13 @@ function NoWebGLFallback({
               </div>
               <p className="t2">{phase.level.lesson?.subtitle}</p>
               <div className="m3d-fallback-foot">
-                <span>{state === 'done' ? '★'.repeat(stars) : state === 'current' ? 'Fase atual' : 'Bloqueada'}</span>
+                <span>{state === 'done' ? '★'.repeat(stars) : state === 'current' ? t('statusCurrent') : t('statusLocked')}</span>
                 <Button
                   variant={state === 'current' ? 'primary' : 'secondary'}
                   disabled={state === 'locked'}
                   onClick={() => onSelectPhase(phase)}
                 >
-                  {state === 'done' ? 'Rever' : 'Abrir'}
+                  {state === 'done' ? t('replay') : t('open')}
                 </Button>
               </div>
             </Card>
@@ -348,6 +364,11 @@ function NoWebGLFallback({
 
 /** Mapa 3D completo de SQL (/trilha/sql/mapa), integrando LessonPlayer e engine/progress.ts. */
 export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
+  const { t, i18n } = useTranslation('map3d');
+  const lang = toContentLang(i18n.language);
+  const world = useMemo(() => getWorld1(lang), [lang]);
+  const phases = useMemo(() => getModule1Phases(lang), [lang]);
+
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
   const [screen, setScreen] = useState<Screen>({ name: 'map' });
   const [muted, setMute] = useState(isMuted());
@@ -363,6 +384,10 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   const [cameraFocus, setCameraFocus] = useState<CameraFocus>({ ...OVERVIEW_FOCUS, seq: 0 });
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const webglSupported = useMemo(() => hasWebGL(), []);
+
+  useEffect(() => {
+    setSqlLang(lang);
+  }, [lang]);
 
   useEffect(() => {
     loadSql();
@@ -384,8 +409,8 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   const { phaseStates, currentIndex, module2Unlocked } = useMemo(() => {
     const states: PhaseState[] = [];
     let firstUndone = -1;
-    for (let i = 0; i < MODULE1_PHASES.length; i++) {
-      const lesson = MODULE1_PHASES[i].level.lesson;
+    for (let i = 0; i < phases.length; i++) {
+      const lesson = phases[i].level.lesson;
       const done = Boolean(lesson && (progress.stars[lesson.id] ?? 0) > 0);
       if (done) {
         states.push('done');
@@ -396,13 +421,14 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
         states.push('locked');
       }
     }
-    const bossDone = Boolean(MODULE1_PHASES[7]?.level.lesson && (progress.stars[MODULE1_PHASES[7].level.lesson.id] ?? 0) > 0);
+    const boss = phases[phases.length - 1]?.level.lesson;
+    const bossDone = Boolean(boss && (progress.stars[boss.id] ?? 0) > 0);
     return {
       phaseStates: states,
-      currentIndex: firstUndone === -1 ? MODULE1_PHASES.length - 1 : firstUndone,
+      currentIndex: firstUndone === -1 ? phases.length - 1 : firstUndone,
       module2Unlocked: bossDone,
     };
-  }, [progress.stars]);
+  }, [phases, progress.stars]);
 
   const xpToday = progress.xpByDay[today()] ?? 0;
   const due = dueReviews(progress);
@@ -416,8 +442,10 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   }, []);
 
   const startReview = () => {
+    setSqlLang(lang);
     const items: QueueItem[] = due.flatMap((r) => {
-      const step = findLesson(r.lessonId)?.steps.find((s) => s.id === r.stepId);
+      const lesson = world.levels.find((l) => l.lesson?.id === r.lessonId)?.lesson;
+      const step = lesson?.steps.find((s) => s.id === r.stepId);
       return step && isGraded(step) ? [{ lessonId: r.lessonId, step }] : [];
     });
     if (items.length) setScreen({ name: 'review', items });
@@ -429,12 +457,12 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
       setCameraFocus((prev) => ({ ...focusForPhase(phase), seq: prev.seq + 1 }));
       const state = phaseStates[phase.index];
       if (state === 'locked') {
-        setLockedToast(`Conclua a Fase ${phase.level.number - 1} para liberar "${phase.level.title}".`);
+        setLockedToast(t('lockedToast', { prev: phase.level.number - 1, title: phase.level.title }));
         return;
       }
       setBriefIndex(phase.index);
     },
-    [phaseStates],
+    [phaseStates, t],
   );
 
   // Tela de Lição / Revisão (reutilizando LessonPlayer intacto)
@@ -492,7 +520,7 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
       <div className="legacy">
         <div className="app result-screen">
           <Fox mood="celebrate" size={140} />
-          <h1>{screen.lesson ? 'Fase concluída!' : 'Revisão concluída!'}</h1>
+          <h1>{screen.lesson ? t('lessonDone') : t('reviewDone')}</h1>
           {screen.lesson && (
             <div className="big-stars">
               {[0, 1, 2].map((k) => (
@@ -511,21 +539,19 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
             <div className="rcard">
               <span>🎯</span>
               <strong>{screen.mistakes}</strong>
-              <small>erros</small>
+              <small>{t('mistakes')}</small>
             </div>
             <div className="rcard">
               <span>🔥</span>
               <strong>{progress.streak}</strong>
-              <small>dias</small>
+              <small>{t('days')}</small>
             </div>
           </div>
           {streakUp && (
-            <p className="streak-msg">
-              🔥 Meta do dia batida! Ofensiva em {progress.streak} {progress.streak === 1 ? 'dia' : 'dias'}.
-            </p>
+            <p className="streak-msg">{t('streakHit', { count: progress.streak })}</p>
           )}
           {!streakUp && xpToday < progress.dailyGoal && (
-            <p className="muted">Faltam {progress.dailyGoal - xpToday} XP para a meta de hoje.</p>
+            <p className="muted">{t('xpRemaining', { xp: progress.dailyGoal - xpToday })}</p>
           )}
           <button
             className="btn primary wide"
@@ -535,46 +561,46 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
               setScreen({ name: 'map' });
               if (finishedIdx !== undefined) {
                 setWalkFromIndex(finishedIdx);
-                const nextPhase = MODULE1_PHASES[Math.min(finishedIdx + 1, MODULE1_PHASES.length - 1)];
+                const nextPhase = phases[Math.min(finishedIdx + 1, phases.length - 1)];
                 setCameraFocus((prev) => ({ ...focusForPhase(nextPhase), seq: prev.seq + 1 }));
                 window.setTimeout(() => celebrate(), 250);
               }
             }}
           >
-            Voltar ao mapa 3D
+            {t('backToMap')}
           </button>
         </div>
       </div>
     );
   }
 
-  const briefPhase = briefIndex !== null ? MODULE1_PHASES[briefIndex] : null;
+  const briefPhase = briefIndex !== null ? phases[briefIndex] : null;
   const briefLesson = briefPhase?.level.lesson;
 
   return (
     <div className="ui-root m3d-page">
-      {/* Topo com voltar, título do mundo, ofensiva, XP, som e tema */}
+      {/* Topo com voltar, título do mundo, ofensiva, XP, som, idioma e tema */}
       <header className="m3d-hud-top">
         <div className="m3d-hud-left">
           <button
             type="button"
             className="m3d-icon-btn"
             onClick={onHome}
-            aria-label="Voltar ao início"
+            aria-label={t('backHome')}
           >
             ←
           </button>
           <div className="m3d-hud-title">
-            <span className="m3d-pill">MÓDULO 1 · SQL</span>
-            <h1>{WORLD1.title}</h1>
+            <span className="m3d-pill">{t('moduleBadge')}</span>
+            <h1>{world.title}</h1>
           </div>
         </div>
 
         <div className="m3d-hud-right">
-          <div className="m3d-stat-pill streak" title="Ofensiva: dias seguidos">
+          <div className="m3d-stat-pill streak" title={t('streakTitle')}>
             🔥 <CountUp value={progress.streak} ms={350} />
           </div>
-          <div className="m3d-stat-pill xp" title="XP total">
+          <div className="m3d-stat-pill xp" title={t('xpTitle')}>
             ⚡ <CountUp value={progress.xpTotal} ms={350} /> XP
           </div>
           <button
@@ -584,10 +610,13 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
               setMuted(!muted);
               setMute(!muted);
             }}
-            aria-label={muted ? 'Ativar som' : 'Silenciar som'}
+            aria-label={muted ? t('unmute') : t('mute')}
           >
             {muted ? '🔇' : '🔊'}
           </button>
+          <div className="m3d-theme-wrap">
+            <LangSwitch />
+          </div>
           <div className="m3d-theme-wrap">
             <ThemeSwitch />
           </div>
@@ -595,15 +624,15 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
       </header>
 
       {/* Lista textual oculta para leitores de tela + navegação completa por teclado (Tab + Enter) */}
-      <nav className="sr-only" aria-label="Fases do Mundo 1 de SQL">
+      <nav className="sr-only" aria-label={t('phasesNavLabel')}>
         <ol>
-          {MODULE1_PHASES.map((phase, idx) => {
+          {phases.map((phase, idx) => {
             const state = phaseStates[idx];
             return (
               <li key={phase.level.id}>
                 <button type="button" onClick={() => handleSelectPhase(phase)}>
-                  Fase {phase.level.number}: {phase.level.title} —{' '}
-                  {state === 'done' ? 'Concluída' : state === 'current' ? 'Fase atual' : 'Bloqueada'}
+                  {t('phaseLabel', { number: phase.level.number })}: {phase.level.title} —{' '}
+                  {state === 'done' ? t('statusDone') : state === 'current' ? t('statusCurrent') : t('statusLocked')}
                 </button>
               </li>
             );
@@ -623,6 +652,7 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
             <Suspense fallback={null}>
               <ValleyScene
                 theme={theme}
+                phases={phases}
                 phaseStates={phaseStates}
                 starsMap={progress.stars}
                 currentIndex={currentIndex}
@@ -640,6 +670,8 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
         </div>
       ) : (
         <NoWebGLFallback
+          worldTitle={world.title}
+          phases={phases}
           phaseStates={phaseStates}
           starsMap={progress.stars}
           onSelectPhase={handleSelectPhase}
@@ -648,29 +680,29 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
 
       {/* Rodapé com atalho para focar na Rubi, visão geral e revisão do dia */}
       <footer className="m3d-hud-bottom">
-        <div className="m3d-presets" role="group" aria-label="Controles do mapa">
+        <div className="m3d-presets" role="group" aria-label={t('mapControls')}>
           <button
             type="button"
             className="ui-chip"
             onClick={() => {
-              const cur = MODULE1_PHASES[currentIndex];
+              const cur = phases[currentIndex];
               setCameraFocus((prev) => ({ ...focusForPhase(cur), seq: prev.seq + 1 }));
             }}
           >
-            🦊 Ir até a Rubi
+            🦊 {t('goToRubi')}
           </button>
           <button
             type="button"
             className="ui-chip"
             onClick={() => setCameraFocus((prev) => ({ ...OVERVIEW_FOCUS, seq: prev.seq + 1 }))}
           >
-            🗺️ Visão geral
+            🗺️ {t('overview')}
           </button>
         </div>
 
         <div className="m3d-review-dock">
           <Button variant="secondary" disabled={due.length === 0} onClick={startReview}>
-            🔁 Revisão {due.length > 0 ? `(${due.length})` : ''}
+            🔁 {t('review')} {due.length > 0 ? `(${due.length})` : ''}
           </Button>
         </div>
       </footer>
@@ -685,13 +717,13 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
           <div className="m3d-brief">
             <div className="m3d-brief-head">
               <span className="m3d-pill">
-                {briefPhase.level.boss ? '👑 CHEFE DO MÓDULO 1' : `FASE ${briefPhase.level.number}`}
+                {briefPhase.level.boss ? t('bossBadge') : t('phaseBadge', { number: briefPhase.level.number })}
               </span>
               <p className="t2">{briefLesson.subtitle}</p>
             </div>
 
             <div className="m3d-brief-section">
-              <h3>Você vai aprender</h3>
+              <h3>{t('youWillLearn')}</h3>
               <ul className="m3d-objectives">
                 {briefLesson.objectives.map((obj, i) => (
                   <li key={i}>{obj}</li>
@@ -700,7 +732,7 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
             </div>
 
             <details className="m3d-sources">
-              <summary>📚 Baseado na documentação oficial</summary>
+              <summary>{t('officialDocs')}</summary>
               <ul>
                 {briefLesson.sources.map((s) => (
                   <li key={s.url}>
@@ -716,11 +748,12 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
               block
               onClick={() => {
                 const idx = briefPhase.index;
+                setSqlLang(lang);
                 setBriefIndex(null);
                 setScreen({ name: 'lesson', lesson: briefLesson, levelIndex: idx });
               }}
             >
-              {progress.stars[briefLesson.id] ? 'Jogar de novo' : 'Começar'} · ~5 min
+              {progress.stars[briefLesson.id] ? t('playAgain') : t('start')} · {t('durationApprox')}
             </Button>
           </div>
         )}

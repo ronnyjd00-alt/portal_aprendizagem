@@ -135,11 +135,47 @@ export function comboBonus(comboCount: number): number {
 export const PROGRESS_KEY = 'trilha-do-saber:progress:v1';
 const KEY = PROGRESS_KEY;
 
+const LEGACY_SQL_W1_ID_MAP: Record<string, string> = {
+  'sql-w1-l1': 'sql-w1-p04',
+  'sql-w1-l2': 'sql-w1-p04',
+  'sql-w1-l3': 'sql-w1-p05',
+  'sql-w1-l4': 'sql-w1-p05',
+  'sql-w1-l5': 'sql-w1-p05',
+  'sql-w1-l6': 'sql-w1-p06',
+  'sql-w1-l7': 'sql-w1-p07',
+  'sql-w1-boss': 'sql-w1-p12',
+};
+
+/** Migra estrelas e revisões salvas com ids antigos (sql-w1-l1..boss) para os novos (sql-w1-p04..p12). */
+export function migrateProgress(p: Progress): Progress {
+  const hasLegacyStars = Object.keys(p.stars).some((k) => k in LEGACY_SQL_W1_ID_MAP);
+  const hasLegacyReview = p.review.some((r) => r.lessonId in LEGACY_SQL_W1_ID_MAP);
+  if (!hasLegacyStars && !hasLegacyReview) return p;
+
+  const stars: Record<string, number> = {};
+  for (const [id, count] of Object.entries(p.stars)) {
+    const mapped = LEGACY_SQL_W1_ID_MAP[id] ?? id;
+    stars[mapped] = Math.max(stars[mapped] ?? 0, count);
+  }
+
+  const seenReview = new Set<string>();
+  const review: ReviewItem[] = [];
+  for (const item of p.review) {
+    const lessonId = LEGACY_SQL_W1_ID_MAP[item.lessonId] ?? item.lessonId;
+    const key = `${lessonId}:${item.stepId}`;
+    if (seenReview.has(key)) continue;
+    seenReview.add(key);
+    review.push({ ...item, lessonId });
+  }
+
+  return { ...p, stars, review };
+}
+
 export function loadProgress(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return emptyProgress();
-    return reconcileStreak({ ...emptyProgress(), ...JSON.parse(raw) });
+    return reconcileStreak(migrateProgress({ ...emptyProgress(), ...JSON.parse(raw) }));
   } catch {
     return emptyProgress();
   }

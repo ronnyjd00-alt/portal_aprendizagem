@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Billboard, Html } from '@react-three/drei';
+import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../../shared/theme/theme';
 import { GlbModel } from './models';
-import { MODULE1_PHASES, trailPoint3D, type PhasePoint } from './layout';
+import { trailPoint3D, type PhasePoint } from './layout';
 
 export type PhaseState = 'done' | 'current' | 'locked';
 
@@ -43,10 +44,12 @@ function makeRubiFallbackTexture(): THREE.CanvasTexture {
  * pela trilha (TRAIL_CURVE_2D) até a próxima fase desbloqueada.
  */
 export function RubiWalker({
+  phases,
   targetIndex,
   walkFromIndex,
   onWalkDone,
 }: {
+  phases: PhasePoint[];
   targetIndex: number;
   walkFromIndex: number | null;
   onWalkDone?: () => void;
@@ -57,7 +60,7 @@ export function RubiWalker({
   const [celebrating, setCelebrating] = useState(false);
 
   const walkProgress = useRef(1);
-  const fromT = useRef(MODULE1_PHASES[Math.min(targetIndex, MODULE1_PHASES.length - 1)].curveT);
+  const fromT = useRef(phases[Math.min(targetIndex, phases.length - 1)].curveT);
   const toT = useRef(fromT.current);
   const notified = useRef(true);
 
@@ -84,9 +87,9 @@ export function RubiWalker({
   }, [celebrating]);
 
   useEffect(() => {
-    const dest = MODULE1_PHASES[Math.min(targetIndex, MODULE1_PHASES.length - 1)];
+    const dest = phases[Math.min(targetIndex, phases.length - 1)];
     if (walkFromIndex !== null && walkFromIndex !== targetIndex && !reduced) {
-      const origin = MODULE1_PHASES[Math.min(walkFromIndex, MODULE1_PHASES.length - 1)];
+      const origin = phases[Math.min(walkFromIndex, phases.length - 1)];
       fromT.current = origin.curveT;
       toT.current = dest.curveT;
       walkProgress.current = 0;
@@ -99,7 +102,7 @@ export function RubiWalker({
       notified.current = true;
       setCelebrating(false);
     }
-  }, [targetIndex, walkFromIndex, reduced]);
+  }, [phases, targetIndex, walkFromIndex, reduced]);
 
   useFrame(({ clock }, delta) => {
     if (!groupRef.current) return;
@@ -122,14 +125,14 @@ export function RubiWalker({
       return;
     }
 
-    const dest = MODULE1_PHASES[Math.min(targetIndex, MODULE1_PHASES.length - 1)];
+    const dest = phases[Math.min(targetIndex, phases.length - 1)];
     const idleBob = reduced ? 0 : Math.sin(tClock * 2.6) * 0.1;
     groupRef.current.position.set(dest.x, dest.y + 1.28 + idleBob, dest.z);
   });
 
   if (!texture) return null;
 
-  const initial = MODULE1_PHASES[Math.min(targetIndex, MODULE1_PHASES.length - 1)];
+  const initial = phases[Math.min(targetIndex, phases.length - 1)];
 
   return (
     <group ref={groupRef} position={[initial.x, initial.y + 1.28, initial.z]}>
@@ -145,6 +148,7 @@ export function RubiWalker({
 
 /** Marco interativo de cada fase: plataforma de pedra GLB, bandeira quando concluída, brilho na fase atual e etiqueta Html. */
 export function PhaseMarker({ phase, state, stars, selected, onSelect }: PhaseMarkerProps) {
+  const { t } = useTranslation('map3d');
   const pulseRef = useRef<THREE.Mesh>(null);
   const reduced = prefersReducedMotion();
 
@@ -215,7 +219,7 @@ export function PhaseMarker({ phase, state, stars, selected, onSelect }: PhaseMa
       )}
 
       <Html
-        position={[0, state === 'current' ? 2.42 : 1.12, 0]}
+        position={[0, state === 'current' ? 2.72 : 1.18, 0]}
         center
         distanceFactor={16}
         zIndexRange={[10, 0]}
@@ -223,7 +227,7 @@ export function PhaseMarker({ phase, state, stars, selected, onSelect }: PhaseMa
         <button
           type="button"
           className={`m3d-label state-${state} ${selected ? 'selected' : ''} ${phase.level.boss ? 'boss' : ''}`}
-          aria-label={`Fase ${phase.level.number}: ${phase.level.title} (${state === 'done' ? `${stars} estrelas` : state === 'current' ? 'fase atual' : 'bloqueada'})`}
+          aria-label={`${t('phaseLabel', { number: phase.level.number })}: ${phase.level.title} (${state === 'done' ? t('starsCount', { count: stars }) : state === 'current' ? t('statusCurrent') : t('statusLocked')})`}
           onClick={() => onSelect(phase)}
         >
           <span className="m3d-badge" aria-hidden="true">
