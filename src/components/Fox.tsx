@@ -1,3 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { Mascot } from '../shared/mascot/Mascot';
+import { speak as playVoice, useSpeaking } from '../shared/voice/speak';
+
 // Mascote Rubi ilustrada em WebP (512px e 1024px) com fundo transparente.
 export type FoxPose =
   | 'happy'
@@ -57,27 +61,22 @@ export function Fox({ mood = 'happy', size = 96 }: { mood?: FoxMood; size?: numb
   );
 }
 
-/** Lê o texto em voz alta com a voz do próprio navegador (Web Speech API): grátis e offline. */
-export function speak(text: string) {
-  if (!('speechSynthesis' in window)) return;
-  const clean = text.replace(/[*`#]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = 'pt-BR';
-  u.rate = 1.05;
-  u.pitch = 1.2;
-  const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('pt'));
-  if (voice) u.voice = voice;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+/** Lê o texto em voz alta usando os MP3s da ElevenLabs quando disponíveis, ou fallback do navegador. */
+export function speak(text: string, lang = 'pt') {
+  return playVoice(text, lang);
 }
 
 export function FoxSays({ text, mood = 'happy', size = 84 }: { text: string; mood?: FoxMood; size?: number }) {
+  const { i18n } = useTranslation();
+  const talking = useSpeaking();
+  const lang = i18n.language || 'pt';
+
   return (
     <div className="fox-says">
-      <Fox mood={mood} size={size} />
+      <Mascot mood={mood} size={size} talking={talking} />
       <div className="bubble">
         <p>{text}</p>
-        <button className="link-btn" onClick={() => speak(text)} aria-label="Ouvir">
+        <button className="link-btn" onClick={() => speak(text, lang)} aria-label="Ouvir">
           🔊 ouvir
         </button>
       </div>
