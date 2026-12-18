@@ -9,6 +9,7 @@ export type Goal = 'job' | 'promotion' | 'career-change' | 'studies' | 'travel' 
 export type DailyMinutes = 5 | 10 | 15 | 20;
 export type MascotId = 'rubi' | 'bento' | 'luna';
 export type Theme = 'night' | 'day';
+export type MapQualityPref = 'auto' | 'high' | 'medium' | 'low' | 'economy';
 
 export interface UserProfile {
   id: string; // uuid local até existir login
@@ -25,6 +26,7 @@ export interface UserProfile {
   reminderTime?: string; // '20:00'
   mascot: MascotId;
   theme: Theme;
+  mapQuality?: MapQualityPref;
   plan: TrackId[]; // ordem da trilha personalizada (buildPlan)
   waitlist: string[]; // categorias "em breve" que a pessoa quer acompanhar
   onboardingStep: number; // para retomar de onde parou

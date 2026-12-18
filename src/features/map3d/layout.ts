@@ -275,12 +275,12 @@ export function buildValleyScenery(): ValleyScenery {
     '/models/tree-oak-fall.glb',
   ];
 
-  for (let i = 0; i < 165; i++) {
+  for (let i = 0; i < 90; i++) {
     const x = (rand() - 0.5) * 34;
     const z = (rand() - 0.5) * 32;
     if (isReserved(x, z, 2.5)) continue;
     if (z > 13.0 && x > -2 && x < 10) continue;
-    const tooClose = trees.some((t) => Math.hypot(t.position[0] - x, t.position[2] - z) < 2.2);
+    const tooClose = trees.some((t) => Math.hypot(t.position[0] - x, t.position[2] - z) < 2.6);
     if (tooClose) continue;
     const palette = z < -1 ? northTrees : southTrees;
     const model = palette[Math.floor(rand() * palette.length)];
@@ -307,7 +307,7 @@ export function buildValleyScenery(): ValleyScenery {
   };
   const foliageModels = Object.keys(foliageScale);
 
-  for (let i = 0; i < 195; i++) {
+  for (let i = 0; i < 135; i++) {
     const x = (rand() - 0.5) * 30;
     const z = (rand() - 0.5) * 29;
     if (isReserved(x, z, 1.65)) continue;

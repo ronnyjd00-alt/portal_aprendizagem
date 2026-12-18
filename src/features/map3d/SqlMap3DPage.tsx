@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, MapControls, Stars, useProgress } from '@react-three/drei';
+import { Environment, Lightformer, MapControls, PerformanceMonitor, Stars, useProgress } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import type { MapControls as MapControlsImpl } from 'three-stdlib';
@@ -29,9 +29,9 @@ import { Button, Card, CountUp, ProgressBar, Sheet, Toast, celebrate } from '../
 import { LangSwitch, ThemeSwitch } from '../../shared/LangThemeSwitch';
 import { Mascot } from '../../shared/mascot/Mascot';
 import { prefersReducedMotion } from '../../shared/theme/theme';
-import type { Theme } from '../../shared/profile';
+import { useProfile, type Theme } from '../../shared/profile';
 import { buildValleyScenery, getModule1Phases, type PhasePoint } from './layout';
-import { preloadValleyModels, PropGroup } from './models';
+import { AdditiveGlow, BakedTreeShadows, preloadValleyModels, PropGroup } from './models';
 import {
   AnimatedRiver,
   AtmosphereParticles,
@@ -43,6 +43,15 @@ import {
 import { ValleyLandmarks } from './Landmarks';
 import { PhaseMarker, RubiWalker, type PhaseState } from './PhaseMarker';
 import { hasWebGL } from './webgl';
+import {
+  detectInitialQuality,
+  QUALITY_PRESETS,
+  resolveQuality,
+  stepQualityDown,
+  stepQualityUp,
+  type QualityLevel,
+  type QualityPreset,
+} from './quality';
 import './map3d.css';
 
 preloadValleyModels();
@@ -78,10 +87,10 @@ function focusForPhase(phase: PhasePoint): Omit<CameraFocus, 'seq'> {
   };
 }
 
-/** Câmera com voo suave até a fase clicada e limites rígidos para não perder o vale. */
+/** Câmera com voo suave até a fase clicada, limites rígidos e invalidação sob demanda. */
 function CameraRig({ focus }: { focus: CameraFocus }) {
   const controlsRef = useRef<MapControlsImpl>(null);
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
   const goalPos = useRef(new THREE.Vector3(...focus.position));
   const goalTarget = useRef(new THREE.Vector3(...focus.target));
   const animating = useRef(false);
@@ -100,7 +109,8 @@ function CameraRig({ focus }: { focus: CameraFocus }) {
     } else {
       animating.current = true;
     }
-  }, [focus, camera, reduced]);
+    invalidate();
+  }, [focus, camera, reduced, invalidate]);
 
   useFrame((_, delta) => {
     const ctrl = controlsRef.current;
@@ -111,6 +121,8 @@ function CameraRig({ focus }: { focus: CameraFocus }) {
       ctrl.target.lerp(goalTarget.current, k);
       if (camera.position.distanceTo(goalPos.current) < 0.08) {
         animating.current = false;
+      } else {
+        invalidate();
       }
     }
     ctrl.target.x = THREE.MathUtils.clamp(ctrl.target.x, -11, 11);
@@ -132,13 +144,71 @@ function CameraRig({ focus }: { focus: CameraFocus }) {
       onStart={() => {
         animating.current = false;
       }}
+      onChange={() => invalidate()}
     />
   );
 }
 
-/** Iluminação suave + ambiente procedural offline para realçar cores e volumes dos modelos 3D. */
-function SceneLighting({ theme }: { theme: Theme }) {
+/** Controla renderização sob demanda: pausa na aba oculta e limita animações conforme envFps. */
+function DemandScheduler({
+  envFps,
+  active,
+  onStats,
+}: {
+  envFps: number;
+  active: boolean;
+  onStats?: (stats: { fps: number; calls: number; tris: number }) => void;
+}) {
+  const { gl, invalidate } = useThree();
+  const [visible, setVisible] = useState(
+    () => (typeof document !== 'undefined' ? !document.hidden : true),
+  );
+  const frames = useRef(0);
+  const lastSample = useRef(performance.now());
+
+  useEffect(() => {
+    const onVis = () => {
+      const next = !document.hidden;
+      setVisible(next);
+      if (next) invalidate();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [invalidate]);
+
+  useEffect(() => {
+    if (!visible || !active || envFps <= 0 || prefersReducedMotion()) return;
+    invalidate();
+    const intervalMs = Math.max(16, Math.round(1000 / envFps));
+    const id = window.setInterval(() => {
+      invalidate();
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [visible, active, envFps, invalidate]);
+
+  useFrame(() => {
+    if (!onStats || !import.meta.env.DEV) return;
+    frames.current++;
+    const now = performance.now();
+    if (gl.info.render.calls > 10 && now - lastSample.current >= 400) {
+      const fps = Math.round((frames.current * 1000) / (now - lastSample.current));
+      frames.current = 0;
+      lastSample.current = now;
+      onStats({
+        fps,
+        calls: gl.info.render.calls,
+        tris: gl.info.render.triangles,
+      });
+    }
+  });
+
+  return null;
+}
+
+/** Iluminação suave + ambiente procedural offline com sombra configurável por nível de qualidade. */
+function SceneLighting({ theme, preset }: { theme: Theme; preset: QualityPreset }) {
   const isNight = theme === 'night';
+  const mapSz = Math.max(256, preset.shadowMapSize || 512);
   return (
     <>
       <fog attach="fog" args={[isNight ? '#0e1424' : '#dcecf5', 26, 62]} />
@@ -168,11 +238,11 @@ function SceneLighting({ theme }: { theme: Theme }) {
       />
       <ambientLight intensity={isNight ? 0.52 : 0.4} color={isNight ? '#829ed9' : '#fff6e3'} />
       <directionalLight
-        castShadow
+        castShadow={preset.shadows}
         position={isNight ? [-12, 18, 10] : [16, 22, 12]}
         intensity={isNight ? 1.2 : 2.15}
         color={isNight ? '#aac4ff' : '#fff0cc'}
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[mapSz, mapSz]}
         shadow-camera-near={2}
         shadow-camera-far={60}
         shadow-camera-left={-20}
@@ -183,7 +253,7 @@ function SceneLighting({ theme }: { theme: Theme }) {
       />
       <directionalLight
         position={[-14, 10, -14]}
-        intensity={isNight ? 0.48 : 0.48}
+        intensity={0.48}
         color={isNight ? '#ffb547' : '#ffd8a8'}
       />
     </>
@@ -197,6 +267,7 @@ function toContentLang(raw?: string): ContentLang {
 
 function ValleyScene({
   theme,
+  preset,
   phases,
   phaseStates,
   starsMap,
@@ -209,6 +280,7 @@ function ValleyScene({
   onSceneReady,
 }: {
   theme: Theme;
+  preset: QualityPreset;
   phases: PhasePoint[];
   phaseStates: PhaseState[];
   starsMap: Record<string, number>;
@@ -221,7 +293,16 @@ function ValleyScene({
   onSceneReady: () => void;
 }) {
   const scenery = useMemo(() => buildValleyScenery(), []);
+  const visibleTrees = useMemo(
+    () => scenery.trees.slice(0, Math.ceil(scenery.trees.length * preset.vegetationRatio)),
+    [scenery.trees, preset.vegetationRatio],
+  );
+  const visibleFoliage = useMemo(
+    () => scenery.foliage.slice(0, Math.ceil(scenery.foliage.length * preset.vegetationRatio)),
+    [scenery.foliage, preset.vegetationRatio],
+  );
   const isNight = theme === 'night';
+  const castTreeShadow = preset.shadows && preset.level !== 'low';
 
   useEffect(() => {
     onSceneReady();
@@ -230,30 +311,35 @@ function ValleyScene({
   return (
     <>
       <SkyDome theme={theme} />
-      {isNight && <Stars radius={45} depth={20} count={900} factor={2.8} fade speed={0.4} />}
-      <SceneLighting theme={theme} />
+      {isNight && preset.particles && <Stars radius={45} depth={20} count={700} factor={2.6} fade={false} />}
+      <SceneLighting theme={theme} preset={preset} />
       <ValleyTerrain theme={theme} />
-      <WindingPathRibbon theme={theme} phases={phases} currentPhaseIndex={currentIndex} />
-      <AnimatedRiver theme={theme} />
+      <WindingPathRibbon
+        theme={theme}
+        phases={phases}
+        currentPhaseIndex={currentIndex}
+        envFps={preset.envFps}
+      />
+      <AnimatedRiver theme={theme} envFps={preset.envFps} />
       <ValleyLandmarks theme={theme} />
       <FutureModulesMist unlocked={module2Unlocked} theme={theme} />
 
-      <PropGroup items={scenery.trees} castShadow />
-      <PropGroup items={scenery.foliage} castShadow={false} />
-      <PropGroup items={scenery.rocks} castShadow />
-      <PropGroup items={scenery.stones} castShadow={false} />
-      <PropGroup items={scenery.lilies} castShadow={false} />
-      <PropGroup items={scenery.lanterns} castShadow />
+      <PropGroup items={visibleTrees} castShadow={castTreeShadow} envFps={preset.envFps} />
+      {preset.bakedTreeShadows && <BakedTreeShadows trees={visibleTrees} />}
+      <PropGroup items={visibleFoliage} castShadow={false} envFps={0} />
+      <PropGroup items={scenery.rocks} castShadow={castTreeShadow} envFps={0} />
+      <PropGroup items={scenery.stones} castShadow={false} envFps={0} />
+      <PropGroup items={scenery.lilies} castShadow={false} envFps={0} />
+      <PropGroup items={scenery.lanterns} castShadow={false} envFps={0} />
 
+      {/* Halos luminosos leves (2 lanternas principais perto do rio) no lugar de 7 pointLights */}
       {isNight &&
-        scenery.lanterns.slice(0, 7).map((l, i) => (
-          <pointLight
+        scenery.lanterns.slice(0, 2).map((l, i) => (
+          <AdditiveGlow
             key={i}
-            position={[l.position[0], l.position[1] + 0.9, l.position[2]]}
-            color="#ffb547"
-            intensity={4.4}
-            distance={7}
-            decay={2}
+            position={[l.position[0], l.position[1] + 0.92, l.position[2]]}
+            scale={1.6}
+            opacity={0.78}
           />
         ))}
 
@@ -275,7 +361,7 @@ function ValleyScene({
         onWalkDone={onWalkDone}
       />
 
-      <AtmosphereParticles theme={theme} />
+      {preset.particles && <AtmosphereParticles theme={theme} envFps={preset.envFps} />}
     </>
   );
 }
@@ -316,58 +402,77 @@ function NoWebGLFallback({
   phaseStates,
   starsMap,
   onSelectPhase,
+  economy,
 }: {
   worldTitle: string;
   phases: PhasePoint[];
   phaseStates: PhaseState[];
   starsMap: Record<string, number>;
   onSelectPhase: (p: PhasePoint) => void;
+  economy?: boolean;
 }) {
   const { t } = useTranslation('map3d');
   return (
     <div className="m3d-fallback">
-      <div className="m3d-fallback-head">
-        <Mascot mood="happy" size={88} />
-        <div>
-          <h2>{worldTitle}</h2>
-          <p className="t2">{t('fallbackSub')}</p>
+      <img
+        src="/models/valley-economy.webp"
+        alt=""
+        className="m3d-fallback-bg"
+        loading="lazy"
+        width={1280}
+        height={720}
+      />
+      <div className="m3d-fallback-content">
+        <div className="m3d-fallback-head">
+          <Mascot mood="happy" size={88} />
+          <div>
+            <h2>{worldTitle}</h2>
+            <p className="t2">{economy ? t('economySub') : t('fallbackSub')}</p>
+          </div>
         </div>
-      </div>
-      <div className="m3d-fallback-grid">
-        {phases.map((phase, idx) => {
-          const state = phaseStates[idx];
-          const stars = phase.level.lesson ? starsMap[phase.level.lesson.id] ?? 0 : 0;
-          return (
-            <Card key={phase.level.id} className={`m3d-fallback-card state-${state}`}>
-              <div className="m3d-fallback-row">
-                <span className="m3d-badge">{state === 'done' ? '★' : state === 'locked' ? '🔒' : phase.level.number}</span>
-                <strong>{phase.level.title}</strong>
-              </div>
-              <p className="t2">{phase.level.lesson?.subtitle}</p>
-              <div className="m3d-fallback-foot">
-                <span>{state === 'done' ? '★'.repeat(stars) : state === 'current' ? t('statusCurrent') : t('statusLocked')}</span>
-                <Button
-                  variant={state === 'current' ? 'primary' : 'secondary'}
-                  disabled={state === 'locked'}
-                  onClick={() => onSelectPhase(phase)}
-                >
-                  {state === 'done' ? t('replay') : t('open')}
-                </Button>
-              </div>
-            </Card>
-          );
-        })}
+        <div className="m3d-fallback-grid">
+          {phases.map((phase, idx) => {
+            const state = phaseStates[idx];
+            const stars = phase.level.lesson ? starsMap[phase.level.lesson.id] ?? 0 : 0;
+            return (
+              <Card key={phase.level.id} className={`m3d-fallback-card state-${state}`}>
+                <div className="m3d-fallback-row">
+                  <span className="m3d-badge">{state === 'done' ? '★' : state === 'locked' ? '🔒' : phase.level.number}</span>
+                  <strong>{phase.level.title}</strong>
+                </div>
+                <p className="t2">{phase.level.lesson?.subtitle}</p>
+                <div className="m3d-fallback-foot">
+                  <span>{state === 'done' ? '★'.repeat(stars) : state === 'current' ? t('statusCurrent') : t('statusLocked')}</span>
+                  <Button
+                    variant={state === 'current' ? 'primary' : 'secondary'}
+                    disabled={state === 'locked'}
+                    onClick={() => onSelectPhase(phase)}
+                  >
+                    {state === 'done' ? t('replay') : t('open')}
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
-/** Mapa 3D completo de SQL (/trilha/sql/mapa), integrando LessonPlayer e engine/progress.ts. */
+/** Mapa 3D completo de SQL (/trilha/sql/mapa), integrando qualidade automática e economia de GPU. */
 export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   const { t, i18n } = useTranslation('map3d');
   const lang = toContentLang(i18n.language);
   const world = useMemo(() => getWorld1(lang), [lang]);
   const phases = useMemo(() => getModule1Phases(lang), [lang]);
+  const profile = useProfile();
+
+  const [detectedQuality] = useState<QualityLevel>(() => detectInitialQuality());
+  const [autoQuality, setAutoQuality] = useState<QualityLevel>(detectedQuality);
+  const activeQuality = resolveQuality(profile?.mapQuality, autoQuality);
+  const preset = QUALITY_PRESETS[activeQuality];
+  const [devStats, setDevStats] = useState<{ fps: number; calls: number; tris: number } | null>(null);
 
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
   const [screen, setScreen] = useState<Screen>({ name: 'map' });
@@ -640,18 +745,32 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
         </ol>
       </nav>
 
-      {/* Cena 3D ou fallback automático caso não haja WebGL */}
-      {webglSupported ? (
+      {/* Cena 3D adaptativa ou fallback (sem WebGL / modo Economia) */}
+      {webglSupported && preset.use3d ? (
         <div className="m3d-canvas-wrap">
           <Canvas
-            shadows
-            dpr={[1, 1.5]}
+            frameloop="demand"
+            shadows={preset.shadows}
+            dpr={preset.dpr}
             camera={{ position: OVERVIEW_FOCUS.position, fov: 36, near: 0.5, far: 140 }}
-            gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+            gl={{ antialias: preset.antialias, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
           >
+            <PerformanceMonitor
+              onDecline={() => {
+                if ((profile?.mapQuality ?? 'auto') === 'auto') {
+                  setAutoQuality((q) => stepQualityDown(q));
+                }
+              }}
+              onIncline={() => {
+                if ((profile?.mapQuality ?? 'auto') === 'auto') {
+                  setAutoQuality((q) => stepQualityUp(q));
+                }
+              }}
+            />
             <Suspense fallback={null}>
               <ValleyScene
                 theme={theme}
+                preset={preset}
                 phases={phases}
                 phaseStates={phaseStates}
                 starsMap={progress.stars}
@@ -664,8 +783,19 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
                 onSceneReady={handleSceneReady}
               />
               <CameraRig focus={cameraFocus} />
+              <DemandScheduler
+                envFps={preset.envFps}
+                active={sceneReady}
+                onStats={import.meta.env.DEV ? setDevStats : undefined}
+              />
             </Suspense>
           </Canvas>
+          {import.meta.env.DEV && devStats && (
+            <div className="m3d-dev-stats" aria-hidden="true">
+              {activeQuality.toUpperCase()} · {devStats.fps} fps · {devStats.calls} calls ·{' '}
+              {Math.round(devStats.tris / 1000)}k tris
+            </div>
+          )}
           <LoadingOverlay ready={sceneReady} />
         </div>
       ) : (
@@ -675,30 +805,33 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
           phaseStates={phaseStates}
           starsMap={progress.stars}
           onSelectPhase={handleSelectPhase}
+          economy={webglSupported && !preset.use3d}
         />
       )}
 
       {/* Rodapé com atalho para focar na Rubi, visão geral e revisão do dia */}
       <footer className="m3d-hud-bottom">
-        <div className="m3d-presets" role="group" aria-label={t('mapControls')}>
-          <button
-            type="button"
-            className="ui-chip"
-            onClick={() => {
-              const cur = phases[currentIndex];
-              setCameraFocus((prev) => ({ ...focusForPhase(cur), seq: prev.seq + 1 }));
-            }}
-          >
-            🦊 {t('goToRubi')}
-          </button>
-          <button
-            type="button"
-            className="ui-chip"
-            onClick={() => setCameraFocus((prev) => ({ ...OVERVIEW_FOCUS, seq: prev.seq + 1 }))}
-          >
-            🗺️ {t('overview')}
-          </button>
-        </div>
+        {webglSupported && preset.use3d ? (
+          <div className="m3d-presets" role="group" aria-label={t('mapControls')}>
+            <button
+              type="button"
+              className="ui-chip"
+              onClick={() => {
+                const cur = phases[currentIndex];
+                setCameraFocus((prev) => ({ ...focusForPhase(cur), seq: prev.seq + 1 }));
+              }}
+            >
+              🦊 {t('goToRubi')}
+            </button>
+            <button
+              type="button"
+              className="ui-chip"
+              onClick={() => setCameraFocus((prev) => ({ ...OVERVIEW_FOCUS, seq: prev.seq + 1 }))}
+            >
+              🗺️ {t('overview')}
+            </button>
+          </div>
+        ) : <div />}
 
         <div className="m3d-review-dock">
           <Button variant="secondary" disabled={due.length === 0} onClick={startReview}>

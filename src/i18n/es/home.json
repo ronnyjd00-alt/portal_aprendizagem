@@ -131,6 +131,15 @@
     "minutes": "Tiempo al día",
     "reminder": "Recordatorio diario",
     "mascot": "Compañero",
+    "mapQuality": "Calidad del mapa 3D",
+    "mapQualityHelp": "En Automático, ajustamos sombras y detalles para mantener fluidez.",
+    "qualities": {
+      "auto": "Automático",
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja",
+      "economy": "Ahorro (lista 2D)"
+    },
     "stats": "Estadísticas",
     "bestStreak": "Mejor racha",
     "lessons": "Fases completadas",

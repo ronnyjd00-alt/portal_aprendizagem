@@ -5,7 +5,7 @@ import { usePortalProgress } from '../home/usePortalProgress';
 import { Button, Card, Chip, Toast } from '../../shared/ui';
 import { Mascot } from '../../shared/mascot/Mascot';
 import { LangSwitch, ThemeSwitch } from '../../shared/LangThemeSwitch';
-import { clearProfile, updateProfile, useProfile, type DailyMinutes } from '../../shared/profile';
+import { clearProfile, updateProfile, useProfile, type DailyMinutes, type MapQualityPref } from '../../shared/profile';
 import { PROGRESS_KEY } from '../../engine/progress';
 import '../home/home.css';
 
@@ -41,6 +41,21 @@ export function ProfilePage() {
                   <Chip key={m} selected={profile.dailyMinutes === m} onClick={() => save({ dailyMinutes: m })}>{m} min</Chip>
                 ))}
               </div>
+            </div>
+            <div className="field">
+              <span>{t('profile.mapQuality')}</span>
+              <div className="chips">
+                {(['auto', 'high', 'medium', 'low', 'economy'] as MapQualityPref[]).map((q) => (
+                  <Chip
+                    key={q}
+                    selected={(profile.mapQuality ?? 'auto') === q}
+                    onClick={() => save({ mapQuality: q })}
+                  >
+                    {t(`profile.qualities.${q}`)}
+                  </Chip>
+                ))}
+              </div>
+              <p className="t2 small" style={{ marginTop: 4 }}>{t('profile.mapQualityHelp')}</p>
             </div>
             <label>
               <span>{t('profile.reminder')}</span>

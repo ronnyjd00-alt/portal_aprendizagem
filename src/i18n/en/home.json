@@ -131,6 +131,15 @@
     "minutes": "Time per day",
     "reminder": "Daily reminder",
     "mascot": "Companion",
+    "mapQuality": "3D map quality",
+    "mapQualityHelp": "On Auto, shadows and vegetation scale smoothly to keep 30+ fps.",
+    "qualities": {
+      "auto": "Auto",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "economy": "Economy (2D list)"
+    },
     "stats": "Stats",
     "bestStreak": "Best streak",
     "lessons": "Levels done",

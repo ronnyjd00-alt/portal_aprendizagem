@@ -22,6 +22,7 @@
   "loadingSub": "Loading trees, bridges, and Module 1 levels",
   "loadingProgress": "Loading 3D map",
   "fallbackSub": "Simplified list mode (WebGL unavailable on this device).",
+  "economySub": "Economy mode enabled (lightweight 2D list with zero GPU usage).",
   "open": "Open",
   "replay": "Replay",
   "youWillLearn": "You will learn",
