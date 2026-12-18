@@ -480,8 +480,8 @@ export function SkyDome({ theme, worldNum = 1 }: { theme: Theme; worldNum?: Worl
         value: new THREE.Color(
           worldNum === 2
             ? theme === 'day'
-              ? '#4b66ad'
-              : '#0b091c'
+              ? '#58a8e8'
+              : '#090e20'
             : theme === 'day'
               ? '#67b7e8'
               : '#080d1a',
@@ -491,8 +491,8 @@ export function SkyDome({ theme, worldNum = 1 }: { theme: Theme; worldNum?: Worl
         value: new THREE.Color(
           worldNum === 2
             ? theme === 'day'
-              ? '#f7c492'
-              : '#2b1b4a'
+              ? '#e6f3fc'
+              : '#20315c'
             : theme === 'day'
               ? '#f8e6c8'
               : '#1b2747',
@@ -594,14 +594,14 @@ export function AtmosphereParticles({
         color={
           worldNum === 2
             ? theme === 'night'
-              ? '#a585ff'
-              : '#eb7042'
+              ? '#ffd175'
+              : '#ffffff'
             : theme === 'night'
               ? '#ffb547'
               : '#f4d37a'
         }
         transparent
-        opacity={theme === 'night' ? 0.92 : 0.78}
+        opacity={worldNum === 2 && theme === 'day' ? 0.35 : theme === 'night' ? 0.92 : 0.78}
         sizeAttenuation
         depthWrite={false}
       />

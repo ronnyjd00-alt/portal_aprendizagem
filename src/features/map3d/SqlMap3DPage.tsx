@@ -30,8 +30,8 @@ import { LangSwitch, ThemeSwitch } from '../../shared/LangThemeSwitch';
 import { Mascot } from '../../shared/mascot/Mascot';
 import { prefersReducedMotion } from '../../shared/theme/theme';
 import { useProfile, type Theme } from '../../shared/profile';
-import { buildValleyScenery, getWorldPhases, type PhasePoint, type WorldNum } from './layout';
-import { AdditiveGlow, BakedTreeShadows, preloadValleyModels, PropGroup } from './models';
+import { buildCityScenery, buildValleyScenery, getWorldPhases, type PhasePoint, type WorldNum } from './layout';
+import { AdditiveGlow, BakedTreeShadows, preloadCityModels, preloadValleyModels, PropGroup } from './models';
 import {
   AnimatedRiver,
   AtmosphereParticles,
@@ -40,6 +40,7 @@ import {
   ValleyTerrain,
   WindingPathRibbon,
 } from './TerrainAndWater';
+import { CityGroundAndRoads, CityLandmarks } from './CityWorld';
 import { ValleyLandmarks } from './Landmarks';
 import { PhaseMarker, RubiWalker, type PhaseState } from './PhaseMarker';
 import { hasWebGL } from './webgl';
@@ -206,12 +207,21 @@ function DemandScheduler({
 }
 
 /** Iluminação suave + ambiente procedural offline com sombra configurável por nível de qualidade. */
-function SceneLighting({ theme, preset }: { theme: Theme; preset: QualityPreset }) {
+function SceneLighting({
+  theme,
+  worldNum = 1,
+  preset,
+}: {
+  theme: Theme;
+  worldNum?: WorldNum;
+  preset: QualityPreset;
+}) {
   const isNight = theme === 'night';
   const mapSz = Math.max(256, preset.shadowMapSize || 512);
+  const fogColor = worldNum === 2 ? (isNight ? '#0c1324' : '#d8ecfa') : isNight ? '#0e1424' : '#dcecf5';
   return (
     <>
-      <fog attach="fog" args={[isNight ? '#0e1424' : '#dcecf5', 26, 62]} />
+      <fog attach="fog" args={[fogColor, 28, 66]} />
       <Environment resolution={128} frames={1}>
         <Lightformer
           form="ring"
@@ -294,15 +304,16 @@ function ValleyScene({
   onSelectPhase: (p: PhasePoint) => void;
   onSceneReady: () => void;
 }) {
-  const scenery = useMemo(() => buildValleyScenery(worldNum), [worldNum]);
-  const visibleTrees = useMemo(
-    () => scenery.trees.slice(0, Math.ceil(scenery.trees.length * preset.vegetationRatio)),
-    [scenery.trees, preset.vegetationRatio],
-  );
-  const visibleFoliage = useMemo(
-    () => scenery.foliage.slice(0, Math.ceil(scenery.foliage.length * preset.vegetationRatio)),
-    [scenery.foliage, preset.vegetationRatio],
-  );
+  const valleyScenery = useMemo(() => (worldNum === 1 ? buildValleyScenery(1) : null), [worldNum]);
+  const cityScenery = useMemo(() => (worldNum === 2 ? buildCityScenery() : null), [worldNum]);
+  const visibleTrees = useMemo(() => {
+    if (!valleyScenery) return [];
+    return valleyScenery.trees.slice(0, Math.ceil(valleyScenery.trees.length * preset.vegetationRatio));
+  }, [valleyScenery, preset.vegetationRatio]);
+  const visibleFoliage = useMemo(() => {
+    if (!valleyScenery) return [];
+    return valleyScenery.foliage.slice(0, Math.ceil(valleyScenery.foliage.length * preset.vegetationRatio));
+  }, [valleyScenery, preset.vegetationRatio]);
   const isNight = theme === 'night';
   const castTreeShadow = preset.shadows && preset.level !== 'low';
 
@@ -314,37 +325,53 @@ function ValleyScene({
     <>
       <SkyDome theme={theme} worldNum={worldNum} />
       {isNight && preset.particles && <Stars radius={45} depth={20} count={700} factor={2.6} fade={false} />}
-      <SceneLighting theme={theme} preset={preset} />
-      <ValleyTerrain theme={theme} worldNum={worldNum} />
-      <WindingPathRibbon
-        theme={theme}
-        worldNum={worldNum}
-        phases={phases}
-        currentPhaseIndex={currentIndex}
-        envFps={preset.envFps}
-      />
-      <AnimatedRiver theme={theme} worldNum={worldNum} envFps={preset.envFps} />
-      <ValleyLandmarks theme={theme} worldNum={worldNum} />
-      {worldNum === 1 && <FutureModulesMist unlocked={module2Unlocked} theme={theme} />}
-
-      <PropGroup items={visibleTrees} castShadow={castTreeShadow} envFps={preset.envFps} />
-      {preset.bakedTreeShadows && <BakedTreeShadows trees={visibleTrees} />}
-      <PropGroup items={visibleFoliage} castShadow={false} envFps={0} />
-      <PropGroup items={scenery.rocks} castShadow={castTreeShadow} envFps={0} />
-      <PropGroup items={scenery.stones} castShadow={false} envFps={0} />
-      <PropGroup items={scenery.lilies} castShadow={false} envFps={0} />
-      <PropGroup items={scenery.lanterns} castShadow={false} envFps={0} />
-
-      {/* Halos luminosos leves (2 lanternas principais perto do rio) no lugar de 7 pointLights */}
-      {isNight &&
-        scenery.lanterns.slice(0, 2).map((l, i) => (
-          <AdditiveGlow
-            key={i}
-            position={[l.position[0], l.position[1] + 0.92, l.position[2]]}
-            scale={1.6}
-            opacity={0.78}
+      <SceneLighting theme={theme} worldNum={worldNum} preset={preset} />
+      {worldNum === 2 && cityScenery ? (
+        <>
+          <CityGroundAndRoads
+            theme={theme}
+            phases={phases}
+            currentPhaseIndex={currentIndex}
+            envFps={preset.envFps}
           />
-        ))}
+          <CityLandmarks theme={theme} scenery={cityScenery} preset={preset} />
+        </>
+      ) : (
+        valleyScenery && (
+          <>
+            <ValleyTerrain theme={theme} worldNum={1} />
+            <WindingPathRibbon
+              theme={theme}
+              worldNum={1}
+              phases={phases}
+              currentPhaseIndex={currentIndex}
+              envFps={preset.envFps}
+            />
+            <AnimatedRiver theme={theme} worldNum={1} envFps={preset.envFps} />
+            <ValleyLandmarks theme={theme} worldNum={1} />
+            <FutureModulesMist unlocked={module2Unlocked} theme={theme} />
+
+            <PropGroup items={visibleTrees} castShadow={castTreeShadow} envFps={preset.envFps} />
+            {preset.bakedTreeShadows && <BakedTreeShadows trees={visibleTrees} />}
+            <PropGroup items={visibleFoliage} castShadow={false} envFps={0} />
+            <PropGroup items={valleyScenery.rocks} castShadow={castTreeShadow} envFps={0} />
+            <PropGroup items={valleyScenery.stones} castShadow={false} envFps={0} />
+            <PropGroup items={valleyScenery.lilies} castShadow={false} envFps={0} />
+            <PropGroup items={valleyScenery.lanterns} castShadow={false} envFps={0} />
+
+            {/* Halos luminosos leves (2 lanternas principais perto do rio) no lugar de 7 pointLights */}
+            {isNight &&
+              valleyScenery.lanterns.slice(0, 2).map((l, i) => (
+                <AdditiveGlow
+                  key={i}
+                  position={[l.position[0], l.position[1] + 0.92, l.position[2]]}
+                  scale={1.6}
+                  opacity={0.78}
+                />
+              ))}
+          </>
+        )
+      )}
 
       {phases.map((phase, idx) => (
         <PhaseMarker
@@ -503,6 +530,12 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   useEffect(() => {
     setSqlLang(lang);
   }, [lang]);
+
+  useEffect(() => {
+    if (activeWorld === 2) {
+      preloadCityModels();
+    }
+  }, [activeWorld]);
 
   useEffect(() => {
     loadSql();

@@ -24,18 +24,15 @@ export interface PropPlacement {
   sway?: boolean;
 }
 
-/** Linha central do rio serpenteando pelo vale (Mundo 1 suave vs Mundo 2 em S acentuado). */
-export function riverCenterZ(x: number, worldNum: WorldNum = 1): number {
-  if (worldNum === 2) {
-    return 0.2 + Math.sin(x * 0.25) * 3.8;
-  }
+/** Linha central do rio serpenteando pelo vale (apenas no Mundo 1; Mundo 2 é uma cidade plana). */
+export function riverCenterZ(x: number, _worldNum: WorldNum = 1): number {
   return 0.4 + Math.sin(x * 0.16) * 1.85 + Math.cos(x * 0.08) * 0.6;
 }
 
-/** Largura aproximada do leito do rio no ponto X. */
+/** Largura aproximada do leito do rio no ponto X (0 no Mundo 2 urbano, sem rio). */
 export function riverHalfWidth(x: number, worldNum: WorldNum = 1): number {
   if (worldNum === 2) {
-    return 1.65 + Math.cos(x * 0.2) * 0.18;
+    return 0;
   }
   return 1.75 + Math.sin(x * 0.25 + 1.1) * 0.28;
 }
@@ -73,30 +70,29 @@ export const PHASE_COORDS: [number, number][] = [
   [0.6, -11.4], // 12 (Chefe)
 ];
 
-/** Mundo 2 · Juntando tabelas (fases 13–21): começa no sudeste, cruza a ponte oeste e sobe à Cidadela Gêmea. */
+/** Mundo 2 · Cidade das Conexões (fases 13–21): avenida urbana do bairro residencial até a Praça da Sede. */
 const WORLD2_TRAIL_CONTROL: [number, number][] = [
-  [5.4, 9.4],   // 13
-  [1.2, 9.0],   // 14
-  [-3.6, 7.6],  // 15
-  [-6.2, 0.8],  // 16
-  [-5.6, -3.54], // Ponte Oeste sobre a curva norte do rio
-  [-5.6, -7.8], // 17
-  [-0.6, -6.2], // 18
-  [4.6, -5.2],  // 19
-  [5.4, -8.8],  // 20
-  [-0.6, -11.4], // 21 (Chefe)
+  [4.8, 8.2],   // 13 · Bairro Residencial
+  [-0.2, 8.0],  // 14 · Av. Sul
+  [-6.2, 6.0],  // 15 · Esquina Oeste
+  [-6.4, 1.0],  // 16 · Av. Comercial
+  [-1.2, -1.6], // 17 · Praça Central
+  [5.4, -2.6],  // 18 · Av. Leste
+  [5.6, -7.4],  // 19 · Distrito Financeiro
+  [0.2, -7.8],  // 20 · Alameda das Torres
+  [-1.2, -11.4], // 21 · Boss · Praça da Sede
 ];
 
 export const WORLD2_PHASE_COORDS: [number, number][] = [
-  [5.4, 9.4],
-  [1.2, 9.0],
-  [-3.6, 7.6],
-  [-6.2, 0.8],
-  [-5.6, -7.8],
-  [-0.6, -6.2],
-  [4.6, -5.2],
-  [5.4, -8.8],
-  [-0.6, -11.4],
+  [4.8, 8.2],
+  [-0.2, 8.0],
+  [-6.2, 6.0],
+  [-6.4, 1.0],
+  [-1.2, -1.6],
+  [5.4, -2.6],
+  [5.6, -7.4],
+  [0.2, -7.8],
+  [-1.2, -11.4],
 ];
 
 export const TRAIL_CURVE_2D = new THREE.CatmullRomCurve3(
@@ -151,39 +147,10 @@ function nearestCurveT(x: number, z: number, worldNum: WorldNum = 1): number {
   return bestT;
 }
 
-/** Relevo base contínuo de cada bioma (sem os platôs circulares das fases). */
+/** Relevo base contínuo de cada bioma (Mundo 2 é uma malha urbana plana em y = 0). */
 function baseTerrainHeight(x: number, z: number, worldNum: WorldNum = 1): number {
   if (worldNum === 2) {
-    const canyonWalls = THREE.MathUtils.smoothstep(Math.abs(x), 8.2, 20) * 3.6;
-    const northHighlands = THREE.MathUtils.smoothstep(-z, -4, 15) * 2.15;
-    const backMountain = THREE.MathUtils.smoothstep(-z, 13.5, 22) * 4.4;
-    const undulation =
-      Math.cos(x * 0.22 + 0.5) * Math.sin(z * 0.21) * 0.34 +
-      Math.sin(x * 0.38 - z * 0.28) * 0.12;
-
-    let h = 0.48 + canyonWalls + northHighlands + backMountain + undulation;
-
-    // Platô plano da Cidadela Gêmea ao norte
-    const citadelDist = Math.hypot(x + 0.6, z + 14.8);
-    if (citadelDist < 5.0) {
-      const t = 1 - THREE.MathUtils.smoothstep(citadelDist, 2.0, 5.0);
-      h = THREE.MathUtils.lerp(h, 2.42, t);
-    }
-
-    // Clareira plana do acampamento inicial no sudeste
-    const campDist = Math.hypot(x - 9.2, z - 10.6);
-    if (campDist < 3.6) {
-      const t = 1 - THREE.MathUtils.smoothstep(campDist, 1.4, 3.6);
-      h = THREE.MathUtils.lerp(h, 0.58, t);
-    }
-
-    const rDist = Math.abs(z - riverCenterZ(x, 2));
-    const rW = riverHalfWidth(x, 2);
-    if (rDist < rW + 1.8) {
-      const riverCut = 1 - THREE.MathUtils.smoothstep(rDist, rW * 0.55, rW + 1.8);
-      h = THREE.MathUtils.lerp(h, -0.82, riverCut);
-    }
-    return h;
+    return 0;
   }
 
   const northSlope = THREE.MathUtils.smoothstep(-z, -6, 15) * 1.95;
@@ -219,23 +186,19 @@ function baseTerrainHeight(x: number, z: number, worldNum: WorldNum = 1): number
   return h;
 }
 
-/** Platôs nivelados pré-calculados para garantir círculos 100% planos e completos nos dois mundos. */
+/** Platôs nivelados pré-calculados para garantir círculos 100% planos e completos no Mundo 1. */
 const PHASE_PLATEAUS_W1 = PHASE_COORDS.map(([px, pz]) => ({
   x: px,
   z: pz,
   y: Math.max(0.56, baseTerrainHeight(px, pz, 1)),
 }));
 
-const PHASE_PLATEAUS_W2 = WORLD2_PHASE_COORDS.map(([px, pz]) => ({
-  x: px,
-  z: pz,
-  y: Math.max(0.58, baseTerrainHeight(px, pz, 2)),
-}));
-
 /** Altura contínua do relevo com platôs circulares nivelados em todas as fases. */
 export function terrainHeight(x: number, z: number, worldNum: WorldNum = 1): number {
+  if (worldNum === 2) return 0;
+
   let h = baseTerrainHeight(x, z, worldNum);
-  const plateaus = worldNum === 2 ? PHASE_PLATEAUS_W2 : PHASE_PLATEAUS_W1;
+  const plateaus = PHASE_PLATEAUS_W1;
 
   for (let i = 0; i < plateaus.length; i++) {
     const pad = plateaus[i];
@@ -249,10 +212,13 @@ export function terrainHeight(x: number, z: number, worldNum: WorldNum = 1): num
   return h;
 }
 
-/** Ponto 3D sobre a trilha no parâmetro t ∈ [0,1], subindo suavemente sobre a ponte. */
+/** Ponto 3D sobre a trilha no parâmetro t ∈ [0,1], subindo suavemente sobre a ponte no Mundo 1. */
 export function trailPoint3D(t: number, worldNum: WorldNum = 1): THREE.Vector3 {
   const curve = getTrailCurve(worldNum);
   const p = curve.getPointAt(THREE.MathUtils.clamp(t, 0, 1));
+  if (worldNum === 2) {
+    return new THREE.Vector3(p.x, 0, p.z);
+  }
   const rDist = Math.abs(p.z - riverCenterZ(p.x, worldNum));
   const rW = riverHalfWidth(p.x, worldNum);
   let y = terrainHeight(p.x, p.z, worldNum);
@@ -506,5 +472,239 @@ export function buildValleyScenery(worldNum: WorldNum = 1): ValleyScenery {
     lanterns,
     lilies,
     stones: buildSteppingStones(worldNum),
+  };
+}
+
+export const CITY_CENTRAL_PARK = {
+  x: 2.0,
+  z: 3.4,
+  width: 6.2,
+  depth: 4.4,
+} as const;
+
+export interface CityScenery {
+  houses: PropPlacement[];
+  buildings: PropPlacement[];
+  skyscrapers: PropPlacement[];
+  trees: PropPlacement[];
+  streetlights: PropPlacement[];
+  cars: PropPlacement[];
+}
+
+function isClearOfCityRoute(x: number, z: number, phaseClear: number, trailClear: number): boolean {
+  if (WORLD2_PHASE_COORDS.some(([px, pz]) => Math.hypot(x - px, z - pz) < phaseClear)) return false;
+  if (distanceToTrail(x, z, 2) < trailClear) return false;
+  return true;
+}
+
+function inCentralPark(x: number, z: number, margin = 0.6): boolean {
+  return (
+    Math.abs(x - CITY_CENTRAL_PARK.x) < CITY_CENTRAL_PARK.width * 0.5 + margin &&
+    Math.abs(z - CITY_CENTRAL_PARK.z) < CITY_CENTRAL_PARK.depth * 0.5 + margin
+  );
+}
+
+/** Monta os quarteirões da Cidade das Conexões (Mundo 2) usando modelos CC0 Kenney City + Cars. */
+export function buildCityScenery(): CityScenery {
+  const houseModels = [
+    '/models/city/city-house-a.glb',
+    '/models/city/city-house-b.glb',
+    '/models/city/city-house-c.glb',
+  ];
+  const buildingModels = [
+    '/models/city/city-building-a.glb',
+    '/models/city/city-building-b.glb',
+    '/models/city/city-building-c.glb',
+    '/models/city/city-building-d.glb',
+    '/models/city/city-building-e.glb',
+    '/models/city/city-building-f.glb',
+  ];
+  const carModels = [
+    '/models/city/city-car-sedan.glb',
+    '/models/city/city-car-taxi.glb',
+    '/models/city/city-car-suv.glb',
+    '/models/city/city-car-delivery.glb',
+  ];
+
+  // 1. Bairro Residencial (sul, sudeste e bordas residenciais — sem obstruir a avenida)
+  const houseSlots: [number, number, number, number][] = [
+    [9.2, 10.6, -0.5, 1.95],
+    [8.2, 7.6, -1.4, 1.95],
+    [8.4, 4.8, -1.57, 1.95],
+    [2.6, 11.6, Math.PI, 1.9],
+    [-2.4, 11.4, Math.PI, 1.95],
+    [-7.6, 10.4, 2.5, 1.95],
+    [-3.0, 5.0, 0.4, 1.85],
+    [-13.0, 8.6, Math.PI / 2, 2.1],
+    [-13.0, 4.8, Math.PI / 2, 2.05],
+    [12.4, 9.6, -Math.PI / 2, 2.1],
+    [12.4, 5.8, -Math.PI / 2, 2.05],
+    [-12.8, 12.2, 0.8, 2.0],
+    [12.2, 12.4, -0.8, 2.0],
+  ];
+
+  const houses: PropPlacement[] = [];
+  houseSlots.forEach(([x, z, rot, scale], i) => {
+    if (!isClearOfCityRoute(x, z, 2.8, 2.15) || inCentralPark(x, z, 0.5)) return;
+    houses.push({
+      model: houseModels[i % houseModels.length],
+      position: [x, 0, z],
+      rotationY: rot,
+      scale,
+    });
+  });
+
+  // 2. Centro Comercial e Quarteirões Empresariais (nas bordas e atrás do eixo central, mantendo todas as fases visíveis)
+  const buildingSlots: [number, number, number, number][] = [
+    [-9.2, 2.8, Math.PI / 2, 2.25],
+    [-9.2, -1.8, Math.PI / 2, 2.35],
+    [-9.2, -5.6, Math.PI / 2, 2.35],
+    [-3.8, -4.8, 0, 2.05],
+    [8.8, 0.8, -Math.PI / 2, 2.25],
+    [9.0, -4.4, -Math.PI / 2, 2.3],
+    [8.8, -9.2, -Math.PI / 2, 2.45],
+    [4.6, -11.4, Math.PI, 2.2],
+    [-5.0, -10.2, 0.35, 2.3],
+    [-13.0, 0.8, Math.PI / 2, 2.5],
+    [-13.0, -3.6, Math.PI / 2, 2.55],
+    [-13.0, -7.8, Math.PI / 2, 2.6],
+    [12.4, 1.2, -Math.PI / 2, 2.45],
+    [12.4, -3.4, -Math.PI / 2, 2.55],
+    [12.4, -7.8, -Math.PI / 2, 2.6],
+  ];
+
+  const buildings: PropPlacement[] = [];
+  buildingSlots.forEach(([x, z, rot, scale], i) => {
+    if (!isClearOfCityRoute(x, z, 2.9, 2.2) || inCentralPark(x, z, 0.5)) return;
+    buildings.push({
+      model: buildingModels[i % buildingModels.length],
+      position: [x, 0, z],
+      rotationY: rot,
+      scale,
+    });
+  });
+
+  // 3. Arranha-céus no Distrito Financeiro / Praça da Sede (Chefe 21)
+  const skyscraperSlots: [number, number, number, number, string][] = [
+    [-1.2, -16.8, 0, 2.25, '/models/city/city-skyscraper-b.glb'],
+    [-4.6, -16.0, 0.15, 2.15, '/models/city/city-skyscraper-a.glb'],
+    [2.2, -16.0, -0.15, 2.15, '/models/city/city-skyscraper-a.glb'],
+    [-7.8, -14.8, 0.4, 2.0, '/models/city/city-skyscraper-b.glb'],
+    [5.4, -14.6, -0.35, 2.05, '/models/city/city-skyscraper-a.glb'],
+    [-12.6, -12.4, Math.PI / 2, 2.1, '/models/city/city-skyscraper-b.glb'],
+    [12.2, -12.4, -Math.PI / 2, 2.05, '/models/city/city-skyscraper-a.glb'],
+    [-8.8, -10.0, 0.6, 1.9, '/models/city/city-skyscraper-a.glb'],
+  ];
+
+  const skyscrapers: PropPlacement[] = [];
+  skyscraperSlots.forEach(([x, z, rot, scale, model]) => {
+    if (!isClearOfCityRoute(x, z, 3.2, 2.4)) return;
+    skyscrapers.push({
+      model,
+      position: [x, 0, z],
+      rotationY: rot,
+      scale,
+    });
+  });
+
+  // 4. Árvores urbanas na Praça Central e nas calçadas
+  const parkTrees: [number, number, string, number][] = [
+    [-0.3, 2.0, '/models/tree-oak.glb', 0.36],
+    [4.3, 2.0, '/models/tree-oak.glb', 0.34],
+    [-0.2, 4.7, '/models/city/city-tree-large.glb', 2.4],
+    [4.2, 4.7, '/models/city/city-tree-large.glb', 2.4],
+    [2.0, 1.65, '/models/city/city-tree-small.glb', 2.1],
+    [2.0, 5.1, '/models/city/city-tree-small.glb', 2.1],
+    [7.2, 2.6, '/models/city/city-tree-large.glb', 2.3],
+    [-2.8, 10.2, '/models/city/city-tree-small.glb', 2.2],
+    [7.4, 9.8, '/models/city/city-tree-large.glb', 2.3],
+    [-8.8, 6.2, '/models/city/city-tree-large.glb', 2.3],
+    [-6.8, -4.4, '/models/city/city-tree-small.glb', 2.2],
+    [0.2, -13.2, '/models/city/city-tree-small.glb', 2.2],
+    [-3.6, -13.0, '/models/city/city-tree-small.glb', 2.2],
+    [7.8, -11.4, '/models/city/city-tree-large.glb', 2.3],
+    [-11.8, 6.4, '/models/tree-pine-round.glb', 0.38],
+    [11.4, -5.6, '/models/tree-pine-round.glb', 0.38],
+  ];
+
+  const trees: PropPlacement[] = [];
+  parkTrees.forEach(([x, z, model, scale], idx) => {
+    if (!isClearOfCityRoute(x, z, 2.35, 1.7)) return;
+    if (Math.hypot(x - CITY_CENTRAL_PARK.x, z - CITY_CENTRAL_PARK.z) < 1.35) return;
+    trees.push({
+      model,
+      position: [x, 0, z],
+      rotationY: idx * 0.9,
+      scale,
+      sway: true,
+    });
+  });
+
+  // 5. Postes de luz e semáforos nas calçadas ao longo da avenida e praça
+  const streetlights: PropPlacement[] = [];
+  const curve = WORLD2_TRAIL_CURVE_2D;
+  for (let i = 1; i <= 15; i++) {
+    const t = i / 16;
+    const p = curve.getPointAt(t);
+    const tan = curve.getTangentAt(t).normalize();
+    const side = i % 2 === 0 ? 1 : -1;
+    const px = p.x - tan.z * 1.75 * side;
+    const pz = p.z + tan.x * 1.75 * side;
+    if (!isClearOfCityRoute(px, pz, 2.2, 1.45)) continue;
+    if (streetlights.some((s) => Math.hypot(s.position[0] - px, s.position[2] - pz) < 3.0)) continue;
+    const inwardYaw = Math.atan2(p.x - px, p.z - pz) + Math.PI;
+    streetlights.push({
+      model: i % 5 === 0 ? '/models/city/city-traffic-light.glb' : i % 2 === 0 ? '/models/city/city-light-curved.glb' : '/models/city/city-light-square.glb',
+      position: [px, 0, pz],
+      rotationY: inwardYaw,
+      scale: i % 5 === 0 ? 2.55 : 2.5,
+    });
+  }
+
+  // Postes da Praça Central
+  const parkLights: [number, number][] = [
+    [-0.4, 3.4],
+    [4.4, 3.4],
+  ];
+  parkLights.forEach(([x, z], idx) => {
+    streetlights.push({
+      model: '/models/city/city-light-curved.glb',
+      position: [x, 0, z],
+      rotationY: idx === 0 ? -Math.PI / 2 : Math.PI / 2,
+      scale: 2.45,
+    });
+  });
+
+  // 6. Carros estacionados fora das pistas principais e círculos de fase
+  const carSlots: [number, number, number][] = [
+    [9.4, 8.8, 0],
+    [-8.2, 4.6, Math.PI],
+    [2.6, 10.6, Math.PI / 2],
+    [-4.6, 10.6, -Math.PI / 2],
+    [-9.2, -4.0, 0],
+    [8.8, -0.8, Math.PI],
+    [8.8, -6.4, 0],
+    [3.0, -12.8, -Math.PI / 2],
+    [-4.8, -12.8, Math.PI / 2],
+  ];
+
+  const cars: PropPlacement[] = [];
+  carSlots.forEach(([x, z, rot], i) => {
+    if (!isClearOfCityRoute(x, z, 2.7, 1.95) || inCentralPark(x, z, 0.4)) return;
+    cars.push({
+      model: carModels[i % carModels.length],
+      position: [x, 0, z],
+      rotationY: rot,
+      scale: 0.62,
+    });
+  });
+
+  return {
+    houses,
+    buildings,
+    skyscrapers,
+    trees,
+    streetlights,
+    cars,
   };
 }

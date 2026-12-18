@@ -53,8 +53,40 @@ export const PRELOAD_MODELS = [
   '/models/flag-pennant.glb',
 ];
 
+export const CITY_MODELS = [
+  '/models/city/city-building-a.glb',
+  '/models/city/city-building-b.glb',
+  '/models/city/city-building-c.glb',
+  '/models/city/city-building-d.glb',
+  '/models/city/city-building-e.glb',
+  '/models/city/city-building-f.glb',
+  '/models/city/city-skyscraper-a.glb',
+  '/models/city/city-skyscraper-b.glb',
+  '/models/city/city-house-a.glb',
+  '/models/city/city-house-b.glb',
+  '/models/city/city-house-c.glb',
+  '/models/city/city-tree-small.glb',
+  '/models/city/city-tree-large.glb',
+  '/models/city/city-light-curved.glb',
+  '/models/city/city-light-square.glb',
+  '/models/city/city-traffic-light.glb',
+  '/models/city/city-car-sedan.glb',
+  '/models/city/city-car-taxi.glb',
+  '/models/city/city-car-suv.glb',
+  '/models/city/city-car-delivery.glb',
+  '/models/fountain.glb',
+];
+
 export function preloadValleyModels() {
   for (const url of PRELOAD_MODELS) {
+    useGLTF.preload(url, false, false, (loader) => {
+      loader.setMeshoptDecoder(MeshoptDecoder);
+    });
+  }
+}
+
+export function preloadCityModels() {
+  for (const url of CITY_MODELS) {
     useGLTF.preload(url, false, false, (loader) => {
       loader.setMeshoptDecoder(MeshoptDecoder);
     });

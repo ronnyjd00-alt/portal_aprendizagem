@@ -8,3 +8,7 @@ Todos os modelos 3D em `public/models/` são de pacotes gratuitos sob licença *
 | **Nature Kit** | Kenney | https://kenney.nl/assets/nature-kit | CC0 1.0 Universal | `stone-tall`, `bridge-wood`, `lily-large`, `canoe`, `campfire`, `sign`, `fence`, `statue-ring`, `platform-stone` |
 | **Fantasy Town Kit** | Kenney | https://kenney.nl/assets/fantasy-town-kit | CC0 1.0 Universal | `lantern`, `stall-red`, `fountain`, `house-wall-door`, `house-wall-window`, `house-roof-gable` |
 | **Castle Kit** | Kenney | https://kenney.nl/assets/castle-kit | CC0 1.0 Universal | `tower-base`, `tower-mid`, `tower-roof`, `castle-gate`, `flag-banner`, `flag-pennant` |
+| **City Kit (Commercial)** | Kenney | https://kenney.nl/assets/city-kit-commercial | CC0 1.0 Universal | `city/city-building-a`..`f` (`building-a`..`f`), `city/city-skyscraper-a`..`b` (`building-skyscraper-a`..`b`) |
+| **City Kit (Suburban)** | Kenney | https://kenney.nl/assets/city-kit-suburban | CC0 1.0 Universal | `city/city-house-a`..`c` (`building-type-a`..`c`), `city/city-tree-small` (`tree-small`), `city/city-tree-large` (`tree-large`) |
+| **City Kit (Roads)** | Kenney | https://kenney.nl/assets/city-kit-roads | CC0 1.0 Universal | `city/city-light-curved` (`light-curved`), `city/city-light-square` (`light-square`), `city/city-traffic-light` (`traffic-light`) |
+| **Car Kit** | Kenney | https://kenney.nl/assets/car-kit | CC0 1.0 Universal | `city/city-car-sedan` (`sedan`), `city/city-car-taxi` (`taxi`), `city/city-car-suv` (`suv`), `city/city-car-delivery` (`delivery`) |
