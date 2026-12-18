@@ -1,7 +1,5 @@
-// Carrega o SQLite (WebAssembly) no navegador uma única vez. Roda 100% no aparelho do aluno: custo de servidor zero.
-import initSqlJs from 'sql.js';
+// Carrega o SQLite (WebAssembly) no navegador sob demanda: zero peso no bundle inicial.
 import type { SqlJsStatic } from 'sql.js';
-import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
 import { getDatasetSql, tableNames } from '../content/sql/w1/schema-i18n';
 import type { ContentLang } from '../content/sql/w1/i18n';
 import { checkQuery, runQuery } from './sqlCore';
@@ -22,7 +20,14 @@ export function getTableNames(): string[] {
 }
 
 export function loadSql(): Promise<SqlJsStatic> {
-  if (!loading) loading = initSqlJs({ locateFile: () => wasmUrl });
+  if (!loading) {
+    loading = Promise.all([
+      import('sql.js'),
+      import('sql.js/dist/sql-wasm-browser.wasm?url'),
+    ]).then(([{ default: initSqlJs }, { default: wasmUrl }]) =>
+      initSqlJs({ locateFile: () => wasmUrl }),
+    );
+  }
   return loading;
 }
 

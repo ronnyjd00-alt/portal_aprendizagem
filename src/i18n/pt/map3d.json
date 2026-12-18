@@ -22,6 +22,7 @@
   "loadingSub": "Carregando árvores, pontes e fases do Módulo 1",
   "loadingProgress": "Carregando mapa 3D",
   "fallbackSub": "Modo lista simplificado (WebGL indisponível neste aparelho).",
+  "economySub": "Modo economia ativo (mapa em lista leve sem uso de GPU).",
   "open": "Abrir",
   "replay": "Rever",
   "youWillLearn": "Você vai aprender",

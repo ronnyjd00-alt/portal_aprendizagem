@@ -2,12 +2,13 @@ import { lazy, Suspense, type ComponentType, type ReactElement } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useProfile } from './shared/profile';
 import { OnboardingPlaceholder } from './features/home/OnboardingPlaceholder';
-import { Home } from './features/home/Home';
-import { TracksPage } from './features/home/TracksPage';
-import { PracticePage } from './features/home/PracticePage';
-import { TrackPage } from './features/track/TrackPage';
-import { ProfilePage } from './features/profile/ProfilePage';
-import { LegalPage } from './features/legal/LegalPage';
+
+const Home = lazy(() => import('./features/home/Home').then((m) => ({ default: m.Home })));
+const TracksPage = lazy(() => import('./features/home/TracksPage').then((m) => ({ default: m.TracksPage })));
+const PracticePage = lazy(() => import('./features/home/PracticePage').then((m) => ({ default: m.PracticePage })));
+const TrackPage = lazy(() => import('./features/track/TrackPage').then((m) => ({ default: m.TrackPage })));
+const ProfilePage = lazy(() => import('./features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const LegalPage = lazy(() => import('./features/legal/LegalPage').then((m) => ({ default: m.LegalPage })));
 
 // O onboarding é do Antigravity (src/features/onboarding/index.tsx).
 // Enquanto ele não existe no main, a rota mostra um substituto. Assim ninguém edita o arquivo do outro.

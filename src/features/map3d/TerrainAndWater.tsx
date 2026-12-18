@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
@@ -83,6 +83,8 @@ export function ValleyTerrain({ theme }: { theme: Theme }) {
     return geo;
   }, [theme]);
 
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   return (
     <mesh geometry={geometry} receiveShadow>
       <meshStandardMaterial vertexColors roughness={0.9} metalness={0.02} />
@@ -99,13 +101,16 @@ export function WindingPathRibbon({
   theme,
   phases,
   currentPhaseIndex,
+  envFps = 60,
 }: {
   theme: Theme;
   phases: PhasePoint[];
   currentPhaseIndex: number;
+  envFps?: number;
 }) {
   const pulseRef = useRef<THREE.MeshStandardMaterial>(null);
   const reduced = prefersReducedMotion();
+  const lastStep = useRef(0);
 
   const { roadGeo, guideNodes } = useMemo(() => {
     const samples = 130;
@@ -165,13 +170,30 @@ export function WindingPathRibbon({
     };
   }, []);
 
+  useEffect(() => () => roadGeo.dispose(), [roadGeo]);
+
   useFrame(({ clock }) => {
-    if (reduced || !pulseRef.current) return;
-    pulseRef.current.emissiveIntensity = 0.75 + Math.sin(clock.getElapsedTime() * 3.4) * 0.35;
+    if (reduced || envFps <= 0 || !pulseRef.current) return;
+    const t = clock.getElapsedTime();
+    if (envFps < 55 && t - lastStep.current < 1 / envFps) return;
+    lastStep.current = t;
+    pulseRef.current.emissiveIntensity = 0.75 + Math.sin(t * 3.4) * 0.35;
   });
 
   const currentT = phases[Math.min(currentPhaseIndex, phases.length - 1)]?.curveT ?? 0;
   const prevT = currentPhaseIndex > 0 ? phases[currentPhaseIndex - 1]?.curveT ?? 0 : 0;
+
+  const { doneNodes, activeNodes, lockedNodes } = useMemo(() => {
+    const done: [number, number, number][] = [];
+    const active: [number, number, number][] = [];
+    const locked: [number, number, number][] = [];
+    for (const n of guideNodes) {
+      if (n.t <= prevT && currentPhaseIndex > 0) done.push(n.pos);
+      else if (n.t > prevT && n.t <= currentT) active.push(n.pos);
+      else locked.push(n.pos);
+    }
+    return { doneNodes: done, activeNodes: active, lockedNodes: locked };
+  }, [guideNodes, prevT, currentT, currentPhaseIndex]);
 
   return (
     <group>
@@ -186,48 +208,80 @@ export function WindingPathRibbon({
         />
       </mesh>
 
-      {/* Guia luminosa de progresso no centro do caminho */}
-      {guideNodes.map((n, i) => {
-        const isDone = n.t <= prevT && currentPhaseIndex > 0;
-        const isActive = n.t > prevT && n.t <= currentT;
-        return (
-          <mesh key={i} position={n.pos} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[isActive ? 0.2 : isDone ? 0.17 : 0.13, 14]} />
-            {isActive ? (
-              <meshStandardMaterial
-                ref={i === 0 ? pulseRef : undefined}
-                color="#3dd6c6"
-                emissive="#3dd6c6"
-                emissiveIntensity={0.95}
-                roughness={0.3}
-              />
-            ) : isDone ? (
-              <meshStandardMaterial
-                color="#ffb547"
-                emissive="#ffb547"
-                emissiveIntensity={theme === 'night' ? 0.85 : 0.45}
-                roughness={0.35}
-              />
-            ) : (
-              <meshStandardMaterial
-                color={theme === 'day' ? '#fff7e0' : '#9aa8c4'}
-                emissive={theme === 'night' ? '#58698c' : '#c7a76c'}
-                emissiveIntensity={0.28}
-                transparent
-                opacity={0.82}
-              />
-            )}
-          </mesh>
-        );
-      })}
+      {/* Guia luminosa de progresso agrupada em no máximo 3 InstancedMesh (3 draw calls no total) */}
+      <BeadBatch positions={doneNodes} radius={0.17}>
+        <meshStandardMaterial
+          color="#ffb547"
+          emissive="#ffb547"
+          emissiveIntensity={theme === 'night' ? 0.85 : 0.45}
+          roughness={0.35}
+        />
+      </BeadBatch>
+      <BeadBatch positions={activeNodes} radius={0.2}>
+        <meshStandardMaterial
+          ref={pulseRef}
+          color="#3dd6c6"
+          emissive="#3dd6c6"
+          emissiveIntensity={0.95}
+          roughness={0.3}
+        />
+      </BeadBatch>
+      <BeadBatch positions={lockedNodes} radius={0.13}>
+        <meshStandardMaterial
+          color={theme === 'day' ? '#fff7e0' : '#9aa8c4'}
+          emissive={theme === 'night' ? '#58698c' : '#c7a76c'}
+          emissiveIntensity={0.28}
+          transparent
+          opacity={0.82}
+        />
+      </BeadBatch>
     </group>
   );
 }
 
+function BeadBatch({
+  positions,
+  radius,
+  children,
+}: {
+  positions: [number, number, number][];
+  radius: number;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(() => {
+    const g = new THREE.CircleGeometry(radius, 12);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  }, [radius]);
+
+  useEffect(() => {
+    const inst = ref.current;
+    if (!inst) return;
+    const dummy = new THREE.Object3D();
+    positions.forEach((p, i) => {
+      dummy.position.set(p[0], p[1], p[2]);
+      dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+  }, [positions]);
+
+  useEffect(() => () => geo.dispose(), [geo]);
+
+  if (positions.length === 0) return null;
+  return (
+    <instancedMesh ref={ref} args={[geo, undefined, positions.length]} frustumCulled={false}>
+      {children}
+    </instancedMesh>
+  );
+}
+
 /** Rio animado que serpenteia pelo vale com reflexos suaves e ondas leves. */
-export function AnimatedRiver({ theme }: { theme: Theme }) {
+export function AnimatedRiver({ theme, envFps = 60 }: { theme: Theme; envFps?: number }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const reduced = prefersReducedMotion();
+  const lastStep = useRef(0);
 
   const geometry = useMemo(() => {
     const geo = new THREE.PlaneGeometry(54, 8.5, 96, 18);
@@ -243,9 +297,13 @@ export function AnimatedRiver({ theme }: { theme: Theme }) {
     return geo;
   }, []);
 
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   useFrame(({ clock }) => {
-    if (reduced || !meshRef.current) return;
+    if (reduced || envFps <= 0 || !meshRef.current) return;
     const t = clock.getElapsedTime();
+    if (envFps < 55 && t - lastStep.current < 1 / envFps) return;
+    lastStep.current = t;
     const pos = meshRef.current.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
@@ -403,10 +461,11 @@ export function SkyDome({ theme }: { theme: Theme }) {
 }
 
 /** Partículas atmosféricas: vagalumes âmbar (#FFB547) à noite e folhas douradas de dia. */
-export function AtmosphereParticles({ theme }: { theme: Theme }) {
+export function AtmosphereParticles({ theme, envFps = 60 }: { theme: Theme; envFps?: number }) {
   const pointsRef = useRef<THREE.Points>(null);
   const reduced = prefersReducedMotion();
   const count = 90;
+  const lastStep = useRef(0);
 
   const { positions, seeds } = useMemo(() => {
     const pos = new Float32Array(count * 3);
@@ -427,8 +486,10 @@ export function AtmosphereParticles({ theme }: { theme: Theme }) {
   }, []);
 
   useFrame(({ clock }) => {
-    if (reduced || !pointsRef.current) return;
+    if (reduced || envFps <= 0 || !pointsRef.current) return;
     const t = clock.getElapsedTime();
+    if (envFps < 55 && t - lastStep.current < 1 / envFps) return;
+    lastStep.current = t;
     const attr = pointsRef.current.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < count; i++) {
       const seed = seeds[i];

@@ -121,6 +121,18 @@ export function GlbModel({
     return c;
   }, [scene, castShadow, receiveShadow, tint]);
 
+  useEffect(() => {
+    return () => {
+      cloned.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          const mat = (obj as THREE.Mesh).material;
+          if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+          else mat?.dispose();
+        }
+      });
+    };
+  }, [cloned]);
+
   useFrame(({ clock }) => {
     if (!sway || reduced || !groupRef.current) return;
     const t = clock.getElapsedTime();
@@ -135,21 +147,24 @@ export function GlbModel({
   );
 }
 
-/** Renderiza múltiplas ocorrências de um mesmo GLB via InstancedMesh (60 fps em celular/notebook). */
+/** Renderiza múltiplas ocorrências de um mesmo GLB via InstancedMesh (GPU instancing). */
 function InstancedModelBatch({
   url,
   items,
   castShadow,
   sway,
+  envFps = 60,
 }: {
   url: string;
   items: PropPlacement[];
   castShadow: boolean;
   sway: boolean;
+  envFps?: number;
 }) {
   const { scene } = useOptimizedGLTF(url);
   const meshRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const reduced = prefersReducedMotion();
+  const lastStep = useRef(0);
 
   // Extrai todas as sub-malhas do GLB com sua matriz local relativa à raiz
   const parts = useMemo(() => {
@@ -196,12 +211,18 @@ function InstancedModelBatch({
 
   useEffect(() => {
     applyMatrices(0);
+    return () => {
+      parts.forEach((p) => p.material.dispose());
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [parts, items]);
 
   useFrame(({ clock }) => {
-    if (!sway || reduced) return;
-    applyMatrices(clock.getElapsedTime());
+    if (!sway || reduced || envFps <= 0) return;
+    const t = clock.getElapsedTime();
+    if (envFps < 55 && t - lastStep.current < 1 / envFps) return;
+    lastStep.current = t;
+    applyMatrices(t);
   });
 
   return (
@@ -223,7 +244,15 @@ function InstancedModelBatch({
 }
 
 /** Agrupa props repetidos por URL de GLB usando GPU instancing. */
-export function PropGroup({ items, castShadow = true }: { items: PropPlacement[]; castShadow?: boolean }) {
+export function PropGroup({
+  items,
+  castShadow = true,
+  envFps = 60,
+}: {
+  items: PropPlacement[];
+  castShadow?: boolean;
+  envFps?: number;
+}) {
   const byModel = useMemo(() => {
     const map = new Map<string, PropPlacement[]>();
     for (const item of items) {
@@ -243,8 +272,98 @@ export function PropGroup({ items, castShadow = true }: { items: PropPlacement[]
           items={groupItems}
           castShadow={castShadow}
           sway={Boolean(groupItems[0]?.sway)}
+          envFps={envFps}
         />
       ))}
     </group>
   );
+}
+
+let cachedHaloTex: THREE.CanvasTexture | null = null;
+function getHaloTexture(): THREE.CanvasTexture | null {
+  if (cachedHaloTex) return cachedHaloTex;
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+  grad.addColorStop(0.4, 'rgba(255,220,140,0.42)');
+  grad.addColorStop(1, 'rgba(255,220,140,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  cachedHaloTex = new THREE.CanvasTexture(c);
+  cachedHaloTex.colorSpace = THREE.SRGBColorSpace;
+  return cachedHaloTex;
+}
+
+/** Halo aditivo barato (substitui pointLights em lanternas e fogueira sem custo de sombreamento). */
+export function AdditiveGlow({
+  position,
+  color = '#ffb547',
+  scale = 1.6,
+  opacity = 0.72,
+}: {
+  position: [number, number, number];
+  color?: string;
+  scale?: number;
+  opacity?: number;
+}) {
+  const tex = useMemo(() => getHaloTexture(), []);
+  if (!tex) return null;
+  return (
+    <sprite position={position} scale={[scale, scale, 1]}>
+      <spriteMaterial
+        map={tex}
+        color={color}
+        transparent
+        opacity={opacity}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </sprite>
+  );
+}
+
+/** Sombra falsa em 1 draw call para árvores no nível de qualidade baixa (sem shadow maps). */
+export function BakedTreeShadows({ trees }: { trees: PropPlacement[] }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(() => {
+    const g = new THREE.CircleGeometry(1.15, 16);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  }, []);
+  const mat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: '#09111f',
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    const inst = ref.current;
+    if (!inst) return;
+    const dummy = new THREE.Object3D();
+    trees.forEach((t, i) => {
+      dummy.position.set(t.position[0], t.position[1] + 0.13, t.position[2]);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(Math.max(0.75, t.scale * 3.1));
+      dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    return () => {
+      geo.dispose();
+      mat.dispose();
+    };
+  }, [trees, geo, mat]);
+
+  if (trees.length === 0) return null;
+  return <instancedMesh ref={ref} args={[geo, mat, trees.length]} frustumCulled={false} />;
 }

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Theme } from '../../shared/profile';
-import { GlbModel } from './models';
+import { AdditiveGlow, GlbModel } from './models';
 import { riverCenterZ, terrainHeight } from './layout';
 
 /** Marcos arquitetônicos montados exclusivamente com modelos GLB prontos (Kenney Fantasy Town, Castle e Nature Kits). */
@@ -53,9 +53,7 @@ export function ValleyLandmarks({ theme }: { theme: Theme }) {
         {/* Barraca de café ao lado da casinha (afastada do círculo da Fase 1) */}
         <GlbModel url="/models/stall-red.glb" position={[1.35, 0, -0.65]} rotation={[0, -0.45, 0]} scale={0.95} />
         <GlbModel url="/models/sign.glb" position={[1.7, 0, 0.35]} rotation={[0, -0.4, 0]} scale={0.9} />
-        {isNight && (
-          <pointLight position={[0.8, 1.3, 1.2]} color="#ffb547" intensity={7} distance={8} decay={2} />
-        )}
+        {isNight && <AdditiveGlow position={[0.7, 1.15, 0.9]} scale={2.4} opacity={0.65} />}
       </group>
 
       {/* Fonte da pracinha + cerca de madeira */}
@@ -73,25 +71,17 @@ export function ValleyLandmarks({ theme }: { theme: Theme }) {
         scale={1.05}
       />
 
-      {/* Fogueira aconchegante perto da fase 3 */}
+      {/* Fogueira aconchegante perto da fase 5 (halo aditivo sem custo de pointLight) */}
       <group position={positions.camp}>
         <GlbModel url="/models/campfire.glb" scale={1.25} />
-        <pointLight
-          position={[0, 0.7, 0]}
-          color="#ff8a3d"
-          intensity={isNight ? 8 : 2}
-          distance={isNight ? 9 : 4}
-          decay={2}
-        />
+        <AdditiveGlow position={[0, 0.55, 0]} color="#ff8a3d" scale={isNight ? 2.2 : 1.1} opacity={isNight ? 0.78 : 0.38} />
       </group>
 
       {/* 2. Ponte de madeira sobre o rio + canoa na margem */}
       <group position={positions.bridge} rotation={[0, Math.PI / 2 - 0.12, 0]}>
         <GlbModel url="/models/bridge-wood.glb" position={[-0.84, 0.08, 0]} scale={[1.75, 1.35, 1.75]} />
         <GlbModel url="/models/bridge-wood.glb" position={[0.84, 0.08, 0]} scale={[1.75, 1.35, 1.75]} />
-        {isNight && (
-          <pointLight position={[0, 1.4, 0]} color="#ffb547" intensity={7} distance={9} decay={2} />
-        )}
+        {isNight && <AdditiveGlow position={[0, 1.1, 0]} scale={2.5} opacity={0.6} />}
       </group>
 
       <GlbModel
@@ -132,7 +122,7 @@ export function ValleyLandmarks({ theme }: { theme: Theme }) {
         {isNight && (
           <>
             <pointLight position={[0, 1.6, 1.9]} color="#ffb547" intensity={9} distance={10} decay={2} />
-            <pointLight position={[0, 3.6, 0.6]} color="#8f7cff" intensity={4.5} distance={9} decay={2} />
+            <AdditiveGlow position={[0, 3.6, 0.6]} color="#8f7cff" scale={2.8} opacity={0.55} />
           </>
         )}
       </group>
