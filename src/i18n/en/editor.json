@@ -1,0 +1,16 @@
+{
+  "placeholder": "Write your SQL query here…",
+  "ariaLabel": "SQL Editor",
+  "srInstructions": "SQL editor with autocomplete. Press Tab to accept suggestions or indent. Press Escape then Tab to leave the editor.",
+  "hintTab": "Tab completes",
+  "hintRun": "Ctrl+Enter runs",
+  "hintVerify": "Ctrl+Shift+Enter checks",
+  "hintEscape": "Esc + Tab leaves",
+  "suggestionsLabel": "SQL suggestions",
+  "kind": {
+    "keyword": "keyword",
+    "function": "function",
+    "table": "table",
+    "column": "column"
+  }
+}

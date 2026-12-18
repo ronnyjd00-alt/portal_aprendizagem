@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { QueryResult } from '../engine/sqlCore';
 import { run, tablePreview, getTableNames } from '../engine/sql';
+import { SqlCodeEditor } from './sql-editor/SqlCodeEditor';
 
 export function ResultTable({ result, max = 20 }: { result: QueryResult; max?: number }) {
   if (result.columns.length === 0) return <p className="muted">A consulta rodou, mas não devolveu linhas.</p>;
@@ -107,24 +108,16 @@ export function TablesDrawer() {
   );
 }
 
-export function SqlEditor({ value, onChange, onRun }: { value: string; onChange: (v: string) => void; onRun: () => void }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  return (
-    <div className="editor">
-      <textarea
-        ref={ref}
-        value={value}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        placeholder="Escreva sua consulta aqui…"
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onRun(); }
-        }}
-        rows={4}
-      />
-      <div className="kbd-hint muted small">Ctrl + Enter executa</div>
-    </div>
-  );
+export function SqlEditor({
+  value,
+  onChange,
+  onRun,
+  onVerify,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onRun: () => void;
+  onVerify?: () => void;
+}) {
+  return <SqlCodeEditor value={value} onChange={onChange} onRun={onRun} onVerify={onVerify} />;
 }
