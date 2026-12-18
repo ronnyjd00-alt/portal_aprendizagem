@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import type { MapControls as MapControlsImpl } from 'three-stdlib';
 import '../../styles/app.css';
-import { getWorld1 } from '../../content/sql/w1';
+import { getWorld1, getWorld2 } from '../../content/sql/w1';
 import type { ContentLang } from '../../content/sql/w1/i18n';
 import { isGraded, type Lesson } from '../../content/types';
 import {
@@ -30,7 +30,7 @@ import { LangSwitch, ThemeSwitch } from '../../shared/LangThemeSwitch';
 import { Mascot } from '../../shared/mascot/Mascot';
 import { prefersReducedMotion } from '../../shared/theme/theme';
 import { useProfile, type Theme } from '../../shared/profile';
-import { buildValleyScenery, getModule1Phases, type PhasePoint } from './layout';
+import { buildValleyScenery, getWorldPhases, type PhasePoint } from './layout';
 import { AdditiveGlow, BakedTreeShadows, preloadValleyModels, PropGroup } from './models';
 import {
   AnimatedRiver,
@@ -464,8 +464,14 @@ function NoWebGLFallback({
 export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   const { t, i18n } = useTranslation('map3d');
   const lang = toContentLang(i18n.language);
-  const world = useMemo(() => getWorld1(lang), [lang]);
-  const phases = useMemo(() => getModule1Phases(lang), [lang]);
+  const [activeWorld, setActiveWorld] = useState<1 | 2>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mundo') === '2' ? 2 : 1,
+  );
+  const world = useMemo(
+    () => (activeWorld === 2 ? getWorld2(lang) : getWorld1(lang)),
+    [activeWorld, lang],
+  );
+  const phases = useMemo(() => getWorldPhases(activeWorld, lang), [activeWorld, lang]);
   const profile = useProfile();
 
   const [detectedQuality] = useState<QualityLevel>(() => detectInitialQuality());
@@ -548,8 +554,9 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
 
   const startReview = () => {
     setSqlLang(lang);
+    const allLevels = [...getWorld1(lang).levels, ...getWorld2(lang).levels];
     const items: QueueItem[] = due.flatMap((r) => {
-      const lesson = world.levels.find((l) => l.lesson?.id === r.lessonId)?.lesson;
+      const lesson = allLevels.find((l) => l.lesson?.id === r.lessonId)?.lesson;
       const step = lesson?.steps.find((s) => s.id === r.stepId);
       return step && isGraded(step) ? [{ lessonId: r.lessonId, step }] : [];
     });
@@ -696,8 +703,34 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
             ←
           </button>
           <div className="m3d-hud-title">
-            <span className="m3d-pill">{t('moduleBadge')}</span>
+            <span className="m3d-pill">{activeWorld === 2 ? t('module2Badge') : t('moduleBadge')}</span>
             <h1>{world.title}</h1>
+          </div>
+          <div className="m3d-world-switch" role="group" aria-label={t('phasesNavLabel')}>
+            <button
+              type="button"
+              className={`m3d-world-btn ${activeWorld === 1 ? 'active' : ''}`}
+              onClick={() => {
+                setActiveWorld(1);
+                setBriefIndex(null);
+                setWalkFromIndex(null);
+                setCameraFocus((prev) => ({ ...OVERVIEW_FOCUS, seq: prev.seq + 1 }));
+              }}
+            >
+              {t('world1Btn')}
+            </button>
+            <button
+              type="button"
+              className={`m3d-world-btn ${activeWorld === 2 ? 'active' : ''}`}
+              onClick={() => {
+                setActiveWorld(2);
+                setBriefIndex(null);
+                setWalkFromIndex(null);
+                setCameraFocus((prev) => ({ ...OVERVIEW_FOCUS, seq: prev.seq + 1 }));
+              }}
+            >
+              {t('world2Btn')}
+            </button>
           </div>
         </div>
 
@@ -850,7 +883,11 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
           <div className="m3d-brief">
             <div className="m3d-brief-head">
               <span className="m3d-pill">
-                {briefPhase.level.boss ? t('bossBadge') : t('phaseBadge', { number: briefPhase.level.number })}
+                {briefPhase.level.boss
+                  ? activeWorld === 2
+                    ? t('boss2Badge')
+                    : t('bossBadge')
+                  : t('phaseBadge', { number: briefPhase.level.number })}
               </span>
               <p className="t2">{briefLesson.subtitle}</p>
             </div>

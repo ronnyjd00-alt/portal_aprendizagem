@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getWorld1 } from '../../content/sql/w1';
+import { getWorld1, getWorld2 } from '../../content/sql/w1';
 import type { ContentLang } from '../../content/sql/w1/i18n';
 import type { World } from '../../content/types';
 
@@ -181,13 +181,20 @@ const PHASE_GEOMETRY = PHASE_COORDS.map(([x, z]) => ({
   curveT: nearestCurveT(x, z),
 }));
 
-export function getModule1Phases(lang: ContentLang): PhasePoint[] {
-  const world = getWorld1(lang);
-  return world.levels.slice(0, PHASE_GEOMETRY.length).map((level, index) => ({
+const WORLD2_PAD_INDICES = [0, 1, 3, 5, 6, 7, 9, 10, 11];
+
+export function getWorldPhases(worldNum: 1 | 2, lang: ContentLang): PhasePoint[] {
+  const world = worldNum === 2 ? getWorld2(lang) : getWorld1(lang);
+  const padIndices = worldNum === 2 ? WORLD2_PAD_INDICES : PHASE_GEOMETRY.map((_, i) => i);
+  return world.levels.slice(0, padIndices.length).map((level, index) => ({
     index,
     level,
-    ...PHASE_GEOMETRY[index],
+    ...PHASE_GEOMETRY[padIndices[index]],
   }));
+}
+
+export function getModule1Phases(lang: ContentLang): PhasePoint[] {
+  return getWorldPhases(1, lang);
 }
 
 /** Próximos módulos visíveis ao fundo (cobertos por nuvens enquanto bloqueados). */

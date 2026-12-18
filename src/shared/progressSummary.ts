@@ -1,4 +1,4 @@
-import { getWorld1 } from '../content/sql/w1';
+import { getWorld1, getWorld2 } from '../content/sql/w1';
 import type { ContentLang } from '../content/sql/w1/i18n';
 import { addDays, dueReviews, today, type Progress } from '../engine/progress';
 import { trackById } from './profile/tracks';
@@ -16,8 +16,7 @@ export interface TrackProgress {
 export function trackProgress(id: TrackId, p: Progress, lang: ContentLang = 'pt'): TrackProgress {
   const info = trackById(id);
   if (id !== 'sql') return { id, ready: info.ready, done: 0, total: info.world1Levels };
-  const world = getWorld1(lang);
-  const levels = world.levels.filter((l) => l.lesson);
+  const levels = [...getWorld1(lang).levels, ...getWorld2(lang).levels].filter((l) => l.lesson);
   const done = levels.filter((l) => (p.stars[l.lesson!.id] ?? 0) > 0).length;
   const nextLevel = levels.find((l) => !p.stars[l.lesson!.id]) ?? levels[levels.length - 1];
   return {

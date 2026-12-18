@@ -1,5 +1,8 @@
 {
   "moduleBadge": "MODULE 1 · SQL",
+  "module2Badge": "MODULE 2 · SQL",
+  "world1Btn": "World 1",
+  "world2Btn": "World 2",
   "backHome": "Back to home",
   "streakTitle": "Streak: consecutive days",
   "xpTitle": "Total XP",
@@ -13,6 +16,7 @@
   "phaseLabel": "Level {{number}}",
   "phaseBadge": "LEVEL {{number}}",
   "bossBadge": "👑 MODULE 1 BOSS",
+  "boss2Badge": "👑 MODULE 2 BOSS",
   "statusDone": "Completed",
   "statusCurrent": "Current level",
   "statusLocked": "Locked",

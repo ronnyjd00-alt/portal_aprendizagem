@@ -1,5 +1,8 @@
 {
   "moduleBadge": "MÓDULO 1 · SQL",
+  "module2Badge": "MÓDULO 2 · SQL",
+  "world1Btn": "Mundo 1",
+  "world2Btn": "Mundo 2",
   "backHome": "Voltar ao início",
   "streakTitle": "Ofensiva: dias seguidos",
   "xpTitle": "XP total",
@@ -13,6 +16,7 @@
   "phaseLabel": "Fase {{number}}",
   "phaseBadge": "FASE {{number}}",
   "bossBadge": "👑 CHEFE DO MÓDULO 1",
+  "boss2Badge": "👑 CHEFE DO MÓDULO 2",
   "statusDone": "Concluída",
   "statusCurrent": "Fase atual",
   "statusLocked": "Bloqueada",

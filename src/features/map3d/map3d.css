@@ -76,6 +76,34 @@
   line-height: 1.2;
 }
 
+.m3d-world-switch {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-1) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+}
+
+.m3d-world-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--text-2);
+  font: 700 12.5px/1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.m3d-world-btn.active {
+  background: var(--primary);
+  color: #0e1424;
+}
+
 .m3d-pill {
   font-size: 11px;
   font-weight: 800;

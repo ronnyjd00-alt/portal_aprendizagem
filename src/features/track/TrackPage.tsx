@@ -9,7 +9,7 @@ import { Mascot } from '../../shared/mascot/Mascot';
 import { Button, Card, ProgressBar } from '../../shared/ui';
 import { TRACKS, useProfile, type TrackId } from '../../shared/profile';
 import { trackProgress } from '../../shared/progressSummary';
-import { getWorld1 } from '../../content/sql/w1';
+import { getWorld1, getWorld2 } from '../../content/sql/w1';
 import type { ContentLang } from '../../content/sql/w1/i18n';
 import '../home/home.css';
 
@@ -25,12 +25,18 @@ export function TrackPage() {
   const navigate = useNavigate();
   const info = TRACKS.find((x) => x.id === id);
   if (!info) return <Navigate to="/trilhas" replace />;
+  const world2 = info.id === 'sql' ? getWorld2(lang) : null;
   const tp = trackProgress(info.id as TrackId, progress, lang);
   const outcomes = t(`track.outcomes.${info.id}`, { returnObjects: true }) as string[];
   const levels = info.id === 'sql'
     ? world1.levels.map((l) => ({ n: l.number, title: l.title, has: !!l.lesson, stars: l.lesson ? progress.stars[l.lesson.id] ?? 0 : 0 }))
     : Array.from({ length: info.world1Levels }, (_, i) => ({ n: i + 1, title: '', has: false, stars: 0 }));
-  const nextN = levels.find((l) => l.has && !l.stars)?.n;
+  const levelsW2 = world2
+    ? world2.levels.map((l) => ({ n: l.number, title: l.title, has: !!l.lesson, stars: l.lesson ? progress.stars[l.lesson.id] ?? 0 : 0 }))
+    : [];
+  const nextN = [...levels, ...levelsW2].find((l) => l.has && !l.stars)?.n;
+  const w1Done = levels.filter((l) => l.stars > 0).length;
+  const w2Done = levelsW2.filter((l) => l.stars > 0).length;
 
   return (
     <Shell>
@@ -73,9 +79,9 @@ export function TrackPage() {
             <Card>
               <div className="world-head">
                 <h3>{t('track.world1')}{info.id === 'sql' ? ` · ${world1.title.split('·')[1]?.trim() ?? ''}` : ''}</h3>
-                <span className="t2 small">{t('continue.count', { done: tp.done, total: tp.total })}</span>
+                <span className="t2 small">{t('continue.count', { done: info.id === 'sql' ? w1Done : tp.done, total: levels.length })}</span>
               </div>
-              <ProgressBar value={tp.done / tp.total} />
+              <ProgressBar value={levels.length ? (info.id === 'sql' ? w1Done : tp.done) / levels.length : 0} />
               <ol className="levels">
                 {levels.map((l, i) => {
                   const status = l.stars ? 'done' : l.n === nextN ? 'next' : l.has ? 'locked' : 'planned';
@@ -89,6 +95,32 @@ export function TrackPage() {
                 })}
               </ol>
             </Card>
+            {world2 && (
+              <Card style={{ marginTop: 14 }}>
+                <div className="world-head">
+                  <h3>{world2.title}</h3>
+                  <span className="t2 small">{t('continue.count', { done: w2Done, total: levelsW2.length })}</span>
+                </div>
+                <ProgressBar value={levelsW2.length ? w2Done / levelsW2.length : 0} />
+                <ol className="levels">
+                  {levelsW2.map((l, i) => {
+                    const status = l.stars ? 'done' : l.n === nextN ? 'next' : l.has ? 'locked' : 'planned';
+                    return (
+                      <motion.li key={l.n} className={`lv ${status}`} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03 }}>
+                        <span className="lv-n">{l.stars ? '★'.repeat(l.stars) : l.n}</span>
+                        <span className="lv-title">{l.title}</span>
+                        <span className="lv-status t2 small">{t(`track.status${status[0].toUpperCase()}${status.slice(1)}`)}</span>
+                      </motion.li>
+                    );
+                  })}
+                </ol>
+                <div style={{ marginTop: 12 }}>
+                  <Button variant="secondary" onClick={() => navigate('/trilha/sql/mapa?mundo=2')}>
+                    {w2Done > 0 ? t('track.resume') : t('track.start')} · {world2.title.split('·')[0]?.trim()}
+                  </Button>
+                </div>
+              </Card>
+            )}
             <Card style={{ marginTop: 14 }}>
               <h3>{t('track.worldNext')}</h3>
               <p className="t2 small">{t('track.worldNextText')}</p>
