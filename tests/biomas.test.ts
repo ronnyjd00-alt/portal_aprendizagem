@@ -71,8 +71,8 @@ describe('biomas — geometria e navegação (3 biomas × comprimentos variávei
     expect(computeLayoutMode(1440, 900)).toBe('desktop');
 
     expect(computeFrameHeight(4, 'portrait')).toBe(540);
-    expect(computeFrameHeight(6, 'portrait')).toBe(696);
-    expect(computeFrameHeight(10, 'portrait')).toBe(1160);
+    expect(computeFrameHeight(6, 'portrait')).toBe(756);
+    expect(computeFrameHeight(10, 'portrait')).toBe(1260);
     expect(computeFrameHeight(6, 'landscape-short')).toBe(244);
     expect(computeFrameHeight(10, 'landscape-short')).toBe(244);
   });

@@ -13,6 +13,7 @@ export const BIOME_META: Record<BiomeId, BiomeMeta> = {
   cloud: { id: 'cloud', ...BIOMAS_COPY.pt.biomes.cloud },
   river: { id: 'river', ...BIOMAS_COPY.pt.biomes.river },
   observatory: { id: 'observatory', ...BIOMAS_COPY.pt.biomes.observatory },
+  city: { id: 'city', ...BIOMAS_COPY.pt.biomes.city },
 };
 
 export const ALL_BIOMES: readonly BiomeId[] = ['cloud', 'river', 'observatory'];
@@ -48,7 +49,7 @@ export function computeFrameHeight(count: number, mode: BiomeLayoutMode): number
   if (mode === 'portrait') {
     const safeCount = Math.max(1, count);
     if (safeCount <= 4) return 540;
-    return Math.min(1260, Math.max(600, safeCount * 116));
+    return Math.min(1280, Math.max(680, safeCount * 126));
   }
   if (mode === 'landscape-short') {
     return 244;
@@ -69,6 +70,10 @@ const CANONICAL_DESKTOP_10: Record<BiomeId, readonly [number, number][]> = {
   observatory: [
     [14, 78], [26, 82], [41, 78], [56, 70], [68, 59],
     [76, 46], [71, 32], [58, 24], [43, 21], [27, 25],
+  ],
+  city: [
+    [11, 80], [23, 74], [35, 68], [27, 54], [42, 48],
+    [56, 56], [64, 42], [54, 30], [72, 27], [84, 21],
   ],
 };
 
@@ -100,6 +105,10 @@ export function computeRouteCoords(
         // Arco amplo em C ao longo da enseada costeira
         const x = Number((28 + Math.sin(t * Math.PI) * 45).toFixed(2));
         coords.push([isLast ? 38 : x, y]);
+      } else if (biome === 'city') {
+        // Boulevard urbano alternando quadras até a Torre das Planilhas
+        const x = isLast ? 48 : i % 2 === 0 ? 26 : 74;
+        coords.push([x, y]);
       } else {
         const x = isLast ? 60 : i % 2 === 0 ? 27 : 73;
         coords.push([x, y]);
@@ -136,6 +145,22 @@ export function computeRouteCoords(
       const x = Number((46 + Math.cos(angle) * 33).toFixed(2));
       const y = Number((50 + Math.sin(angle) * 31).toFixed(2));
       coords.push([Math.max(12, Math.min(88, x)), Math.max(18, Math.min(82, y))]);
+    }
+    return coords;
+  }
+
+  if (biome === 'city') {
+    // Avenida corporativa diagonal atravessando quadras até a torre principal
+    const startX = count <= 3 ? 22 : 12;
+    const endX = count <= 3 ? 78 : 84;
+    const coords: [number, number][] = [];
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const x = Number((startX + (endX - startX) * t).toFixed(2));
+      const trendY = 78 + (24 - 78) * t;
+      const stepOffset = i === 0 || i === count - 1 ? 0 : (i % 2 === 0 ? 8 : -8);
+      const y = Number(Math.max(20, Math.min(82, trendY + stepOffset)).toFixed(2));
+      coords.push([x, y]);
     }
     return coords;
   }

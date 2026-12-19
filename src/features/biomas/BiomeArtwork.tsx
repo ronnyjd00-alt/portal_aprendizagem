@@ -45,6 +45,146 @@ export function BiomeArtworkSvg({ biome, coords, currentIndex, width, height, is
   const pts = coords.map(([px, py]) => [(px * width) / 100, (py * height) / 100] as const);
   const last = pts[pts.length - 1];
 
+  if (biome === 'city') {
+    const skyTop = isNight ? '#0a1424' : '#c6e7eb';
+    const skyBot = isNight ? '#162c3d' : '#eef7f4';
+    const farBldg = isNight ? '#132638' : '#b7d4d9';
+    const midBldg = isNight ? '#1c3648' : '#96bcc4';
+    const groundCol = isNight ? '#122230' : '#dce8e4';
+    const roadEdge = isNight ? '#284556' : '#f4f8f6';
+    const roadFill = isNight ? '#203647' : '#536872';
+    const roadDash = isNight ? '#38d9a0' : '#ffffff';
+    const glassOn = isNight ? '#38d9a0' : '#e8fff5';
+    const glassWarn = isNight ? '#ffd17a' : '#fff3cf';
+    const accent = '#187c53';
+
+    const skyline = [
+      { x: 0.04, w: 0.09, h: 0.32, c: farBldg },
+      { x: 0.14, w: 0.08, h: 0.42, c: midBldg },
+      { x: 0.25, w: 0.1, h: 0.28, c: farBldg },
+      { x: 0.38, w: 0.09, h: 0.38, c: midBldg },
+      { x: 0.52, w: 0.11, h: 0.34, c: farBldg },
+      { x: 0.66, w: 0.08, h: 0.44, c: midBldg },
+      { x: 0.77, w: 0.1, h: 0.31, c: farBldg },
+      { x: 0.89, w: 0.09, h: 0.39, c: midBldg },
+    ];
+
+    const routeD = pts
+      .map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`)
+      .join(' ');
+
+    return (
+      <svg className={styles.svg} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id={`city-${gradId}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={skyTop} />
+            <stop offset="100%" stopColor={skyBot} />
+          </linearGradient>
+          <linearGradient id={`city-hq-${gradId}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1e9c68" />
+            <stop offset="100%" stopColor="#125e3f" />
+          </linearGradient>
+        </defs>
+        <rect width={width} height={height} fill={`url(#city-${gradId})`} />
+
+        {/* Horizonte de prédios com grade estilo planilha */}
+        <g opacity={isNight ? 0.92 : 0.78}>
+          {skyline.map((b, i) => {
+            const bx = b.x * width;
+            const bw = Math.max(24, b.w * width);
+            const bh = b.h * height;
+            const by = height * 0.48 - bh * 0.42;
+            const cols = 3;
+            const rows = 4;
+            const cellW = (bw - 10) / cols;
+            const cellH = Math.max(6, (bh - 18) / (rows + 2));
+            return (
+              <g key={`sky-${i}`}>
+                <rect x={bx} y={by} width={bw} height={bh} rx={4} fill={b.c} />
+                {Array.from({ length: rows }, (_, r) =>
+                  Array.from({ length: cols }, (_, c) => (
+                    <rect
+                      key={`w-${r}-${c}`}
+                      x={bx + 5 + c * cellW + 1}
+                      y={by + 10 + r * (cellH + 3)}
+                      width={Math.max(4, cellW - 3)}
+                      height={Math.max(4, cellH - 2)}
+                      rx={1.5}
+                      fill={(i + r + c) % 4 === 0 ? glassWarn : glassOn}
+                      opacity={isNight ? ((i + r + c) % 3 === 0 ? 0.85 : 0.35) : 0.52}
+                    />
+                  )),
+                )}
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Piso / quadras do distrito */}
+        <path
+          d={`M 0 ${height * 0.48} Q ${width * 0.5} ${height * 0.42} ${width} ${height * 0.5} L ${width} ${height} L 0 ${height} Z`}
+          fill={groundCol}
+        />
+
+        {/* Quadras sutis em formato de célula no pavimento */}
+        <g stroke={isNight ? '#214252' : '#bdd4cf'} strokeWidth={1.2} opacity={0.55}>
+          {[0.58, 0.72, 0.86].map((fy, i) => (
+            <line key={`glh-${i}`} x1={0} y1={height * fy} x2={width} y2={height * fy} />
+          ))}
+          {[0.2, 0.4, 0.6, 0.8].map((fx, i) => (
+            <line key={`glv-${i}`} x1={width * fx} y1={height * 0.48} x2={width * fx} y2={height} />
+          ))}
+        </g>
+
+        {/* Avenida asfaltada conectando todas as missões */}
+        {pts.length > 1 && (
+          <g>
+            <path d={routeD} fill="none" stroke={roadEdge} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
+            <path d={routeD} fill="none" stroke={roadFill} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" />
+            <path d={routeD} fill="none" stroke={roadDash} strokeWidth={2.5} strokeDasharray="10 10" strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
+          </g>
+        )}
+
+        {/* Quarteirões / plataformas circulares sob cada etapa */}
+        {pts.slice(0, -1).map(([x, y], idx) => (
+          <g key={`plaza-${idx}`}>
+            <ellipse cx={x} cy={y + 8} rx={36} ry={16} fill={isNight ? '#0a1622' : '#8ea8a3'} opacity={0.45} />
+            <ellipse cx={x} cy={y + 2} rx={33} ry={14} fill={idx < currentIndex ? '#1f9163' : accent} stroke="#e9fff6" strokeWidth={2.4} />
+          </g>
+        ))}
+
+        {/* Quiosque / Loja inicial */}
+        {pts[0] && (
+          <g transform={`translate(${pts[0][0] - 44}, ${pts[0][1] - 18})`} opacity={0.95}>
+            <rect x={-16} y={-10} width={32} height={22} rx={3} fill={isNight ? '#2a4154' : '#f7f4eb'} stroke="#172f29" strokeWidth={2} />
+            <path d="M -19 -10 L 19 -10 L 15 -20 L -15 -20 Z" fill="#187c53" stroke="#172f29" strokeWidth={2} />
+            <rect x={-6} y={-2} width={12} height={14} rx={1.5} fill="#ffbd54" stroke="#172f29" strokeWidth={1.6} />
+          </g>
+        )}
+
+        {/* Torre das Planilhas (sede final / boss) */}
+        {last && (
+          <g transform={`translate(${last[0]}, ${last[1] - 20})`}>
+            <ellipse cx={0} cy={22} rx={48} ry={18} fill={isNight ? '#09131e' : '#7a9e95'} opacity={0.45} />
+            <rect x={-26} y={-52} width={52} height={70} rx={6} fill={`url(#city-hq-${gradId})`} stroke="#0f2920" strokeWidth={2.4} />
+            <rect x={-18} y={-44} width={10} height={9} rx={1.5} fill="#e8fff5" opacity={0.92} />
+            <rect x={-5} y={-44} width={10} height={9} rx={1.5} fill="#ffd17a" opacity={0.95} />
+            <rect x={8} y={-44} width={10} height={9} rx={1.5} fill="#e8fff5" opacity={0.92} />
+            <rect x={-18} y={-31} width={10} height={9} rx={1.5} fill="#e8fff5" opacity={0.78} />
+            <rect x={-5} y={-31} width={10} height={9} rx={1.5} fill="#e8fff5" opacity={0.92} />
+            <rect x={8} y={-31} width={10} height={9} rx={1.5} fill="#e8fff5" opacity={0.78} />
+            <rect x={-18} y={-18} width={10} height={9} rx={1.5} fill="#ffd17a" opacity={0.85} />
+            <rect x={-5} y={-18} width={10} height={9} rx={1.5} fill="#e8fff5" opacity={0.88} />
+            <rect x={8} y={-18} width={10} height={9} rx={1.5} fill="#e8fff5" opacity={0.88} />
+            <rect x={-7} y={-3} width={14} height={21} rx={2} fill="#ffbd54" stroke="#0f2920" strokeWidth={1.8} />
+            <line x1={0} y1={-52} x2={0} y2={-68} stroke="#0f2920" strokeWidth={2.4} />
+            <circle cx={0} cy={-71} r={5} fill={isNight ? '#38d9a0' : '#ffbd54'} stroke="#0f2920" strokeWidth={1.8} />
+          </g>
+        )}
+      </svg>
+    );
+  }
+
   if (biome === 'observatory') {
     const seaTop = isNight ? '#0b1630' : '#1b5f8c';
     const seaBot = isNight ? '#152d52' : '#40a2c7';
