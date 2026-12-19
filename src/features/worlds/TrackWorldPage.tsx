@@ -18,7 +18,16 @@ export function TrackWorldPage({ forcedTrack }: { forcedTrack?: WorldTrackId }) 
   const map = '/trilha/sql/mapa?mundo=' + number;
   return <WorldView key={world.id} trackId={id} worldId={world.id} title={world.title}
     subtitle={track.description}
-    phases={world.phases.map(p => ({ id:p.id, title:p.title, description:p.goal, state:states[p.status], boss:p.assessment }))}
+    phases={world.phases.map(p => ({
+      id: p.id,
+      title: p.title,
+      description: p.status === 'locked' && p.lockedBy?.length
+        ? `${p.goal} Pré-requisito: ${p.lockedBy.join(', ')}.`
+        : p.goal,
+      state: states[p.status],
+      boss: p.assessment,
+      badge: p.review ? 'Revisão' : p.level === 'assisted' ? 'Com apoio' : p.level === 'independent' ? 'Sozinho' : undefined,
+    }))}
     currentPhaseId={world.phases.find(p => p.status === 'current' || p.status === 'available')?.id ?? null}
     onOpenPhase={phaseId => {
       const phase = world.phases.find(p => p.id === phaseId);
