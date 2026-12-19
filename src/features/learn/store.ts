@@ -3,7 +3,7 @@ import type { Level } from './types';
 /** Progresso das fases jogadas no LearnPlayer. Guarda nível e estatística por conceito; nunca respostas digitadas. */
 export const LEARN_KEY = 'portal.learn.v1';
 export interface PhaseRecord { level: Level; at: string; attempts: number; hints: number }
-export interface ConceptStat { ok: number; bad: number; last: string; /** última vez que acertou sozinho, sem dica */ lastIndependent?: string }
+export interface ConceptStat { ok: number; bad: number; last: string; /** última vez que acertou sozinho, sem dica */ lastIndependent?: string; /** acertos sozinhos (sem dica nem erro antes) */ indep?: number }
 export interface LearnState { v: 1; phases: Record<string, PhaseRecord>; concepts: Record<string, ConceptStat>; skipped: string[] }
 export const emptyState = (): LearnState => ({ v: 1, phases: {}, concepts: {}, skipped: [] });
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -19,7 +19,7 @@ export function loadState(s?: Store | null): LearnState {
     const phases: Record<string, PhaseRecord> = {};
     for (const [id, r] of Object.entries(v.phases ?? {}) as [string, PhaseRecord][]) if (r && LEVELS.includes(r.level) && typeof r.at === 'string') phases[id] = { level: r.level, at: r.at, attempts: Number(r.attempts) || 0, hints: Number(r.hints) || 0 };
     const concepts: Record<string, ConceptStat> = {};
-    for (const [c, r] of Object.entries(v.concepts ?? {}) as [string, ConceptStat][]) if (r && Number.isFinite(r.ok) && Number.isFinite(r.bad) && typeof r.last === 'string') concepts[c] = { ok: r.ok, bad: r.bad, last: r.last, lastIndependent: typeof r.lastIndependent === 'string' ? r.lastIndependent : undefined };
+    for (const [c, r] of Object.entries(v.concepts ?? {}) as [string, ConceptStat][]) if (r && Number.isFinite(r.ok) && Number.isFinite(r.bad) && typeof r.last === 'string') concepts[c] = { ok: r.ok, bad: r.bad, last: r.last, lastIndependent: typeof r.lastIndependent === 'string' ? r.lastIndependent : undefined, indep: Number.isFinite(r.indep) ? Number(r.indep) : undefined };
     return { v: 1, phases, concepts, skipped: Array.isArray(v.skipped) ? v.skipped.filter((x: unknown) => typeof x === 'string') : [] };
   } catch { return emptyState(); }
 }
@@ -30,7 +30,7 @@ export function saveState(state: LearnState, s?: Store | null): boolean {
 /** Registra uma resposta a uma atividade (dica usada = não conta como independente). Puro. */
 export function recordAnswer(st: LearnState, concept: string, ok: boolean, hinted: boolean, now: Date): LearnState {
   const prev = st.concepts[concept] ?? { ok: 0, bad: 0, last: now.toISOString() };
-  const next: ConceptStat = { ...prev, ok: prev.ok + (ok ? 1 : 0), bad: prev.bad + (ok ? 0 : 1), last: now.toISOString(), lastIndependent: ok && !hinted ? now.toISOString() : prev.lastIndependent };
+  const next: ConceptStat = { ...prev, ok: prev.ok + (ok ? 1 : 0), bad: prev.bad + (ok ? 0 : 1), last: now.toISOString(), lastIndependent: ok && !hinted ? now.toISOString() : prev.lastIndependent, indep: (prev.indep ?? 0) + (ok && !hinted ? 1 : 0) };
   return { ...st, concepts: { ...st.concepts, [concept]: next } };
 }
 
@@ -40,4 +40,18 @@ export function completePhase(st: LearnState, id: string, o: { stumbles: number;
   const old = st.phases[id];
   const rec: PhaseRecord = { level: old && RANK[old.level] > RANK[level] ? old.level : level, at: old?.at ?? now.toISOString(), attempts: (old?.attempts ?? 0) + 1 + o.stumbles, hints: (old?.hints ?? 0) + o.hints };
   return { ...st, phases: { ...st.phases, [id]: rec } };
+}
+
+export type Mastery = 'new' | 'weak' | 'mastered';
+/** Domínio de um conjunto de conceitos: dominado = todos acertados sozinho (sem dica) 2+ vezes e nenhum erro registrado. */
+export function masteryOf(st: LearnState, concepts: string[]): Mastery {
+  const s = concepts.map((c) => st.concepts[c]);
+  if (s.every((x) => !x)) return 'new';
+  if (s.some((x) => x && x.bad > x.ok)) return 'weak';
+  return s.every((x) => x && (x.indep ?? 0) >= 2 && x.bad === 0) ? 'mastered' : 'new';
+}
+/** Conceitos para revisar (sugestão, nunca bloqueio): com mais erros que acertos, ou sem acerto sozinho há `days` dias. */
+export function dueReview(st: LearnState, now: Date, days = 14): string[] {
+  const limit = now.getTime() - days * 86400000;
+  return Object.entries(st.concepts).filter(([, c]) => c.bad > c.ok || (c.lastIndependent ? Date.parse(c.lastIndependent) < limit : c.ok > 0)).map(([k]) => k).sort();
 }

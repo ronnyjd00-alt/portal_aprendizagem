@@ -25,7 +25,7 @@ export type Activity =
   /** Escrever SQL. Três bases de dados; `wrong` explica erros comuns. */
   | (Base & { kind: 'sql'; schema: string; bases: { main: SqlData; hidden: SqlData; extra: SqlData }; solution: string; ordered?: boolean; equivalents?: string[]; wrong?: { sql: string; why: string }[] })
   /** Missão do simulador de Excel já existente (src/features/excel). */
-  | { kind: 'excel'; id: string; concept: string; missionId: string; prompt: string }
+  | { kind: 'excel'; id: string; concept: string; missionId: string; prompt: string; hints?: string[]; why?: string }
   /** Ler um painel (Power BI): pergunta sobre dados mostrados. É um `choice` com tabelas e gráfico textual. */
   | (Base & { kind: 'dashboard'; chart?: { type: 'bar' | 'line' | 'card' | 'table'; title: string; data: [string, number][] }; options: { text: string; correct?: boolean; why: string }[] });
 export type SqlData = Record<string, (string | number | null)[][]>;

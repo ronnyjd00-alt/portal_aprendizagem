@@ -4,6 +4,8 @@ import { useProfile } from './shared/profile';
 import { OnboardingPlaceholder } from './features/home/OnboardingPlaceholder';
 
 const ExcelLab = lazy(() => import('./features/excel/ExcelLab').then(m => ({ default: m.ExcelLab })));
+const LearnHub = lazy(() => import('./features/learn/LearnHub').then((m) => ({ default: m.LearnHub })));
+const LearnPlayerRoute = lazy(() => import('./features/learn/LearnPlayerRoute').then((m) => ({ default: m.LearnPlayerRoute })));
 const Launch = lazy(() => import('./Launch'));
 const Lab = lazy(() => import('./lab/Lab'));
 const LabBiomeRoute = lazy(() => import('./features/biomas/LabBiomeRoute').then((m) => ({ default: m.LabBiomeRoute })));
@@ -40,6 +42,8 @@ export default function App() {
         <Route path="/excel" element={<div><nav style={{maxWidth:720,margin:"0 auto",padding:"12px 16px"}}><Link to="/inicio">← Portal</Link> · <Link to="/experimentar">Página gratuita</Link></nav><ExcelLab /></div>} />
         <Route path="/trilha/excel" element={<Navigate to="/excel" replace />} />
         <Route path="/trilha/excel/mapa" element={<Navigate to="/excel" replace />} />
+        <Route path="/aprender" element={<LearnHub />} />
+        <Route path="/aprender/:phaseId" element={<LearnPlayerRoute />} />
         <Route path="/laboratorio" element={<Lab />} />
         <Route path="/laboratorio/mapa" element={<LabBiomeRoute />} />
         <Route path="/desafio" element={<Demo />} />
