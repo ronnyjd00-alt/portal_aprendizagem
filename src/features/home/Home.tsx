@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'motion/react';
 import { Shell } from './Shell';
 import { TrackIcon } from './TrackIcon';
 import { usePortalProgress } from './usePortalProgress';
-import { TrackGrid, SoonCategories } from './TrackGrid';
 import { LivingScene } from '../../shared/scene/LivingScene';
 import { Mascot } from '../../shared/mascot/Mascot';
-import { Button, Card, CountUp, ProgressBar, SpeechBubble } from '../../shared/ui';
+import { Button, Card, CountUp, ProgressBar } from '../../shared/ui';
 import { useProfile } from '../../shared/profile';
 import { achievements, lastWeek, reviewCount, weekXp } from '../../shared/progressSummary';
 import { today } from '../../engine/progress';
@@ -17,12 +15,6 @@ import { buildCatalog } from '../learn/catalog';
 import { WorldArtwork } from '../worlds/WorldArtwork';
 import { WORLD_IDENTITIES, type WorldTrackId } from '../worlds/contract';
 import { loadLastChoice, recommendNextStep, saveLastChoice } from '../journey/recommend';
-
-const rise = (i: number) => ({
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.3, delay: 0.04 + i * 0.04, ease: [0.22, 1, 0.36, 1] as const },
-});
 
 const GOAL_CHOICES = [
   { id: 'data', label: 'Analisar dados', sub: 'SQL e Power BI', trackId: 'sql' as const, to: '/mundo/sql' },
@@ -70,7 +62,6 @@ export function Home() {
   const week = lastWeek(progress, goal);
   const dayFmt = new Intl.DateTimeFormat(i18n.language, { weekday: 'narrow' });
   const ach = achievements(progress);
-  const foxLine = goalPct >= 1 ? t('fox.goalDone') : reviews > 0 ? t('fox.review') : t('fox.welcome');
   const isFirstVisit = !rec || rec.kind === 'goal-pick';
   const recIdentity = rec ? WORLD_IDENTITIES[rec.trackId as WorldTrackId] : WORLD_IDENTITIES.sql;
   const isNightDoc = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'night';
@@ -87,191 +78,174 @@ export function Home() {
 
   return (
     <Shell>
-      <header className="home-hero">
-        <LivingScene intensity={0.7} />
+      <header className="home-hero home-hero-calm">
+        <LivingScene intensity={0.45} />
         <div className="home-hero-inner">
           <div className="hero-hello">
             <span className="t2">{greet},</span>
             <h1>{profile.name || '—'}</h1>
+          </div>
+          <div className="hero-right-cluster">
             <div className="hero-stats">
               <span className="stat streak" title={tc('stats.streak')}>
                 <Flame /> <CountUp value={progress.streak} />
-                <span className="sr-only">{tc('stats.streakDays', { count: progress.streak })}</span>
               </span>
               <span className="stat xp" title={tc('stats.xp')}>
                 <Spark /> <CountUp value={progress.xpTotal} /> XP
               </span>
             </div>
-          </div>
-          <div className="hero-fox">
-            <SpeechBubble text={foxLine} />
-            <Mascot size={120} mood={goalPct >= 1 ? 'celebrate' : 'happy'} />
+            <div className="hero-fox-compact" aria-hidden>
+              <Mascot size={82} mood={goalPct >= 1 ? 'celebrate' : 'happy'} />
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="home-grid">
-        <div className="col-main">
+      <div className="home-grid home-grid-calm">
+        <div className="col-main home-col-main-calm">
           {isFirstVisit ? (
-            <motion.div {...rise(0)}>
-              <Card className="home-welcome-card">
-                <div className="eyebrow">Sugestão para você</div>
-                <h2>Qual objetivo você quer começar hoje?</h2>
-                <p className="t2 small">Escolha um caminho direto para o mundo real — sem questionário extra.</p>
-                <div className="home-goals">
-                  {GOAL_CHOICES.map((g) => (
-                    <Link
-                      key={g.id}
-                      to={g.to}
-                      className="home-goal-btn"
-                      onClick={() => saveLastChoice({ trackId: g.trackId })}
-                    >
-                      <TrackIcon id={g.trackId} size={36} />
-                      <span>
-                        <strong>{g.label}</strong>
-                        <small className="t2">{g.sub}</small>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-                <div className="continue-actions">
-                  <Button onClick={() => navigate('/desafio')}>Jogar missão grátis</Button>
-                  <Button variant="secondary" onClick={() => navigate('/aprender')}>Ver catálogo completo</Button>
-                </div>
-              </Card>
-            </motion.div>
+            <Card className="home-welcome-card">
+              <div className="eyebrow">Sugestão para você</div>
+              <h2>Por onde quer começar?</h2>
+              <p className="t2">Escolha um objetivo para entrar direto no primeiro mundo.</p>
+              <div className="home-goals">
+                {GOAL_CHOICES.map((g) => (
+                  <Link
+                    key={g.id}
+                    to={g.to}
+                    className="home-goal-btn"
+                    onClick={() => saveLastChoice({ trackId: g.trackId })}
+                  >
+                    <TrackIcon id={g.trackId} size={38} />
+                    <span>
+                      <strong>{g.label}</strong>
+                      <small className="t2">{g.sub}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <div className="home-quiet-row">
+                <Link to="/desafio" className="home-quiet-link">Ou jogue a missão grátis →</Link>
+              </div>
+            </Card>
           ) : (
-            <motion.div {...rise(0)}>
-              <Card tilt className="continue">
-                <div className="continue-art" aria-hidden style={{ pointerEvents: 'none' }}>
-                  <WorldArtwork
-                    trackId={rec.trackId as WorldTrackId}
-                    coords={[[18, 76], [52, 54], [82, 28]]}
-                    width={460}
-                    height={240}
-                    isNight={isNightDoc}
-                    currentIndex={rec.done > 0 ? 1 : 0}
-                  />
-                  <div className="continue-fox"><Mascot size={82} /></div>
+            <Card className="continue continue-calm">
+              <div className="continue-art continue-art-calm" aria-hidden style={{ pointerEvents: 'none' }}>
+                <WorldArtwork
+                  trackId={rec.trackId as WorldTrackId}
+                  coords={[[16, 76], [52, 54], [84, 28]]}
+                  width={460}
+                  height={260}
+                  isNight={isNightDoc}
+                  currentIndex={rec.done > 0 ? 1 : 0}
+                />
+                <div className="continue-fox"><Mascot size={76} /></div>
+              </div>
+              <div className="continue-body continue-body-calm">
+                <div className="eyebrow">{rec.label} · {recIdentity.worldName}</div>
+                <h2>{rec.title}</h2>
+                <p className="t2">{rec.goal}</p>
+                <ProgressBar value={rec.total > 0 ? rec.done / rec.total : 0} label={rec.title} />
+                <div className="t2 small">{rec.done} de {rec.total} fases concluídas</div>
+                <div className="continue-actions continue-actions-calm">
+                  <Button onClick={openRec}>
+                    {rec.kind === 'review-track' ? 'Revisar trilha' : rec.done > 0 ? tc('actions.continue') : 'Começar'} →
+                  </Button>
+                  <Link to={`/mundo/${rec.trackId}`} className="home-quiet-link">
+                    Ver mapa
+                  </Link>
                 </div>
-                <div className="continue-body">
-                  <div className="eyebrow">
-                    {rec.label} · {recIdentity.worldName}
-                    {rec.isSimulated ? ' · Simulação' : ''}
-                  </div>
-                  <h2>{rec.title}</h2>
-                  <p className="t2 small">{rec.goal}</p>
-                  <ProgressBar value={rec.total > 0 ? rec.done / rec.total : 0} label={rec.title} />
-                  <div className="t2 small">
-                    {rec.done}/{rec.total} fases concluídas · {rec.reason}
-                  </div>
-                  <div className="continue-actions">
-                    <Button onClick={openRec}>
-                      {rec.kind === 'review-track' ? 'Revisar trilha' : rec.done > 0 ? tc('actions.continue') : 'Começar agora'} →
-                    </Button>
-                    <Button variant="secondary" onClick={() => navigate(`/mundo/${rec.trackId}`)}>
-                      Abrir mapa
-                    </Button>
-                  </div>
-                </div>
-              </Card>
+              </div>
+            </Card>
+          )}
 
-              <nav className="home-quick-tracks" aria-label="Outras trilhas">
-                {catalog.map((tr) => (
+          <section className="home-tracks-section" aria-labelledby="home-tracks-title">
+            <div className="home-section-head">
+              <h2 id="home-tracks-title" className="sec-title">Suas trilhas</h2>
+              <Link to="/aprender" className="home-quiet-link">Ver catálogo</Link>
+            </div>
+            <div className="home-tracks-clean">
+              {catalog.map((tr) => {
+                const id = tr.id as WorldTrackId;
+                const world = WORLD_IDENTITIES[id];
+                const isCurrent = !isFirstVisit && rec?.trackId === tr.id;
+                return (
                   <Link
                     key={tr.id}
                     to={`/mundo/${tr.id}`}
-                    className={`home-quick-chip ${tr.id === rec.trackId ? 'is-active' : ''}`}
+                    className={`home-track-tile ${isCurrent ? 'is-current' : ''}`}
                     onClick={() => saveLastChoice({ trackId: tr.id })}
                   >
-                    <strong>{tr.title}</strong>
-                    <span>{tr.done}/{tr.total}</span>
+                    <div className="home-tile-accent" style={{ background: world.accent }} aria-hidden />
+                    <div className="home-tile-top">
+                      <strong>{tr.title}</strong>
+                      <span className="t2 small">{tr.done}/{tr.total}</span>
+                    </div>
+                    <span className="t2 small home-tile-world">{world.worldName}</span>
+                    <div className="home-tile-bar" aria-hidden>
+                      <span style={{ width: `${tr.total > 0 ? Math.round((tr.done / tr.total) * 100) : 0}%`, background: world.accent }} />
+                    </div>
+                    {tr.engine.simulated && <span className="home-tile-sim">Simulação</span>}
                   </Link>
-                ))}
-              </nav>
-            </motion.div>
-          )}
+                );
+              })}
+            </div>
+          </section>
 
-          <Card className="portal-lab-entry">
-            <h2 className="sec-title">Prática e Mundos</h2>
-            <p className="t2">Pratique SQL e Excel de verdade, teste a missão grátis ou abra o mapa 3D.</p>
-            <div className="continue-actions">
-              <Link to="/laboratorio" className="btn primary">Laboratório SQL</Link>
-              <Link to="/trilha/sql/mapa" className="btn secondary">Mapa SQL 3D</Link>
-              <Link to="/trilha/excel/mapa" className="btn secondary">Mundo Excel</Link>
-              <Link to="/desafio" className="btn secondary">Missão grátis</Link>
+          <nav className="home-shortcuts" aria-label="Atalhos úteis">
+            <Link to="/laboratorio">Laboratório SQL</Link>
+            <Link to="/trilha/sql/mapa">Mapa SQL 3D</Link>
+            <Link to="/desafio">Missão grátis</Link>
+          </nav>
+        </div>
+
+        <aside className="col-side home-col-side-calm">
+          <Card className="goal-card">
+            <div className="ring" style={{ ['--p' as string]: goalPct }}>
+              <b><CountUp value={xpToday} /></b>
+              <small>/ {goal}</small>
+            </div>
+            <div>
+              <h3>{t('goal.title')}</h3>
+              <p className="t2 small">{goalPct >= 1 ? t('goal.done') : t('goal.left', { xp: goal - xpToday })}</p>
+            </div>
+            <div className="week" aria-label={t('week.title')}>
+              {week.map((d) => (
+                <span key={d.day} className={`${d.met ? 'met' : ''} ${d.isToday ? 'today' : ''}`} title={d.day}>
+                  {dayFmt.format(new Date(`${d.day}T12:00:00`))}
+                </span>
+              ))}
             </div>
           </Card>
 
-          <motion.section {...rise(1)}>
-            <h2 className="sec-title">{t('education.title')}</h2>
-            <p className="t2 sec-sub">{t('education.sub')}</p>
-            <TrackGrid locale={profile.locale} progress={progress} />
-          </motion.section>
-
-          <motion.section {...rise(2)}>
-            <h2 className="sec-title">{t('soon.title')}</h2>
-            <p className="t2 sec-sub">{t('soon.sub')}</p>
-            <SoonCategories />
-          </motion.section>
-        </div>
-
-        <aside className="col-side">
-          <motion.div {...rise(1)}>
-            <Card className="goal-card">
-              <div className="ring" style={{ ['--p' as string]: goalPct }}>
-                <b><CountUp value={xpToday} /></b>
-                <small>/ {goal}</small>
-              </div>
-              <div>
-                <h3>{t('goal.title')}</h3>
-                <p className="t2 small">{goalPct >= 1 ? t('goal.done') : t('goal.left', { xp: goal - xpToday })}</p>
-                <p className="t2 small">{t('goal.minutes', { minutes: profile.dailyMinutes })}</p>
-              </div>
-              <div className="week" aria-label={t('week.title')}>
-                {week.map((d) => (
-                  <span key={d.day} className={`${d.met ? 'met' : ''} ${d.isToday ? 'today' : ''}`} title={d.day}>
-                    {dayFmt.format(new Date(`${d.day}T12:00:00`))}
-                  </span>
-                ))}
-              </div>
-            </Card>
-          </motion.div>
-
           {reviews > 0 && (
-            <motion.div {...rise(2)}>
-              <Card className="review-card">
-                <div>
-                  <h3>{t('review.title', { count: reviews })}</h3>
-                  <p className="t2 small">{t('review.sub')}</p>
-                </div>
-                <Button variant="secondary" onClick={() => navigate('/praticar')}>{t('review.cta')}</Button>
-              </Card>
-            </motion.div>
+            <Card className="review-card">
+              <div>
+                <h3>{t('review.title', { count: reviews })}</h3>
+                <p className="t2 small">{t('review.sub')}</p>
+              </div>
+              <Button variant="secondary" onClick={() => navigate('/praticar')}>{t('review.cta')}</Button>
+            </Card>
           )}
 
-          <motion.div {...rise(3)}>
-            <Card>
-              <h3>{t('challenge.title')}</h3>
-              <p className="t2 small">{t('challenge.text')}</p>
-              <ProgressBar value={weekXp(progress) / 500} label={t('challenge.title')} />
-              <p className="t2 small">{t('challenge.progress', { xp: weekXp(progress) })}</p>
-            </Card>
-          </motion.div>
+          <Card>
+            <h3>{t('challenge.title')}</h3>
+            <p className="t2 small">{t('challenge.text')}</p>
+            <ProgressBar value={weekXp(progress) / 500} label={t('challenge.title')} />
+            <p className="t2 small">{t('challenge.progress', { xp: weekXp(progress) })}</p>
+          </Card>
 
-          <motion.div {...rise(4)}>
-            <Card>
-              <h3>{t('achievements.title')}</h3>
-              <ul className="badges">
-                {ach.map((a) => (
-                  <li key={a.id} className={a.unlocked ? 'on' : ''} title={a.unlocked ? undefined : t('achievements.locked')}>
-                    <span className="badge-medal" aria-hidden>{a.unlocked ? '★' : '☆'}</span>
-                    <span>{t(`achievements.${a.id}`)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </motion.div>
+          <Card>
+            <h3>{t('achievements.title')}</h3>
+            <ul className="badges">
+              {ach.slice(0, 4).map((a) => (
+                <li key={a.id} className={a.unlocked ? 'on' : ''}>
+                  <span className="badge-medal" aria-hidden>{a.unlocked ? '★' : '☆'}</span>
+                  <span>{t(`achievements.${a.id}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </aside>
       </div>
     </Shell>
@@ -279,8 +253,8 @@ export function Home() {
 }
 
 function Flame() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden className="flame"><path fill="currentColor" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3.5C11 9 11 5.5 12 2z" /></svg>;
+  return <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="flame"><path fill="currentColor" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3.5C11 9 11 5.5 12 2z" /></svg>;
 }
 function Spark() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>;
+  return <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>;
 }
