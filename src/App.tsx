@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useProfile } from './shared/profile';
 import { OnboardingPlaceholder } from './features/home/OnboardingPlaceholder';
 
+const Lab = lazy(() => import('./lab/Lab'));
 const Demo = lazy(() => import('./Demo'));
 const Home = lazy(() => import('./features/home/Home').then((m) => ({ default: m.Home })));
 const TracksPage = lazy(() => import('./features/home/TracksPage').then((m) => ({ default: m.TracksPage })));
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <Suspense fallback={<div className="ui-root" />}>
       <Routes>
+        <Route path="/laboratorio" element={<Lab />} />
         <Route path="/desafio" element={<Demo />} />
         <Route path="/" element={<Navigate to={done ? '/inicio' : '/bem-vindo'} replace />} />
         <Route path="/bem-vindo" element={<Onboarding onDone={() => navigate('/inicio')} />} />

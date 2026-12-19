@@ -52,6 +52,7 @@ export function TrackPage() {
             </div>
           </div>
           <div className="track-hero-actions">
+            {info.id === 'sql' && <Link className="back-link" to="/laboratorio">Laboratório SQL</Link>}
             {info.ready ? (
               <Button onClick={() => navigate(`/trilha/${info.id}/mapa`)}>{tp.done > 0 ? t('track.resume') : t('track.start')}</Button>
             ) : (

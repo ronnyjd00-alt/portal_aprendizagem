@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Prévia v2 (Mockup Offline) — Arquipélago nas Nuvens & Floresta dos Rios</title>
+  <style>
+    /* Tokens alinhados à referência do portal (rev. 64da02c) — 100% offline */
+    :root {
+      --font-title: "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+      --accent: #0c8f83;
+      --accent-glow: #2cd4c4;
+      --primary: #e89412;
+      --primary-ink: #101624;
+      --xp: #5e43e8;
+      --streak: #d44d1f;
+      --ok: #1b824b;
+      --danger: #cc3a3a;
+
+      --bg-0: #edf3f9;
+      --bg-1: #ffffff;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-strong: #e2eaf3;
+      --border: rgba(15, 28, 48, 0.16);
+      --text: #101d2f;
+      --text-2: #3d5068;
+      --shadow: 0 10px 26px rgba(14, 24, 42, 0.15);
+      --ring: rgba(12, 143, 131, 0.36);
+    }
+
+    html[data-theme="night"] {
+      --accent: #3dd6c6;
+      --accent-glow: #3dd6c6;
+      --primary: #ffb547;
+      --primary-ink: #0e1424;
+      --xp: #afa0ff;
+      --streak: #ff945e;
+      --ok: #3bd186;
+      --danger: #ff7373;
+
+      --bg-0: #0b1120;
+      --bg-1: #131c31;
+      --surface: rgba(16, 24, 42, 0.96);
+      --surface-strong: #1e2c49;
+      --border: rgba(182, 206, 245, 0.22);
+      --text: #f3f7ff;
+      --text-2: #b4c6e2;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      --ring: rgba(61, 214, 198, 0.48);
+    }
+
+    [hidden] { display: none !important; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-glow);
+      outline-offset: 2px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ---------- Barra Superior (HUD Compacta) ---------- */
+    .hud-top {
+      flex-shrink: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .title-stack {
+      display: grid;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .eyebrow .tag-mock {
+      color: #8f5600;
+      background: rgba(232, 148, 18, 0.16);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+    html[data-theme="night"] .eyebrow .tag-mock {
+      color: #ffd175;
+      background: rgba(255, 181, 71, 0.16);
+    }
+
+    .title-stack h1 {
+      margin: 0;
+      font-family: var(--font-title);
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controles de biome — nunca estoura o texto para fora da pílula */
+    .biome-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      border-radius: 14px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .biome-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 4px 12px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .biome-btn.is-selected {
+      background: var(--primary);
+      color: var(--primary-ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn.primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: transparent;
+    }
+    .btn.accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    html[data-theme="night"] .btn.accent {
+      color: #091820;
+    }
+
+    .btn.icon-only {
+      padding: 0;
+      width: 44px;
+    }
+
+    .stats-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stats-inline .st-streak { color: var(--streak); }
+    .stats-inline .st-xp { color: var(--xp); }
+
+    /* ---------- Palco Principal ---------- */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-0);
+    }
+
+    .map-viewport {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .map-viewport.is-portrait {
+      align-items: flex-start;
+      padding: 8px 8px 18px;
+    }
+
+    .map-canvas-frame {
+      position: relative;
+      width: min(100%, 1180px);
+      height: 100%;
+      max-height: 700px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: var(--bg-1);
+      flex-shrink: 0;
+    }
+
+    .map-viewport.is-portrait .map-canvas-frame {
+      width: 100%;
+      max-width: 520px;
+      height: 1040px;
+      max-height: none;
+      border-radius: 16px;
+    }
+
+    .map-viewport.is-landscape-short {
+      align-items: flex-start;
+      padding: 6px 8px;
+    }
+    .map-viewport.is-landscape-short .map-canvas-frame {
+      width: 100%;
+      height: 360px;
+      max-height: none;
+      border-radius: 14px;
+    }
+
+    .biome-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Animações (desativadas com movimento reduzido) */
+    @keyframes driftSlow {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(16px); }
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.16); opacity: 0.42; }
+    }
+    @keyframes beamSweep {
+      0%, 100% { transform: rotate(-16deg); opacity: 0.46; }
+      50% { transform: rotate(16deg); opacity: 0.22; }
+    }
+    @keyframes waterDash {
+      from { stroke-dashoffset: 48; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes firefly {
+      0%, 100% { opacity: 0.28; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-7px); }
+    }
+
+    .anim-cloud { animation: driftSlow 18s ease-in-out infinite; }
+    .anim-cloud-2 { animation: driftSlow 24s ease-in-out infinite reverse; }
+    .anim-bob { animation: floatBob 3.4s ease-in-out infinite; }
+    .anim-beam { transform-origin: center left; animation: beamSweep 8s ease-in-out infinite; }
+    .anim-water { animation: waterDash 4.2s linear infinite; }
+    .anim-firefly { animation: firefly 4.4s ease-in-out infinite; }
+
+    html[data-reduced="true"] *,
+    html[data-reduced="true"] *::before,
+    html[data-reduced="true"] *::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Nós das fases — sem truncar título! */
+    .nodes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .phase-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: transparent;
+      border: 0;
+      padding: 2px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 14px;
+      z-index: 2;
+    }
+
+    .phase-node.state-current { z-index: 6; }
+    .phase-node.is-focused { z-index: 7; }
+
+    .phase-disc {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 15px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 7px 16px rgba(8, 16, 30, 0.34);
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+
+    .phase-node:hover .phase-disc { transform: scale(1.08); }
+    .phase-node.is-focused .phase-disc {
+      box-shadow: 0 0 0 4px var(--accent-glow), 0 10px 22px rgba(0, 0, 0, 0.4);
+      transform: scale(1.08);
+    }
+
+    .state-done .phase-disc {
+      background: linear-gradient(145deg, #ffd175, #e59318);
+      color: #161d2c;
+    }
+    .state-current .phase-disc {
+      background: linear-gradient(145deg, #62efe0, #0c8f83);
+      color: #08181f;
+    }
+    .phase-node.state-current .phase-disc::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 3px solid var(--accent-glow);
+      animation: pulseRing 2.2s ease-in-out infinite;
+    }
+    .state-locked .phase-disc {
+      background: #4e5d75;
+      color: #eef3fa;
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+    .phase-node.is-boss .phase-disc {
+      width: 52px;
+      height: 52px;
+      font-size: 16px;
+      border-color: #ffd175;
+    }
+
+    /* Rótulo completo com quebra equilibrada (ZERO ellipsis!) */
+    .phase-chip {
+      max-width: 156px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: break-word;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .phase-node.state-current .phase-chip {
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .phase-node.is-boss .phase-chip {
+      border-color: var(--primary);
+    }
+
+    .rubi-marker {
+      position: absolute;
+      bottom: calc(100% - 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    .stars-mini {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #ffd175;
+      background: rgba(10, 16, 30, 0.88);
+      border-radius: 999px;
+      padding: 1px 6px;
+      line-height: 1.25;
+    }
+
+    /* ---------- Lista 2D Acessível (Fallback sem WebGL) ---------- */
+    .list-view {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+      background: var(--bg-0);
+    }
+
+    .list-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .list-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+    }
+    .list-head h2 {
+      margin: 0 0 3px;
+      font-family: var(--font-title);
+      font-size: 18px;
+    }
+    .list-head p {
+      margin: 0;
+      color: var(--text-2);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .phase-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-1);
+      border: 1.5px solid var(--border);
+    }
+    .phase-card.state-current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .phase-card.state-done {
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    }
+    .phase-card.state-locked { opacity: 0.82; }
+
+    .phase-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .phase-card-info strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+      line-height: 1.25;
+    }
+    .phase-card-info small {
+      display: block;
+      color: var(--text-2);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    /* ---------- Faixa de Aviso DEDICADA (FORA da rota e do topo!) ---------- */
+    .notice-bar {
+      flex-shrink: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px;
+      background: #10192b;
+      color: #f4f8ff;
+      font-size: 12.5px;
+      font-weight: 600;
+      overflow: hidden;
+      max-height: 0;
+      border-top: 0 solid transparent;
+      transition: max-height 0.2s ease, padding 0.2s ease;
+    }
+
+    .notice-bar.is-show {
+      max-height: 68px;
+      padding: 6px 12px;
+      border-top: 1px solid rgba(61, 214, 198, 0.45);
+    }
+
+    .notice-dismiss {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #f4f8ff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ---------- Rodapé (Compacto, Sem Arrastar + Ação da Fase Atual) ---------- */
+    .hud-bottom {
+      flex-shrink: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .play-current-btn {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- Modais & Missão ---------- */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 12, 24, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: min(640px, 100%);
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      border-radius: 20px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sheet-head h2 {
+      margin: 4px 0 0;
+      font-family: var(--font-title);
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .mission-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-0);
+      overflow-y: auto;
+      padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .mission-overlay.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mission-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+    .mission-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .mission-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 12px;
+    }
+
+    .sql-preview {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0e1424;
+      color: #e6eefc;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .match-grid { grid-template-columns: 1fr; }
+    }
+
+    .match-col {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .match-col h3 {
+      margin: 0;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+    }
+
+    .match-btn {
+      min-height: 48px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .match-btn.is-active {
+      border-color: var(--accent-glow);
+      box-shadow: 0 0 0 3px var(--ring);
+      background: color-mix(in srgb, var(--accent) 14%, var(--bg-1));
+    }
+    .match-btn.is-paired {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--bg-1));
+    }
+    .match-btn.is-correct {
+      border-color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 15%, var(--bg-1));
+    }
+    .match-btn.is-wrong {
+      border-color: var(--danger);
+      background: color-mix(in srgb, var(--danger) 15%, var(--bg-1));
+    }
+
+    .result-table, .kit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .result-table th, .result-table td,
+    .kit-table th, .kit-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .show-mobile-kit { display: none; }
+
+    /* ---------- Responsivo Mobile (320px, 360px, 390px) ---------- */
+    @media (max-width: 680px) {
+      .show-mobile-kit { display: inline-flex; flex-shrink: 0; }
+      .hide-mobile-kit { display: none !important; }
+      .hud-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 6px 8px;
+      }
+      .biome-switch {
+        width: 100%;
+      }
+      .biome-btn {
+        font-size: 12px;
+        padding: 4px 8px;
+      }
+      .hud-brand {
+        justify-content: space-between;
+      }
+      .title-stack h1 {
+        font-size: 14.5px;
+      }
+      .hud-actions {
+        justify-content: space-between;
+        width: 100%;
+      }
+      .stats-inline {
+        flex: 1;
+        justify-content: center;
+        padding: 0 8px;
+        font-size: 11.5px;
+      }
+      .phase-chip {
+        max-width: 128px;
+        font-size: 10.5px;
+        padding: 3px 6px;
+      }
+      .hide-xs { display: none; }
+      .hud-bottom {
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        gap: 4px;
+      }
+      .dock-group { gap: 4px; }
+      .hud-bottom .btn {
+        padding: 0 8px;
+        font-size: 12px;
+      }
+      .play-current-btn {
+        padding: 0 10px !important;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 345px) {
+      .phase-chip {
+        max-width: 112px;
+        font-size: 10px;
+      }
+      .biome-btn {
+        font-size: 11.5px;
+        padding: 4px 6px;
+      }
+      .stats-inline {
+        font-size: 11px;
+        gap: 5px;
+        padding: 0 6px;
+      }
+      .hud-actions { gap: 4px; }
+    }
+
+    /* ---------- Paisagem curta (ex.: 800x360) ---------- */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .hud-top {
+        flex-direction: row;
+        padding: 4px 8px;
+        gap: 6px;
+      }
+      .eyebrow { display: none; }
+      .title-stack h1 { font-size: 14px; }
+      .biome-switch { width: auto; }
+      .biome-btn { padding: 4px 10px; font-size: 11.5px; }
+      .hud-actions { width: auto; }
+      .stats-inline { min-height: 44px; padding: 0 8px; font-size: 11.5px; }
+      .hud-bottom { padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
+      .phase-disc { width: 44px; height: 44px; font-size: 13.5px; }
+      .phase-chip { max-width: 118px; font-size: 10px; }
+      .hide-land { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HUD Superior Compacta -->
+    <header class="hud-top">
+      <div class="hud-brand">
+        <div class="title-stack">
+          <div class="eyebrow">
+            <span id="biomeBadge">Bioma 3</span>
+            <span class="tag-mock">Mockup sem WebGL</span>
+          </div>
+          <h1 id="biomeTitle">Arquipélago nas Nuvens</h1>
+        </div>
+        <button type="button" class="btn icon-only show-mobile-kit" id="btnKitTop" aria-haspopup="dialog" aria-label="Ver tabela dos 6 biomas" title="6 biomas">📦</button>
+      </div>
+
+      <div class="biome-switch" role="group" aria-label="Escolher bioma">
+        <button type="button" class="biome-btn is-selected" id="btnCloud" aria-pressed="true">Arquipélago</button>
+        <button type="button" class="biome-btn" id="btnRiver" aria-pressed="false">Floresta dos Rios</button>
+      </div>
+
+      <div class="hud-actions">
+        <div class="stats-inline" aria-label="Ofensiva e experiência">
+          <span class="st-streak" title="Ofensiva">🔥 5</span>
+          <span class="st-xp" id="xpStat">⚡ 320 XP</span>
+        </div>
+        <button type="button" class="btn icon-only" id="btnViewMode" aria-pressed="false" aria-label="Abrir modo Lista 2D" title="Alternar Mapa e Lista 2D">☰</button>
+        <button type="button" class="btn icon-only" id="btnTheme" aria-pressed="false" aria-label="Alternar tema Noite" title="Alternar Dia e Noite">🌙</button>
+        <button type="button" class="btn icon-only" id="btnReduced" aria-pressed="false" aria-label="Ativar movimento reduzido" title="Movimento reduzido">⏸</button>
+      </div>
+    </header>
+
+    <!-- Palco principal -->
+    <main class="stage">
+      <section class="map-viewport" id="mapViewport" aria-label="Mapa interativo de 10 fases">
+        <div class="map-canvas-frame" id="mapFrame">
+          <svg class="biome-svg" id="biomeSvg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+          <div class="nodes-layer" id="nodesLayer"></div>
+        </div>
+      </section>
+
+      <section class="list-view" id="listView" hidden aria-label="Lista 2D acessível de fases">
+        <div class="list-inner">
+          <div class="list-head">
+            <div id="listRubiSlot" aria-hidden="true"></div>
+            <div>
+              <h2 id="listTitle">Arquipélago nas Nuvens — Lista 2D</h2>
+              <p>Mesma progressão sem depender de WebGL ou arrastar. Todos os títulos completos e acionáveis.</p>
+            </div>
+          </div>
+          <div id="listGrid" style="display:grid;gap:10px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Faixa dedicada para avisos (FORA da rota, FORA do topo) -->
+    <div class="notice-bar" id="noticeBar" role="status" aria-live="polite" aria-atomic="true">
+      <span id="noticeText"></span>
+      <button type="button" class="notice-dismiss" id="btnDismissNotice" aria-label="Dispensar aviso">OK</button>
+    </div>
+
+    <!-- Rodapé Compacto: Navegação sem arrastar + Ação da fase atual + Revisão -->
+    <footer class="hud-bottom">
+      <div class="dock-group" role="group" aria-label="Navegação sem arrastar">
+        <button type="button" class="btn icon-only" id="btnPrev" aria-label="Focar fase anterior" title="Fase anterior">◀</button>
+        <button type="button" class="btn icon-only" id="btnFocusRubi" aria-label="Ir até a fase atual da Rubi" title="Focar Rubi">🦊</button>
+        <button type="button" class="btn icon-only" id="btnNext" aria-label="Focar próxima fase" title="Próxima fase">▶</button>
+      </div>
+
+      <div class="dock-group">
+        <button type="button" class="btn primary play-current-btn" id="btnPlayCurrent" aria-label="Abrir fase atual">▶ Fase 4</button>
+        <button type="button" class="btn icon-only hide-land hide-mobile-kit" id="btnKit" aria-haspopup="dialog" aria-label="Ver tabela dos 6 biomas" title="Kit modular">📦</button>
+        <button type="button" class="btn accent" id="btnReview" aria-haspopup="dialog" aria-label="Abrir revisão">🔁 <span class="hide-xs hide-land">Rev.</span> (<span id="reviewCount">2</span>)</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Briefing da Fase -->
+  <div class="backdrop" id="briefBackdrop" role="dialog" aria-modal="true" aria-labelledby="briefTitle" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="eyebrow" id="briefBadge">Fase 4 de 10</span>
+          <h2 id="briefTitle">Combinar clientes e pedidos</h2>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseBrief" aria-label="Fechar briefing">✕</button>
+      </div>
+      <p id="briefDesc" style="margin:0;color:var(--text-2);font-size:14px;line-height:1.5;"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:700;">
+        <span class="stats-inline">⏱ ~3 min</span>
+        <span class="stats-inline"><span class="st-xp">⚡ +25 XP</span></span>
+        <span class="stats-inline">Mockup demonstrativo</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" class="btn" id="btnCancelBrief">Voltar</button>
+        <button type="button" class="btn primary" id="btnStartMission">Iniciar missão →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Missão Mockup: Combinar clientes e pedidos -->
+  <section class="mission-overlay" id="missionOverlay" role="dialog" aria-modal="true" aria-labelledby="missionHeading" aria-hidden="true">
+    <div class="mission-inner">
+      <div class="mission-bar">
+        <button type="button" class="btn" id="btnExitMission" aria-label="Voltar ao mapa">← Mapa</button>
+        <div class="progress-track" aria-label="Progresso da missão">
+          <div class="progress-fill" id="missionProgress" style="width: 12%;"></div>
+        </div>
+        <span class="eyebrow"><span class="tag-mock">Mockup SQL</span></span>
+      </div>
+
+      <div class="mission-card">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div id="missionRubi" aria-hidden="true" style="flex-shrink:0;"></div>
+          <div>
+            <span class="eyebrow" id="missionPhaseTag">Fase 4</span>
+            <h2 id="missionHeading" style="margin:3px 0 3px;font-family:var(--font-title);font-size:19px;">Combine clientes e pedidos</h2>
+            <p style="margin:0;color:var(--text-2);font-size:13.5px;line-height:1.4;">Toque em um <strong>cliente</strong> e depois no <strong>pedido</strong> correspondente (sem arrastar). Simula um <code>LEFT JOIN</code>.</p>
+          </div>
+        </div>
+
+        <pre class="sql-preview">SELECT clientes.nome, pedidos.item
+FROM clientes
+LEFT JOIN pedidos ON pedidos.cliente_id = clientes.id;</pre>
+
+        <div class="match-grid">
+          <div class="match-col">
+            <h3>Clientes (esquerda)</h3>
+            <div id="clientButtons" style="display:grid;gap:8px;"></div>
+          </div>
+          <div class="match-col">
+            <h3>Pedidos (direita)</h3>
+            <div id="orderButtons" style="display:grid;gap:8px;"></div>
+          </div>
+        </div>
+
+        <div id="missionFeedback" role="status" aria-live="polite" style="font-size:13.5px;font-weight:700;min-height:20px;"></div>
+
+        <div id="resultWrap" hidden style="overflow-x:auto;">
+          <table class="result-table">
+            <thead><tr><th>cliente.nome</th><th>pedido.item</th><th>origem</th></tr></thead>
+            <tbody id="resultRows"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+          <button type="button" class="btn" id="btnResetMatch">Limpar</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn accent" id="btnCheckMatch">Conferir</button>
+            <button type="button" class="btn primary" id="btnFinishMission" hidden>Concluir (+25 XP)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Revisão -->
+  <div class="backdrop" id="reviewBackdrop" role="dialog" aria-modal="true" aria-labelledby="reviewTitle" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="eyebrow">Revisão espaçada (mockup)</span>
+          <h2 id="reviewTitle">2 lembretes rápidos</h2>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseReview" aria-label="Fechar revisão">✕</button>
+      </div>
+      <div id="reviewBody" style="display:grid;gap:8px;"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn primary" id="btnClearReview">Marcar revisado (+15 XP)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6 Biomas -->
+  <div class="backdrop" id="kitBackdrop" role="dialog" aria-modal="true" aria-labelledby="kitTitle" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="eyebrow">Kit modular</span>
+          <h2 id="kitTitle">6 biomas reutilizáveis</h2>
+        </div>
+        <button type="button" class="btn icon-only" id="btnCloseKit" aria-label="Fechar tabela">✕</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="kit-table">
+          <thead><tr><th>Bioma</th><th>Reutilizar</th><th>Variar</th><th>Sob demanda</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Vale do Castelo</strong></td><td>Rubi, anéis, UI</td><td>Grama, rio, castelo</td><td>nature-kit + castle-kit</td></tr>
+            <tr><td><strong>2. Cidade das Conexões</strong></td><td>Rubi, anéis, céu</td><td>Asfalto, praça, carros</td><td>city/ (393 KB medido)</td></tr>
+            <tr><td><strong>3. Arquipélago nas Nuvens</strong></td><td>Pontes, bandeiras</td><td>Ilhas em subida, nuvens</td><td>platformer-kit + space-kit</td></tr>
+            <tr><td><strong>4. Floresta dos Rios</strong></td><td>Canoa, fogueira, pedras</td><td>2 nascentes, clareiras</td><td>pirate-kit + watercraft-kit</td></tr>
+            <tr><td><strong>5. Cânion das Ruínas</strong></td><td>Pedras, arcos, lanternas</td><td>Areia ocre, platôs</td><td>ultimatemodularruins</td></tr>
+            <tr><td><strong>6. Estação Polar</strong></td><td>Pinheiros (tint neve)</td><td>Gelo, aurora boreal</td><td>holiday-kit + space-kit</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function rubiSvg(size) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 96 96" aria-hidden="true">
+            <ellipse cx="48" cy="84" rx="22" ry="6" fill="rgba(10,16,30,0.3)"/>
+            <path d="M62 66c12-10 21-3 18 8-3 9-14 10-20 4z" fill="#e8772e" stroke="#3a1e12" stroke-width="3.5"/>
+            <path d="M74 68c5 2 6 6 2 9-3 2-7 1-8-2 2-3 4-5 6-7z" fill="#fff2de"/>
+            <ellipse cx="48" cy="67" rx="18" ry="15" fill="#e8772e" stroke="#3a1e12" stroke-width="3.5"/>
+            <ellipse cx="48" cy="69" rx="10" ry="10" fill="#fff2de"/>
+            <path d="M35 55 Q48 64 61 55 L58 63 Q48 69 38 63 Z" fill="#3dd6c6" stroke="#183d3b" stroke-width="3"/>
+            <path d="M47 59 L55 69 L49 71 L45 61 Z" fill="#3dd6c6" stroke="#183d3b" stroke-width="2.5"/>
+            <path d="M26 30 L34 10 L46 24 Z" fill="#e8772e" stroke="#3a1e12" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M70 30 L62 10 L50 24 Z" fill="#e8772e" stroke="#3a1e12" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M31 27 L35 16 L41 24 Z" fill="#ffd6b8"/>
+            <path d="M65 27 L61 16 L55 24 Z" fill="#ffd6b8"/>
+            <ellipse cx="48" cy="39" rx="25" ry="20" fill="#f28435" stroke="#3a1e12" stroke-width="3.5"/>
+            <path d="M26 42 Q38 56 48 49 Q58 56 70 42 Q66 57 48 58 Q30 57 26 42 Z" fill="#fff4e3"/>
+            <rect x="30" y="18" width="16" height="10" rx="5" fill="#4f6d8a" stroke="#1f2c3a" stroke-width="2.5"/>
+            <rect x="50" y="18" width="16" height="10" rx="5" fill="#4f6d8a" stroke="#1f2c3a" stroke-width="2.5"/>
+            <line x1="46" y1="23" x2="50" y2="23" stroke="#1f2c3a" stroke-width="3"/>
+            <circle cx="38" cy="38" r="4.5" fill="#231610"/><circle cx="39.5" cy="36.5" r="1.6" fill="#fff"/>
+            <circle cx="58" cy="38" r="4.5" fill="#231610"/><circle cx="59.5" cy="36.5" r="1.6" fill="#fff"/>
+            <ellipse cx="48" cy="45" rx="4" ry="2.8" fill="#2b1b14"/>
+            <path d="M43 49 Q48 53 53 49" fill="none" stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      const BIOMES = {
+        cloud: {
+          id: 'cloud',
+          badge: 'Bioma 3',
+          title: 'Arquipélago nas Nuvens',
+          landmark: 'Observatório Celeste',
+          phases: [
+            { n: 1, title: 'Ilha da Partida', desc: 'Entendendo o que vamos cruzar no céu.' },
+            { n: 2, title: 'Ponte das Chaves', desc: 'Como cada ilha se liga por um ID único.' },
+            { n: 3, title: 'Vento de Referência', desc: 'Chave estrangeira na prática.' },
+            { n: 4, title: 'Combinar clientes e pedidos', desc: 'Missão demonstrativa: junte clientes e pedidos sem perder quem ainda não comprou (LEFT JOIN).' },
+            { n: 5, title: 'Ilhas Gêmeas', desc: 'Diferença entre INNER JOIN e LEFT JOIN.' },
+            { n: 6, title: 'Passarela do NULL', desc: 'Encontrando registros órfãos nas nuvens.' },
+            { n: 7, title: 'Torre dos Totais', desc: 'Contando pedidos por cliente após unir.' },
+            { n: 8, title: 'Arquipélago Triplo', desc: 'Ligando clientes, pedidos e itens.' },
+            { n: 9, title: 'Mirante dos Filtros', desc: 'WHERE vs ON dentro da ponte.' },
+            { n: 10, title: 'Observatório Celeste', desc: 'Missão Final: diagnóstico completo das entregas.', boss: true },
+          ],
+          coordsDesktop: [
+            [10, 79], [21, 65], [32, 76], [42, 57], [31, 41],
+            [47, 36], [59, 49], [68, 32], [55, 19], [81, 22],
+          ],
+          // Espaçamento vertical generoso (1040px height) -> zero truncamento e zero colisão
+          coordsPortrait: [
+            [26, 92], [74, 84], [26, 75], [72, 66], [26, 56],
+            [74, 48], [26, 39], [74, 30], [26, 21], [62, 12],
+          ],
+          coordsLandscape: [
+            [8, 70], [18, 34], [27, 72], [37, 36], [47, 70],
+            [57, 34], [66, 72], [76, 36], [84, 70], [92, 34],
+          ],
+        },
+        river: {
+          id: 'river',
+          badge: 'Bioma 4',
+          title: 'Floresta dos Rios',
+          landmark: 'Farol das Águas',
+          phases: [
+            { n: 1, title: 'Nascente Oeste', desc: 'Primeiro riacho com dados brutos.' },
+            { n: 2, title: 'Clareira do Píer', desc: 'Agrupando registros na margem.' },
+            { n: 3, title: 'Pedras do Rio', desc: 'Filtrando antes da confluência.' },
+            { n: 4, title: 'Combinar clientes e pedidos', desc: 'Missão demonstrativa: una clientes e pedidos na confluência central.' },
+            { n: 5, title: 'Encontro das Águas', desc: 'Quando duas tabelas viram uma corrente.' },
+            { n: 6, title: 'Remanso do HAVING', desc: 'Separando grupos depois da soma.' },
+            { n: 7, title: 'Ponte dos Pinheiros', desc: 'Ordenando volumes por região.' },
+            { n: 8, title: 'Canoa das Subconsultas', desc: 'Uma pergunta dentro da outra.' },
+            { n: 9, title: 'Delta dos Relatórios', desc: 'Consolidando o mapa de vendas.' },
+            { n: 10, title: 'Farol das Águas', desc: 'Missão Final: ilumine todos os canais de venda.', boss: true },
+          ],
+          coordsDesktop: [
+            [11, 80], [24, 67], [20, 48], [38, 59], [50, 44],
+            [38, 28], [55, 22], [68, 42], [75, 26], [86, 21],
+          ],
+          coordsPortrait: [
+            [26, 92], [74, 84], [26, 75], [72, 66], [26, 56],
+            [74, 48], [26, 39], [74, 30], [26, 21], [62, 12],
+          ],
+          coordsLandscape: [
+            [8, 70], [18, 34], [27, 72], [37, 36], [47, 70],
+            [57, 34], [66, 72], [76, 36], [84, 70], [92, 34],
+          ],
+        },
+      };
+
+      const reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+      const state = {
+        biome: 'cloud',
+        view: 'map',
+        theme: 'day',
+        reduced: Boolean(reducedQuery && reducedQuery.matches),
+        xp: 320,
+        reviews: 2,
+        focusedIdx: 3,
+        progress: {
+          cloud: { currentIdx: 3, stars: { 0: 3, 1: 2, 2: 3 } },
+          river: { currentIdx: 3, stars: { 0: 2, 1: 3, 2: 2 } },
+        },
+        selectedClient: 'c1',
+        pairs: {},
+        checked: false,
+      };
+
+      const CLIENTS = [
+        { id: 'c1', name: '1 · Ana' },
+        { id: 'c2', name: '2 · Bruno' },
+        { id: 'c3', name: '3 · Carla' },
+      ];
+      const ORDERS = [
+        { id: 'o1', label: '#101 Espresso (cliente_id: 1)', answerFor: 'c1', item: 'Espresso' },
+        { id: 'o2', label: '#102 Bolo de Fubá (cliente_id: 2)', answerFor: 'c2', item: 'Bolo de Fubá' },
+        { id: 'o3', label: 'NULL · Sem pedido', answerFor: 'c3', item: 'NULL' },
+      ];
+
+      const $ = (id) => document.getElementById(id);
+
+      function layoutMode() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (h <= 480 && w > h) return 'landscape-short';
+        if (w <= 680) return 'portrait';
+        return 'desktop';
+      }
+
+      function getCoords(biome, mode) {
+        if (mode === 'portrait') return biome.coordsPortrait;
+        if (mode === 'landscape-short') return biome.coordsLandscape;
+        return biome.coordsDesktop;
+      }
+
+      function phaseState(biomeId, idx) {
+        const p = state.progress[biomeId];
+        if (p.stars[idx]) return 'done';
+        if (idx === p.currentIdx) return 'current';
+        if (idx < p.currentIdx) return 'done';
+        return 'locked';
+      }
+
+      let noticeTimer = null;
+      function showNotice(msg) {
+        $('noticeText').textContent = msg;
+        $('noticeBar').classList.add('is-show');
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => {
+          $('noticeBar').classList.remove('is-show');
+        }, 4200);
+      }
+      $('btnDismissNotice').addEventListener('click', () => {
+        clearTimeout(noticeTimer);
+        $('noticeBar').classList.remove('is-show');
+      });
+
+      function renderCloudSvg(coords, isNight, W, H, currentIdx) {
+        const skyTop = isNight ? '#0a1026' : '#4a98dc';
+        const skyBot = isNight ? '#281f4d' : '#dff2ff';
+        const cloudCol = isNight ? '#2a375c' : '#ffffff';
+        const cloudShadow = isNight ? '#19223e' : '#cfe5f7';
+        const islandTop = isNight ? '#2e6b5c' : '#65bf67';
+        const islandSide = isNight ? '#443c5e' : '#9c785c';
+        const islandDeep = isNight ? '#2a2640' : '#6e523d';
+        const bridgeCol = isNight ? '#8f724d' : '#c99357';
+
+        const pts = coords.map(([px, py]) => [px * W / 100, py * H / 100]);
+        let bridges = '';
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[i + 1];
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2 + 12;
+          const done = i < currentIdx;
+          const stroke = done ? (isNight ? '#ffb547' : '#e59318') : bridgeCol;
+          bridges += `
+            <path d="M${x1} ${y1 + 4} Q${mx} ${my} ${x2} ${y2 + 4}" fill="none" stroke="#2c1d13" stroke-width="14" stroke-linecap="round" opacity="0.26"/>
+            <path d="M${x1} ${y1 + 2} Q${mx} ${my - 2} ${x2} ${y2 + 2}" fill="none" stroke="${stroke}" stroke-width="9" stroke-linecap="round"/>
+            <path d="M${x1} ${y1 + 2} Q${mx} ${my - 2} ${x2} ${y2 + 2}" fill="none" stroke="${isNight ? '#ffe3a8' : '#fff3cf'}" stroke-width="2.5" stroke-dasharray="10 12" stroke-linecap="round"/>`;
+        }
+
+        let islands = '';
+        pts.forEach(([x, y], idx) => {
+          const rx = idx === 9 ? 66 : 48;
+          const ry = idx === 9 ? 30 : 22;
+          const drop = idx === 9 ? 48 : 34;
+          islands += `
+            <g class="${idx % 3 === 1 ? 'anim-bob' : ''}">
+              <path d="M${x - rx} ${y + 6} L${x - rx * 0.52} ${y + drop + 14} L${x} ${y + drop + 24} L${x + rx * 0.52} ${y + drop + 10} L${x + rx} ${y + 6} Z" fill="${islandDeep}"/>
+              <path d="M${x - rx} ${y + 6} L${x - rx * 0.35} ${y + drop} L${x + rx * 0.25} ${y + drop + 10} L${x + rx} ${y + 6} Z" fill="${islandSide}" opacity="0.9"/>
+              <ellipse cx="${x}" cy="${y + 6}" rx="${rx}" ry="${ry}" fill="${islandTop}" stroke="${isNight ? '#1c423b' : '#408f46'}" stroke-width="2.5"/>
+              ${idx % 2 === 0 && idx < 9 ? `<path d="M${x - 14} ${y + 18} L${x - 10} ${y + drop + 44}" stroke="${isNight ? '#58a8e8' : '#7dd7fa'}" stroke-width="6" stroke-linecap="round" opacity="0.52"/>` : ''}
+            </g>`;
+        });
+
+        const [bx, by] = pts[9];
+        const observatory = `
+          <g transform="translate(${bx}, ${by - 32})">
+            <rect x="-22" y="-34" width="44" height="40" rx="7" fill="${isNight ? '#d2dcef' : '#f4f7fb'}" stroke="#2f3f58" stroke-width="2.5"/>
+            <path d="M-25 -32 A25 25 0 0 1 25 -32 Z" fill="${isNight ? '#3d6ea8' : '#2d7fb8'}" stroke="#1b2c44" stroke-width="2.5"/>
+            <rect x="6" y="-52" width="22" height="8" rx="4" transform="rotate(-28 6 -52)" fill="#ffb547" stroke="#2f3f58" stroke-width="2"/>
+            ${isNight ? `<circle cx="0" cy="-58" r="12" fill="#3dd6c6" opacity="0.35"/>` : ''}
+          </g>`;
+
+        let skyAccents = '';
+        if (isNight) {
+          for (let s = 0; s < 32; s++) {
+            const sx = ((s * 97) % 98) * W / 100 + 8;
+            const sy = ((s * 53) % 72) * H / 100 + 10;
+            skyAccents += `<circle cx="${sx}" cy="${sy}" r="${(s % 3) * 0.7 + 1.1}" fill="#fff7d6" opacity="${0.35 + (s % 5) * 0.13}"/>`;
+          }
+        }
+
+        const clouds = `
+          <g class="anim-cloud" opacity="0.88">
+            <ellipse cx="${W * 0.2}" cy="${H * 0.18}" rx="58" ry="22" fill="${cloudShadow}"/>
+            <ellipse cx="${W * 0.2}" cy="${H * 0.16}" rx="52" ry="20" fill="${cloudCol}"/>
+            <circle cx="${W * 0.16}" cy="${H * 0.14}" r="18" fill="${cloudCol}"/>
+          </g>
+          <g class="anim-cloud-2" opacity="0.82">
+            <ellipse cx="${W * 0.74}" cy="${H * 0.74}" rx="74" ry="24" fill="${cloudShadow}"/>
+            <ellipse cx="${W * 0.74}" cy="${H * 0.72}" rx="68" ry="22" fill="${cloudCol}"/>
+            <circle cx="${W * 0.7}" cy="${H * 0.69}" r="22" fill="${cloudCol}"/>
+          </g>`;
+
+        return `<defs><linearGradient id="cloudSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient></defs>
+          <rect width="${W}" height="${H}" fill="url(#cloudSky)"/>
+          ${skyAccents}${clouds}${bridges}${islands}${observatory}`;
+      }
+
+      function renderRiverSvg(coords, isNight, W, H, currentIdx) {
+        const bgTop = isNight ? '#112529' : '#64b86a';
+        const bgBot = isNight ? '#0a1820' : '#3a8c4e';
+        const clearingCol = isNight ? '#1f423d' : '#95d46e';
+        const waterCol = isNight ? '#1e5c8c' : '#2db4d8';
+        const waterFoam = isNight ? '#76c5ff' : '#c6f4ff';
+        const treeDark = isNight ? '#163d34' : '#286c43';
+        const treeLight = isNight ? '#21584b' : '#3c9455';
+
+        const pts = coords.map(([px, py]) => [px * W / 100, py * H / 100]);
+        const forkA = `M ${W * 0.05} ${H * 0.06} C ${W * 0.28} ${H * 0.22}, ${W * 0.38} ${H * 0.38}, ${W * 0.50} ${H * 0.50}`;
+        const forkB = `M ${W * 0.74} ${H * 0.04} C ${W * 0.62} ${H * 0.24}, ${W * 0.56} ${H * 0.38}, ${W * 0.50} ${H * 0.50}`;
+        const mainRiver = `M ${W * 0.50} ${H * 0.50} C ${W * 0.44} ${H * 0.68}, ${W * 0.60} ${H * 0.82}, ${W * 0.52} ${H * 1.02}`;
+
+        let pathLine = '';
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[i + 1];
+          const done = i < currentIdx;
+          const col = done ? '#ffb547' : (isNight ? '#8f89ab' : '#edd59f');
+          pathLine += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1c2720" stroke-width="12" stroke-linecap="round" opacity="0.22"/>
+            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${done ? 'none' : '12 10'}"/>`;
+        }
+
+        let clearings = '';
+        pts.forEach(([x, y], idx) => {
+          clearings += `<ellipse cx="${x}" cy="${y + 4}" rx="${idx === 9 ? 54 : 40}" ry="${idx === 9 ? 30 : 22}" fill="${clearingCol}" opacity="0.9"/>`;
+        });
+
+        const trees = [
+          [0.08, 0.34], [0.12, 0.48], [0.22, 0.16], [0.88, 0.56], [0.90, 0.72], [0.14, 0.88], [0.91, 0.36],
+        ].map(([tx, ty], i) => `<g transform="translate(${tx * W},${ty * H})">
+          <ellipse cx="0" cy="14" rx="14" ry="5" fill="rgba(0,0,0,0.2)"/>
+          <polygon points="0,-20 -14,12 14,12" fill="${i % 2 === 0 ? treeDark : treeLight}"/>
+          <polygon points="0,-30 -11,-4 11,-4" fill="${treeLight}"/>
+        </g>`).join('');
+
+        const [bx, by] = pts[9];
+        const lighthouse = `
+          <g transform="translate(${bx}, ${by - 30})">
+            ${isNight ? `<polygon class="anim-beam" points="0,-46 150,-92 150,-6" fill="#ffd97a" opacity="0.34"/>` : ''}
+            <path d="M-15,0 L-9,-44 L9,-44 L15,0 Z" fill="#f7f4eb" stroke="#22303a" stroke-width="2.5"/>
+            <rect x="-13" y="-17" width="26" height="8" fill="#d84a3e"/>
+            <rect x="-10" y="-33" width="20" height="8" fill="#d84a3e"/>
+            <rect x="-9" y="-53" width="18" height="10" rx="2" fill="#ffe17a" stroke="#22303a" stroke-width="2"/>
+            <polygon points="-11,-53 0,-66 11,-53" fill="#d84a3e" stroke="#22303a" stroke-width="2"/>
+          </g>`;
+
+        const fireflies = isNight ? [
+          [0.32, 0.44], [0.56, 0.62], [0.42, 0.72], [0.70, 0.34],
+        ].map(([fx, fy], i) => `<circle class="anim-firefly" style="animation-delay:${i * 0.6}s" cx="${fx * W}" cy="${fy * H}" r="4" fill="#ffd97a"/>`).join('') : '';
+
+        return `<defs><linearGradient id="riverGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bgTop}"/><stop offset="100%" stop-color="${bgBot}"/></linearGradient></defs>
+          <rect width="${W}" height="${H}" fill="url(#riverGrass)"/>
+          <path d="${forkA}" fill="none" stroke="${isNight ? '#10344f' : '#238ba8'}" stroke-width="40" stroke-linecap="round"/>
+          <path d="${forkB}" fill="none" stroke="${isNight ? '#10344f' : '#238ba8'}" stroke-width="36" stroke-linecap="round"/>
+          <path d="${mainRiver}" fill="none" stroke="${isNight ? '#10344f' : '#238ba8'}" stroke-width="56" stroke-linecap="round"/>
+          <path d="${forkA}" fill="none" stroke="${waterCol}" stroke-width="28" stroke-linecap="round"/>
+          <path d="${forkB}" fill="none" stroke="${waterCol}" stroke-width="26" stroke-linecap="round"/>
+          <path d="${mainRiver}" fill="none" stroke="${waterCol}" stroke-width="42" stroke-linecap="round"/>
+          <path class="anim-water" d="${forkA}" fill="none" stroke="${waterFoam}" stroke-width="3.5" stroke-dasharray="14 28" stroke-linecap="round" opacity="0.65"/>
+          <path class="anim-water" d="${forkB}" fill="none" stroke="${waterFoam}" stroke-width="3.5" stroke-dasharray="14 28" stroke-linecap="round" opacity="0.65"/>
+          <path class="anim-water" d="${mainRiver}" fill="none" stroke="${waterFoam}" stroke-width="4.5" stroke-dasharray="18 30" stroke-linecap="round" opacity="0.65"/>
+          ${clearings}${trees}${pathLine}${lighthouse}${fireflies}`;
+      }
+
+      function renderMap() {
+        const biome = BIOMES[state.biome];
+        const isNight = state.theme === 'night';
+        const mode = layoutMode();
+        const frame = $('mapFrame');
+        const fw = Math.round(frame.clientWidth);
+        const fh = Math.round(frame.clientHeight);
+        const W = fw > 120 ? fw : (mode === 'portrait' ? 360 : 1200);
+        const H = fh > 120 ? fh : (mode === 'portrait' ? 1040 : mode === 'landscape-short' ? 360 : 700);
+        const coords = getCoords(biome, mode);
+        const curIdx = state.progress[state.biome].currentIdx;
+
+        const vp = $('mapViewport');
+        vp.classList.toggle('is-portrait', mode === 'portrait');
+        vp.classList.toggle('is-landscape-short', mode === 'landscape-short');
+
+        $('biomeBadge').textContent = biome.badge;
+        $('biomeTitle').textContent = biome.title;
+        $('listTitle').textContent = `${biome.title} — Lista 2D`;
+        $('xpStat').textContent = `⚡ ${state.xp} XP`;
+        $('reviewCount').textContent = String(state.reviews);
+        $('btnReview').disabled = state.reviews === 0;
+        $('btnPlayCurrent').textContent = `▶ Fase ${biome.phases[curIdx].n}`;
+        $('btnPlayCurrent').setAttribute('aria-label', `Abrir fase atual: Fase ${biome.phases[curIdx].n} ${biome.phases[curIdx].title}`);
+
+        $('btnCloud').classList.toggle('is-selected', state.biome === 'cloud');
+        $('btnCloud').setAttribute('aria-pressed', String(state.biome === 'cloud'));
+        $('btnRiver').classList.toggle('is-selected', state.biome === 'river');
+        $('btnRiver').setAttribute('aria-pressed', String(state.biome === 'river'));
+
+        const svg = $('biomeSvg');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.innerHTML = state.biome === 'cloud'
+          ? renderCloudSvg(coords, isNight, W, H, curIdx)
+          : renderRiverSvg(coords, isNight, W, H, curIdx);
+
+        const layer = $('nodesLayer');
+        layer.innerHTML = '';
+        biome.phases.forEach((ph, idx) => {
+          const [px, py] = coords[idx];
+          const st = phaseState(state.biome, idx);
+          const stars = state.progress[state.biome].stars[idx] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `phase-node state-${st} ${ph.boss ? 'is-boss' : ''} ${state.focusedIdx === idx ? 'is-focused' : ''}`;
+          btn.style.left = `${px}%`;
+          btn.style.top = `${py}%`;
+          btn.setAttribute('data-phase-idx', String(idx));
+          const statusLabel = st === 'done' ? `concluída, ${stars} estrelas` : st === 'current' ? 'fase atual' : 'bloqueada';
+          btn.setAttribute('aria-label', `Fase ${ph.n}: ${ph.title} (${statusLabel})`);
+          btn.innerHTML = `
+            ${st === 'current' ? `<span class="rubi-marker">${rubiSvg(48)}</span>` : ''}
+            <span class="phase-disc" aria-hidden="true">${st === 'done' ? '★' : st === 'locked' ? '🔒' : ph.n}</span>
+            <span class="phase-chip">${ph.boss ? '🏁 ' : ''}${ph.title}</span>
+            ${st === 'done' && stars > 0 ? `<span class="stars-mini" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>` : ''}
+          `;
+          btn.addEventListener('click', () => selectPhase(idx, btn));
+          layer.appendChild(btn);
+        });
+
+        $('listRubiSlot').innerHTML = rubiSvg(56);
+        const listGrid = $('listGrid');
+        listGrid.innerHTML = '';
+        biome.phases.forEach((ph, idx) => {
+          const st = phaseState(state.biome, idx);
+          const stars = state.progress[state.biome].stars[idx] || 0;
+          const card = document.createElement('div');
+          card.className = `phase-card state-${st}`;
+          card.innerHTML = `
+            <span class="phase-disc" style="width:44px;height:44px;font-size:14px;" aria-hidden="true">${st === 'done' ? '★' : st === 'locked' ? '🔒' : ph.n}</span>
+            <div class="phase-card-info">
+              <strong>${ph.boss ? '🏁 ' : ''}${ph.n}. ${ph.title}</strong>
+              <small>${ph.desc}${st === 'done' ? ` · ${'★'.repeat(stars)}` : ''}</small>
+            </div>
+            <button type="button" class="btn ${st === 'current' ? 'primary' : ''}" ${st === 'locked' ? 'disabled' : ''}>
+              ${st === 'done' ? 'Rever' : st === 'current' ? 'Jogar' : 'Bloq.'}
+            </button>
+          `;
+          const cBtn = card.querySelector('button');
+          cBtn.addEventListener('click', () => selectPhase(idx, cBtn));
+          listGrid.appendChild(card);
+        });
+
+        $('mapViewport').hidden = state.view !== 'map';
+        $('listView').hidden = state.view !== 'list';
+        $('btnViewMode').textContent = state.view === 'map' ? '☰' : '🗺';
+        $('btnViewMode').setAttribute('aria-label', state.view === 'map' ? 'Abrir modo Lista 2D' : 'Voltar ao mapa');
+        $('btnViewMode').setAttribute('aria-pressed', String(state.view === 'list'));
+      }
+
+      let lastOpener = null;
+      let activeBriefIdx = null;
+
+      function scrollNodeIntoView(idx) {
+        if (state.view !== 'map') return;
+        const btn = $('nodesLayer').querySelector(`[data-phase-idx="${idx}"]`);
+        if (btn && btn.scrollIntoView) {
+          btn.scrollIntoView({ behavior: state.reduced ? 'auto' : 'smooth', block: 'center', inline: 'center' });
+        }
+      }
+
+      function openDialog(id, openerEl) {
+        lastOpener = openerEl || document.activeElement;
+        const el = $(id);
+        el.classList.add('is-open');
+        el.setAttribute('aria-hidden', 'false');
+        const firstBtn = el.querySelector('button:not(:disabled)');
+        if (firstBtn) firstBtn.focus();
+      }
+
+      function closeDialog(id, restore = true) {
+        const el = $(id);
+        if (!el.classList.contains('is-open')) return;
+        el.classList.remove('is-open');
+        el.setAttribute('aria-hidden', 'true');
+        if (restore && lastOpener && typeof lastOpener.focus === 'function') {
+          lastOpener.focus();
+        }
+      }
+
+      function selectPhase(idx, openerEl) {
+        const biome = BIOMES[state.biome];
+        const ph = biome.phases[idx];
+        const st = phaseState(state.biome, idx);
+        state.focusedIdx = idx;
+        renderMap();
+        scrollNodeIntoView(idx);
+
+        if (st === 'locked') {
+          showNotice(`Conclua a Fase ${ph.n - 1} para liberar "${ph.title}".`);
+          return;
+        }
+        activeBriefIdx = idx;
+        $('briefBadge').textContent = ph.boss ? `Missão Final · ${biome.landmark}` : `Fase ${ph.n} de 10 · ${biome.title}`;
+        $('briefTitle').textContent = ph.title;
+        $('briefDesc').textContent = ph.desc;
+        openDialog('briefBackdrop', openerEl);
+      }
+
+      function openMission() {
+        closeDialog('briefBackdrop', false);
+        state.selectedClient = 'c1';
+        state.pairs = {};
+        state.checked = false;
+        const ph = BIOMES[state.biome].phases[activeBriefIdx ?? state.progress[state.biome].currentIdx];
+        $('missionPhaseTag').textContent = `${BIOMES[state.biome].title} · Fase ${ph.n}`;
+        $('missionRubi').innerHTML = rubiSvg(52);
+        $('resultWrap').hidden = true;
+        $('btnFinishMission').hidden = true;
+        $('btnCheckMatch').hidden = false;
+        $('missionFeedback').textContent = '';
+        renderMatchControls();
+        $('missionOverlay').classList.add('is-open');
+        $('missionOverlay').setAttribute('aria-hidden', 'false');
+        $('btnExitMission').focus();
+      }
+
+      function closeMission() {
+        const el = $('missionOverlay');
+        if (!el.classList.contains('is-open')) return;
+        el.classList.remove('is-open');
+        el.setAttribute('aria-hidden', 'true');
+        if (lastOpener && typeof lastOpener.focus === 'function') {
+          lastOpener.focus();
+        } else {
+          $('btnPlayCurrent').focus();
+        }
+      }
+
+      function renderMatchControls() {
+        const clientBox = $('clientButtons');
+        const orderBox = $('orderButtons');
+        clientBox.innerHTML = '';
+        orderBox.innerHTML = '';
+
+        const pairedCount = Object.keys(state.pairs).length;
+        $('missionProgress').style.width = `${Math.round((pairedCount / CLIENTS.length) * 100) || 12}%`;
+
+        CLIENTS.forEach((c) => {
+          const pairedOrder = ORDERS.find((o) => o.id === state.pairs[c.id]);
+          const isOk = state.checked && pairedOrder && pairedOrder.answerFor === c.id;
+          const isBad = state.checked && pairedOrder && pairedOrder.answerFor !== c.id;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `match-btn ${state.selectedClient === c.id ? 'is-active' : ''} ${pairedOrder ? 'is-paired' : ''} ${isOk ? 'is-correct' : ''} ${isBad ? 'is-wrong' : ''}`;
+          b.innerHTML = `<span>${c.name}</span><small style="color:var(--text-2);font-weight:600;">${pairedOrder ? `→ ${pairedOrder.item}` : 'toque'}</small>`;
+          b.addEventListener('click', () => {
+            state.selectedClient = c.id;
+            state.checked = false;
+            renderMatchControls();
+          });
+          clientBox.appendChild(b);
+        });
+
+        ORDERS.forEach((o) => {
+          const ownerId = Object.keys(state.pairs).find((cid) => state.pairs[cid] === o.id);
+          const owner = CLIENTS.find((c) => c.id === ownerId);
+          const isOk = state.checked && ownerId === o.answerFor;
+          const isBad = state.checked && ownerId && ownerId !== o.answerFor;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `match-btn ${owner ? 'is-paired' : ''} ${isOk ? 'is-correct' : ''} ${isBad ? 'is-wrong' : ''}`;
+          b.innerHTML = `<span>${o.label}</span><small style="color:var(--text-2);font-weight:600;">${owner ? owner.name.split(' ')[2] : 'escolher'}</small>`;
+          b.addEventListener('click', () => {
+            if (!state.selectedClient) {
+              $('missionFeedback').textContent = 'Toque primeiro em um cliente.';
+              return;
+            }
+            Object.keys(state.pairs).forEach((k) => {
+              if (state.pairs[k] === o.id) delete state.pairs[k];
+            });
+            state.pairs[state.selectedClient] = o.id;
+            state.checked = false;
+            const nextEmpty = CLIENTS.find((c) => !state.pairs[c.id]);
+            state.selectedClient = nextEmpty ? nextEmpty.id : null;
+            $('missionFeedback').textContent = '';
+            renderMatchControls();
+          });
+          orderBox.appendChild(b);
+        });
+      }
+
+      // ---------- Listeners ----------
+      $('btnCloud').addEventListener('click', () => {
+        state.biome = 'cloud';
+        state.focusedIdx = state.progress.cloud.currentIdx;
+        renderMap();
+        scrollNodeIntoView(state.focusedIdx);
+        showNotice('Bioma ativo: Arquipélago nas Nuvens');
+      });
+
+      $('btnRiver').addEventListener('click', () => {
+        state.biome = 'river';
+        state.focusedIdx = state.progress.river.currentIdx;
+        renderMap();
+        scrollNodeIntoView(state.focusedIdx);
+        showNotice('Bioma ativo: Floresta dos Rios');
+      });
+
+      $('btnViewMode').addEventListener('click', () => {
+        state.view = state.view === 'map' ? 'list' : 'map';
+        renderMap();
+        if (state.view === 'map') scrollNodeIntoView(state.focusedIdx);
+      });
+
+      $('btnTheme').addEventListener('click', () => {
+        state.theme = state.theme === 'day' ? 'night' : 'day';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        $('btnTheme').textContent = state.theme === 'night' ? '☀️' : '🌙';
+        $('btnTheme').setAttribute('aria-label', state.theme === 'night' ? 'Alternar tema Dia' : 'Alternar tema Noite');
+        $('btnTheme').setAttribute('aria-pressed', String(state.theme === 'night'));
+        renderMap();
+      });
+
+      function syncReducedUi() {
+        document.documentElement.setAttribute('data-reduced', String(state.reduced));
+        $('btnReduced').textContent = state.reduced ? '▶' : '⏸';
+        $('btnReduced').setAttribute('aria-pressed', String(state.reduced));
+        $('btnReduced').setAttribute('aria-label', state.reduced ? 'Reativar animações' : 'Ativar movimento reduzido');
+      }
+
+      $('btnReduced').addEventListener('click', () => {
+        state.reduced = !state.reduced;
+        syncReducedUi();
+        showNotice(state.reduced ? 'Movimento reduzido ativado' : 'Animações reativadas');
+      });
+
+      if (reducedQuery && reducedQuery.addEventListener) {
+        reducedQuery.addEventListener('change', (ev) => {
+          state.reduced = ev.matches;
+          syncReducedUi();
+        });
+      }
+
+      function moveFocus(delta) {
+        state.focusedIdx = Math.max(0, Math.min(9, state.focusedIdx + delta));
+        renderMap();
+        scrollNodeIntoView(state.focusedIdx);
+        const btn = $('nodesLayer').querySelector(`[data-phase-idx="${state.focusedIdx}"]`);
+        if (btn && state.view === 'map') btn.focus();
+      }
+
+      $('btnPrev').addEventListener('click', () => moveFocus(-1));
+      $('btnNext').addEventListener('click', () => moveFocus(1));
+      $('btnFocusRubi').addEventListener('click', () => {
+        state.focusedIdx = state.progress[state.biome].currentIdx;
+        renderMap();
+        scrollNodeIntoView(state.focusedIdx);
+        const btn = $('nodesLayer').querySelector(`[data-phase-idx="${state.focusedIdx}"]`);
+        if (btn && state.view === 'map') btn.focus();
+      });
+
+      $('btnPlayCurrent').addEventListener('click', () => {
+        selectPhase(state.progress[state.biome].currentIdx, $('btnPlayCurrent'));
+      });
+
+      $('btnCloseBrief').addEventListener('click', () => closeDialog('briefBackdrop'));
+      $('btnCancelBrief').addEventListener('click', () => closeDialog('briefBackdrop'));
+      $('btnStartMission').addEventListener('click', openMission);
+      $('btnExitMission').addEventListener('click', closeMission);
+
+      $('btnResetMatch').addEventListener('click', () => {
+        state.pairs = {};
+        state.selectedClient = 'c1';
+        state.checked = false;
+        $('resultWrap').hidden = true;
+        $('btnFinishMission').hidden = true;
+        $('btnCheckMatch').hidden = false;
+        $('missionFeedback').textContent = '';
+        renderMatchControls();
+      });
+
+      $('btnCheckMatch').addEventListener('click', () => {
+        if (Object.keys(state.pairs).length < CLIENTS.length) {
+          $('missionFeedback').textContent = 'Combine os 3 clientes antes de conferir.';
+          return;
+        }
+        state.checked = true;
+        const allOk = CLIENTS.every((c) => {
+          const o = ORDERS.find((x) => x.id === state.pairs[c.id]);
+          return o && o.answerFor === c.id;
+        });
+        renderMatchControls();
+        if (allOk) {
+          $('missionFeedback').textContent = 'Perfeito! LEFT JOIN preserva Carla mesmo sem pedido (NULL).';
+          $('resultRows').innerHTML = CLIENTS.map((c) => {
+            const o = ORDERS.find((x) => x.id === state.pairs[c.id]);
+            return `<tr><td>${c.name.slice(4)}</td><td><code>${o.item}</code></td><td>${o.item === 'NULL' ? 'Só esquerda' : 'Ambas'}</td></tr>`;
+          }).join('');
+          $('resultWrap').hidden = false;
+          $('btnCheckMatch').hidden = true;
+          $('btnFinishMission').hidden = false;
+        } else {
+          $('missionFeedback').textContent = 'Revise o cliente_id de cada pedido e tente de novo.';
+        }
+      });
+
+      $('btnFinishMission').addEventListener('click', () => {
+        const prog = state.progress[state.biome];
+        const doneIdx = activeBriefIdx ?? prog.currentIdx;
+        prog.stars[doneIdx] = 3;
+        if (doneIdx === prog.currentIdx && prog.currentIdx < 9) {
+          prog.currentIdx += 1;
+        }
+        state.focusedIdx = prog.currentIdx;
+        state.xp += 25;
+        closeMission();
+        renderMap();
+        scrollNodeIntoView(prog.currentIdx);
+        showNotice(`Missão concluída (+25 XP)! Rubi avançou para a Fase ${prog.currentIdx + 1}.`);
+      });
+
+      $('btnReview').addEventListener('click', () => {
+        $('reviewBody').innerHTML = `
+          <div style="padding:10px 12px;border-radius:12px;background:var(--surface-strong);font-size:13px;">
+            <strong>1. LEFT JOIN vs INNER JOIN</strong><br>
+            <span style="color:var(--text-2);">LEFT JOIN mantém todos os clientes da esquerda e preenche pedidos ausentes com NULL.</span>
+          </div>
+          <div style="padding:10px 12px;border-radius:12px;background:var(--surface-strong);font-size:13px;">
+            <strong>2. Chave estrangeira (FK)</strong><br>
+            <span style="color:var(--text-2);">pedidos.cliente_id referencia clientes.id para unir os registros corretos.</span>
+          </div>`;
+        openDialog('reviewBackdrop', $('btnReview'));
+      });
+      $('btnCloseReview').addEventListener('click', () => closeDialog('reviewBackdrop'));
+      $('btnClearReview').addEventListener('click', () => {
+        state.reviews = 0;
+        state.xp += 15;
+        closeDialog('reviewBackdrop');
+        renderMap();
+        showNotice('Revisão concluída! +15 XP (simulação).');
+      });
+
+      $('btnKit').addEventListener('click', () => openDialog('kitBackdrop', $('btnKit')));
+      $('btnKitTop').addEventListener('click', () => openDialog('kitBackdrop', $('btnKitTop')));
+      $('btnCloseKit').addEventListener('click', () => closeDialog('kitBackdrop'));
+
+      // Teclado: Esc fecha diálogos; setas navegam entre fases; Tab preso no modal aberto
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDialog('briefBackdrop');
+          closeDialog('reviewBackdrop');
+          closeDialog('kitBackdrop');
+          closeMission();
+          return;
+        }
+
+        const openOverlay = document.querySelector('.backdrop.is-open, .mission-overlay.is-open');
+        if (openOverlay && e.key === 'Tab') {
+          const focusables = Array.from(openOverlay.querySelectorAll('button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'))
+            .filter((el) => el.offsetParent !== null);
+          if (focusables.length > 0) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+
+        if (!openOverlay && state.view === 'map') {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            moveFocus(1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            moveFocus(-1);
+          }
+        }
+      });
+
+      syncReducedUi();
+      window.addEventListener('resize', renderMap);
+      renderMap();
+      setTimeout(() => scrollNodeIntoView(state.focusedIdx), 80);
+    })();
+  </script>
+</body>
+</html>
