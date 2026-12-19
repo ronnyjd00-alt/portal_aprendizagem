@@ -45,15 +45,21 @@ function shuffle<T>(arr: T[], seed: string): T[] {
 }
 
 export function ChoiceView({
+  rotation,
   step,
   locked,
   onReport,
 }: {
+  rotation: number;
   step: ChoiceStep | MistakeStep;
   locked: boolean;
   onReport: (r: Report) => void;
 }) {
-  const options = useMemo(() => shuffle(step.options, step.id), [step]);
+  const options = useMemo(() => {
+    const base = shuffle(step.options, step.id);
+    const offset = rotation % base.length;
+    return base.slice(offset).concat(base.slice(0, offset));
+  }, [step, rotation]);
   const [sel, setSel] = useState<number | null>(null);
   const question = step.kind === 'choice' ? step.question : step.prompt;
   const code = step.kind === 'choice' ? step.code : step.wrongCode;
@@ -138,7 +144,7 @@ export function BuildView({ step, locked, onReport }: { step: BuildStep; locked:
   );
 }
 
-export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boolean; onReport: (r: Report) => void }) {
+export function SqlView({ step, locked, onReport, lessonId, repeated }: { lessonId: string; repeated: boolean; step: SqlStep; locked: boolean; onReport: (r: Report) => void }) {
   const [code, setCode] = useState(step.starter ?? '');
   const [res, setRes] = useState<QueryResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -153,7 +159,7 @@ export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boo
   const doCheck = async () => {
     setBusy(true);
     try {
-      const r = await check(code, step.solution, step.ordered);
+      const r = await check(code, step.solution, step.ordered, lessonId);
       if (r.correct) {
         setRes(r.result);
         setErr(null);
@@ -188,7 +194,7 @@ export function SqlView({ step, locked, onReport }: { step: SqlStep; locked: boo
             onReport({
               correct: false,
               revealed: true,
-              message: `Sem problema, faz parte! Leia a solução com calma:\n${step.solution}\nEsse exercício volta no fim da lição para você fazer sozinho.`,
+              message: `Sem problema, faz parte! Leia a solução com calma:\n${step.solution}\n${repeated ? 'Agora refaça a consulta sem a solução.' : 'Esse exercício volta no fim da lição para você fazer sozinho.'}`,
             });
           }}
         >

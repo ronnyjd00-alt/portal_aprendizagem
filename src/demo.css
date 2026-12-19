@@ -1,0 +1,12 @@
+.sql-demo{height:100dvh;overflow:auto;background:#f8f5eb;color:#172e39;font:16px/1.45 system-ui;padding:clamp(10px,4vw,40px);box-sizing:border-box}
+.sql-demo article{max-width:580px;margin:auto;padding:clamp(14px,4vw,32px);background:white;border-radius:22px;box-shadow:0 8px 30px #31414312}
+.sql-demo small,.sql-demo strong{color:#066757;font-weight:800}
+.sql-demo h1{font-size:clamp(25px,5vw,38px);line-height:1.07;margin:16px 0}
+.sql-demo p{margin:16px 0}
+.demo-data,.demo-options{display:flex;gap:6px}
+.demo-data div,.sql-demo button,.sql-demo a{flex:1;min-width:0;text-align:center;border-radius:12px;padding:12px 3px;background:#e6f7f1;overflow-wrap:anywhere;font-size:14px}
+.sql-demo button,.sql-demo a{display:block;background:#123749;color:white;border:0;font-weight:750;cursor:pointer;min-height:48px;width:100%;text-decoration:none}
+.sql-demo button[aria-pressed=true],.sql-demo a{background:#ffbd54;color:#20313c}
+.sql-demo table{width:100%;border-collapse:collapse;text-align:left}
+.sql-demo td,.sql-demo th{padding:4px 10px;border-bottom:1px solid #dce8e9}
+.sql-demo pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122836;color:#aff3d4;border-radius:12px;padding:12px;font:14px/1.45 monospace;margin:14px 0}

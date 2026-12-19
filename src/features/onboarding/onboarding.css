@@ -1256,3 +1256,13 @@
     animation: none !important;
   }
 }
+
+.ob-welcome:has(> .ui-toast) { grid-template-rows:auto auto 1fr }
+.ob-welcome > .ui-toast {
+  position:relative; inset:auto; translate:none;
+  margin:4px auto; width:fit-content; max-width:calc(100% - 12px);
+}
+@media(max-height:680px) and (max-width:480px) {
+  .ob-welcome .ob-welcome-mascot { display:none }
+  .ob-welcome .ob-welcome-main { padding-block:12px }
+}

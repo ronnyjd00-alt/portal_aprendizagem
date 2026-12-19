@@ -2,7 +2,8 @@
 import type { SqlJsStatic } from 'sql.js';
 import { getDatasetSql, LOCALE_NAMES, tableNames } from '../content/sql/w1/schema-i18n';
 import type { ContentLang } from '../content/sql/w1/i18n';
-import { checkQuery, runQuery } from './sqlCore';
+import { checkLessonQuery } from './transfer';
+import { runQuery } from './sqlCore';
 
 let loading: Promise<SqlJsStatic> | null = null;
 
@@ -67,8 +68,8 @@ export async function run(query: string) {
   return runQuery(await loadSql(), getDatasetSql(lang), query);
 }
 
-export async function check(query: string, solution: string, ordered?: boolean) {
-  return checkQuery(await loadSql(), getDatasetSql(lang), query, solution, ordered);
+export async function check(query: string, solution: string, ordered?: boolean, lessonId?: string) {
+  return checkLessonQuery(await loadSql(), lang, query, solution, ordered, lessonId);
 }
 
 export async function tablePreview(table: string) {

@@ -6,6 +6,8 @@ export type EventName =
   | 'onboarding_done'
   | 'signup_prompt_view'
   | 'signup_choice'
+  | 'demo_answer'
+  | 'demo_continue'
   | 'home_view'
   | 'continue_click'
   | 'track_open'

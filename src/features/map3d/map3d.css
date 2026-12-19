@@ -459,3 +459,32 @@
     bottom: calc(10px + env(safe-area-inset-bottom));
   }
 }
+
+/* Keep chrome outside the list scrollport, even when the header wraps. */
+.m3d-page.is-list { display:flex; flex-direction:column }
+.is-list .m3d-hud-top,.is-list .m3d-hud-bottom { position:relative; inset:auto; flex:none; padding:8px 12px }
+.is-list .m3d-hud-bottom { padding-bottom:max(8px,env(safe-area-inset-bottom)) }
+.is-list .m3d-fallback { flex:1; min-height:0; padding:12px; isolation:isolate }
+.is-list .m3d-fallback-bg { z-index:-1 }
+.m3d-start.ui-chip { pointer-events:auto; background:var(--accent); color:#11202a; min-height:44px; font-weight:800 }
+.m3d-settings { pointer-events:auto; position:relative }
+.m3d-settings summary { list-style:none; cursor:pointer; font-size:22px }
+.m3d-settings summary::-webkit-details-marker { display:none }
+.m3d-settings[open] .m3d-hud-right {
+  position:absolute; right:0; top:calc(100% + 6px); padding:12px; width:min(290px,90vw);
+  background:var(--bg-1); border-radius:18px; box-shadow:var(--shadow);
+  max-height:60dvh; overflow:auto
+}
+@media (max-width:950px), (max-height:500px) {
+  .m3d-hud-top { flex-wrap:nowrap; gap:4px }
+  .m3d-hud-title { display:none }
+  .m3d-hud-left { gap:4px }
+  .m3d-page .m3d-world-btn { padding:6px 9px; min-height:44px; font-size:13px }
+  .m3d-page .m3d-icon-btn { width:44px; height:44px }
+  .m3d-hud-bottom { gap:6px; justify-content:center }
+  .m3d-presets { width:100%; justify-content:center; gap:5px }
+  .m3d-presets .ui-chip { font-size:12px; padding:6px 9px }
+  .m3d-fallback-head { flex-wrap:wrap }
+  .m3d-fallback-grid { grid-template-columns:minmax(0,1fr) }
+  .m3d-fallback-card { overflow-wrap:anywhere }
+}

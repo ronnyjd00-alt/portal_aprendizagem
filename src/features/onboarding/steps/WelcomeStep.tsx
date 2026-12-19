@@ -55,6 +55,15 @@ export function WelcomeStep({ onStart, onHaveAccount }: Props) {
         <LangSwitch />
       </header>
 
+      <Toast
+        open={toastOpen}
+        message={toastMsg}
+        action={t('toast.changeAction')}
+        onAction={() => setLangSheetOpen(true)}
+        onClose={() => setToastOpen(false)}
+        ms={5000}
+      />
+
       <main className="ob-welcome-main">
         <div className="ob-welcome-mascot">
           <div className="ob-welcome-bubble">
@@ -85,15 +94,6 @@ export function WelcomeStep({ onStart, onHaveAccount }: Props) {
           </motion.div>
         </motion.div>
       </main>
-
-      <Toast
-        open={toastOpen}
-        message={toastMsg}
-        action={t('toast.changeAction')}
-        onAction={() => setLangSheetOpen(true)}
-        onClose={() => setToastOpen(false)}
-        ms={5000}
-      />
 
       <Sheet
         open={langSheetOpen}

@@ -31,6 +31,7 @@ export function LessonPlayer({
   mode: 'lesson' | 'review';
   events: PlayerEvents;
 }) {
+  const [attempt, setAttempt] = useState(0);
   const [queue, setQueue] = useState<QueueItem[]>(items);
   const [idx, setIdx] = useState(0);
   const [report, setReport] = useState<Report | null>(null);
@@ -50,6 +51,7 @@ export function LessonPlayer({
   };
 
   const next = () => {
+    setAttempt(0);
     setReport(null);
     setFailedHere(false);
     if (idx + 1 >= queue.length) {
@@ -60,9 +62,12 @@ export function LessonPlayer({
   };
 
   const onReport = (r: Report) => {
-    setReport(r);
+    // A repeated miss stays here until corrected. Keep SQL editable after normal errors.
+    const retryHere = item.requeued && !r.correct && !r.retryable;
+    setReport(retryHere ? { ...r, retryable: true } : r);
     if (r.correct) {
       sfx('correct');
+      if (mode === 'review' && (item.requeued || failedHere)) return;
       if (mode === 'review') {
         gain(XP.reviewCorrect);
         events.onReviewAnswer?.(item.lessonId, item.step.id, true);
@@ -108,13 +113,13 @@ export function LessonPlayer({
       </header>
       <div className="player-title muted small">{mode === 'review' ? '🔁 Revisão do dia' : title}</div>
 
-      <main className="player-body" key={`${idx}-${step.id}`}>
+      <main className="player-body" key={`${idx}-${step.id}-${attempt}`}>
         {item.requeued && <div className="badge again">↩️ De novo, agora você consegue!</div>}
         {step.kind === 'intro' && <FoxSays text={step.fox} size={110} />}
         {step.kind === 'concept' && <ConceptView step={step} />}
-        {(step.kind === 'choice' || step.kind === 'mistake') && <ChoiceView step={step} locked={locked} onReport={onReport} />}
+        {(step.kind === 'choice' || step.kind === 'mistake') && <ChoiceView rotation={(item.requeued ? 1 : 0) + attempt} step={step} locked={locked} onReport={onReport} />}
         {step.kind === 'build' && <BuildView step={step} locked={locked} onReport={onReport} />}
-        {step.kind === 'sql' && <SqlView step={step} locked={locked} onReport={onReport} />}
+        {step.kind === 'sql' && <SqlView lessonId={item.lessonId} repeated={!!item.requeued} step={step} locked={locked} onReport={onReport} />}
         {step.kind === 'recap' && (
           <div className="recap">
             <Fox mood="celebrate" size={90} />
@@ -142,7 +147,10 @@ export function LessonPlayer({
             </div>
           </div>
           {report.retryable && !report.correct ? (
-            <button className="btn wide" onClick={() => setReport(null)}>Tentar de novo</button>
+            <button className="btn wide" onClick={() => {
+              if (step.kind !== 'sql' || report.revealed) setAttempt(a => a + 1);
+              setReport(null);
+            }}>Tentar de novo</button>
           ) : (
             <button className={`btn wide ${report.correct ? 'primary' : 'danger'}`} onClick={next}>Continuar</button>
           )}

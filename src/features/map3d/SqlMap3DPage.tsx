@@ -21,7 +21,7 @@ import {
   today,
   type Progress,
 } from '../../engine/progress';
-import { loadSql, setSqlLang } from '../../engine/sql';
+import { setSqlLang } from '../../engine/sql';
 import { isMuted, setMuted, sfx } from '../../engine/sfx';
 import { Fox } from '../../components/Fox';
 import { LessonPlayer, type QueueItem } from '../../components/LessonPlayer';
@@ -55,7 +55,7 @@ import {
 } from './quality';
 import './map3d.css';
 
-preloadValleyModels();
+
 
 type Screen =
   | { name: 'map' }
@@ -531,15 +531,12 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
     setSqlLang(lang);
   }, [lang]);
 
+  const render3d = webglSupported && preset.use3d;
   useEffect(() => {
-    if (activeWorld === 2) {
-      preloadCityModels();
-    }
-  }, [activeWorld]);
-
-  useEffect(() => {
-    loadSql();
-  }, []);
+    if (!render3d) return;
+    if (activeWorld === 2) preloadCityModels();
+    else preloadValleyModels();
+  }, [activeWorld, render3d]);
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
@@ -727,7 +724,7 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   const briefLesson = briefPhase?.level.lesson;
 
   return (
-    <div className="ui-root m3d-page">
+    <div className={`ui-root m3d-page ${render3d ? 'is-scene' : 'is-list'}`}>
       {/* Topo com voltar, título do mundo, ofensiva, XP, som, idioma e tema */}
       <header className="m3d-hud-top">
         <div className="m3d-hud-left">
@@ -771,7 +768,9 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
           </div>
         </div>
 
-        <div className="m3d-hud-right">
+        <details className="m3d-settings">
+          <summary className="m3d-icon-btn" aria-label={t('mapControls')}>⚙</summary>
+          <div className="m3d-hud-right">
           <div className="m3d-stat-pill streak" title={t('streakTitle')}>
             🔥 <CountUp value={progress.streak} ms={350} />
           </div>
@@ -796,6 +795,7 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
             <ThemeSwitch />
           </div>
         </div>
+      </details>
       </header>
 
       {/* Lista textual oculta para leitores de tela + navegação completa por teclado (Tab + Enter) */}
@@ -905,6 +905,11 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
           </div>
         ) : <div />}
 
+        {render3d && phases[currentIndex] && (
+          <button className="m3d-start ui-chip" onClick={() => handleSelectPhase(phases[currentIndex])}>
+            ▶ {t('open')} · {phases[currentIndex].level.number}
+          </button>
+        )}
         <div className="m3d-review-dock">
           <Button variant="secondary" disabled={due.length === 0} onClick={startReview}>
             🔁 {t('review')} {due.length > 0 ? `(${due.length})` : ''}
