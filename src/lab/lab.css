@@ -7,3 +7,11 @@
 .lab pre,.lab textarea{white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box;width:100%;background:#102a3a;color:#e4fff8;padding:14px;border-radius:12px;font:16px/1.5 monospace;margin:12px 0}
 .lab textarea{min-height:160px}.lab-table{overflow:auto}.lab td{border:1px solid #cedadf;padding:6px}
 .world-preview{display:flex;flex-direction:column;padding:0}.world-preview a{margin:0;border-radius:0}.world-preview iframe{flex:1;min-height:0;border:0}
+.lab-today{border:1px solid #3DD6C6;border-radius:12px;padding:12px 14px;margin:12px 0}
+.lab-today p{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab-primary{font-weight:700}
+.lab-note{border-left:4px solid #FFB547;padding-left:10px;overflow-wrap:anywhere}
+.lab-recover{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.lab [role=status]:focus{outline:2px solid #3DD6C6;outline-offset:2px}
+.lab textarea{width:100%;box-sizing:border-box;min-height:120px;font-size:16px}
+.lab button{max-width:100%;white-space:normal;overflow-wrap:anywhere}

@@ -29,7 +29,9 @@ describe('evidência', () => {
   it('dica, variante, bases incompletas ou 2ª tentativa = só assistida', () => {
     expect(evidenceMap([ok('a5', at(0), { hintsUsed: 1 })]).get('a5')).toBe('assistida');
     expect(evidenceMap([ok('a5', at(0), { basesPassed: ['main', 'hidden'] })]).get('a5')).toBe('assistida');
-    expect(evidenceMap([ok('a1', at(0), { variant: true })]).get('a1')).toBe('assistida');
+    expect(evidenceMap([ok('a2', at(0), { variant: true })]).get('a2')).toBe('assistida');
+    // v4: escolha certa mostra contato, não domínio de SQL.
+    expect(evidenceMap([ok('a1')]).get('a1')).toBe('concluida');
     expect(evidenceMap([bad('a5'), ok('a5', at(0, 1))]).get('a5')).toBe('assistida');
   });
   it('reload ou repetir a mesma resposta não gera domínio novo', () => {
@@ -49,9 +51,9 @@ describe('recomendação', () => {
     expect(recommend([], new Date(t0)).decisionId).toBe('a1');
     expect(recommend([ok('a1')], new Date(t0)).decisionId).toBe('a2');
   });
-  it('depois de um erro oferece variante em outra base, nunca a mesma tela', () => {
+  it('depois de um erro oferece um caso novo com dados próprios, nunca a base escondida do desafio', () => {
     const r1 = recommend([ok('a1'), bad('a2', at(0, 1))], new Date(t0));
-    expect(r1).toMatchObject({ kind: 'variante', decisionId: 'a2', base: 'hidden' });
+    expect(r1).toMatchObject({ kind: 'variante', decisionId: 'a2', itemId: 'v-join-oficina', base: 'main' });
   });
   it('não prende em loop: após 2 erros seguidos libera a próxima com apoio', () => {
     const h = [ok('a1'), bad('a2', at(0, 1)), bad('a2', at(0, 2))];
@@ -62,11 +64,10 @@ describe('recomendação', () => {
     expect(recommend([], new Date(t0), { preferChallenge: true }).decisionId).toBe('a2');
     expect(recommend([ok('a2')], new Date(t0), { preferChallenge: true }).decisionId).toBe('a5');
   });
-  it('pula prática já comprovada por um caso novo resolvido sozinho', () => {
-    // Foi direto ao caso novo a5 e resolveu sozinho: a prática a2 (mesmo conceito) é pulada.
+  it('v4: prática comprovada é oferecida para pular, não pulada sozinha', () => {
     const h = [ok('a1'), ok('a5', at(0, 1))];
-    expect(recommend(h, new Date(t0)).decisionId).toBe('a3');
-    expect(recommend([ok('a1')], new Date(t0)).decisionId).toBe('a2');
+    expect(recommend(h, new Date(t0)).decisionId).toBe('a2');
+    expect(recommend(h, new Date(t0), { skipped: ['a2'] }).decisionId).toBe('a3');
   });
   it('a transferência (missão C) só abre depois dos casos novos de A e B', () => {
     const a = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map((id, i) => ok(id, at(0, i)));
@@ -85,13 +86,14 @@ describe('recomendação', () => {
 describe('revisão 1/3/7 dias', () => {
   it('agenda, cobra na data e avança ou volta', () => {
     const h = [ok('a5', at(0))];
-    expect(reviewSchedule(h)[0]).toMatchObject({ stage: 0, due: at(1) });
-    expect(dueReviews(h, new Date(t0 + DAY / 2))).toHaveLength(0);
-    expect(recommend(h, new Date(t0 + DAY))).toMatchObject({ kind: 'revisao', decisionId: 'a5', base: 'hidden' });
+    const d0 = Math.floor(t0 / DAY);
+    expect(reviewSchedule(h)[0]).toMatchObject({ stage: 0, dueDay: d0 + 1 });
+    expect(dueReviews(h, new Date(t0 + DAY / 4))).toHaveLength(0);
+    expect(recommend(h, new Date(t0 + DAY))).toMatchObject({ kind: 'revisao', optional: true, base: 'main' });
     const h2 = [...h, ok('a5', at(1), { answer: 'outra' })];
-    expect(reviewSchedule(h2)[0]).toMatchObject({ stage: 1, due: at(4) });
+    expect(reviewSchedule(h2)[0]).toMatchObject({ stage: 1, dueDay: d0 + 4 });
     const h3 = [...h2, bad('a5', at(4))];
-    expect(reviewSchedule(h3)[0]).toMatchObject({ stage: 0, due: at(5) });
+    expect(reviewSchedule(h3)[0]).toMatchObject({ stage: 0, dueDay: d0 + 5 });
   });
   it('a mesma resposta correta, dias depois, ainda vale como revisão', () => {
     const h = [ok('b5', at(0), { answer: 'q' }), ok('b5', at(1), { answer: 'q' })];
@@ -103,10 +105,11 @@ describe('revisão 1/3/7 dias', () => {
 });
 
 describe('integração sem substituir o progresso atual', () => {
-  it('progresso antigo vira prática assistida, nunca domínio', () => {
+  it('progresso antigo vira conclusão, nunca domínio', () => {
     const h = fromLabProgress({ a1: 'De primeira', a2: 'Com apoio', zz: 'x' }, at(0));
     expect(h.map((a) => a.decisionId)).toEqual(['a1', 'a2']);
-    expect(evidenceMap(h).get('a1')).toBe('assistida');
+    expect(evidenceMap(h).get('a1')).toBe('concluida');
+    expect(evidenceMap(h).get('a2')).toBe('concluida');
     expect(recommend(h, new Date(t0)).decisionId).toBe('a3');
     expect(ADAPTIVE_KEY).not.toBe('portal.laboratorio.v2');
   });
