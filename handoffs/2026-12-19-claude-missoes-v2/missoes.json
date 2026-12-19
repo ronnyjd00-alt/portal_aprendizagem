@@ -1,0 +1,2779 @@
+{
+ "missoes": [
+  {
+   "id": "missao-a-clientes-sem-pedido",
+   "schema": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), data TEXT NOT NULL, valor REAL, status TEXT NOT NULL);",
+   "bases": {
+    "main": {
+     "clientes": [
+      [
+       1,
+       "Ana",
+       "Recife"
+      ],
+      [
+       2,
+       "Bia",
+       "Natal"
+      ],
+      [
+       3,
+       "Caio",
+       "Recife"
+      ],
+      [
+       4,
+       "Ana",
+       "Natal"
+      ],
+      [
+       5,
+       "Davi",
+       null
+      ],
+      [
+       6,
+       "Eva",
+       "Natal"
+      ],
+      [
+       7,
+       "Fábio",
+       "Recife"
+      ]
+     ],
+     "pedidos": [
+      [
+       10,
+       1,
+       "2026-10-05",
+       50,
+       "entregue"
+      ],
+      [
+       11,
+       1,
+       "2026-11-10",
+       30,
+       "entregue"
+      ],
+      [
+       12,
+       1,
+       "2026-11-12",
+       20,
+       "cancelado"
+      ],
+      [
+       13,
+       3,
+       "2026-11-03",
+       40,
+       "cancelado"
+      ],
+      [
+       14,
+       4,
+       "2026-11-20",
+       null,
+       "entregue"
+      ],
+      [
+       15,
+       6,
+       "2026-09-01",
+       25,
+       "entregue"
+      ],
+      [
+       16,
+       null,
+       "2026-11-02",
+       99,
+       "entregue"
+      ],
+      [
+       17,
+       7,
+       "2026-08-15",
+       15,
+       "entregue"
+      ],
+      [
+       18,
+       7,
+       "2026-11-18",
+       12,
+       "cancelado"
+      ]
+     ]
+    },
+    "hidden": {
+     "clientes": [
+      [
+       1,
+       "Rui",
+       "Belém"
+      ],
+      [
+       2,
+       "Rui",
+       "Belém"
+      ],
+      [
+       3,
+       "Lia",
+       "Manaus"
+      ],
+      [
+       4,
+       "Téo",
+       "Manaus"
+      ],
+      [
+       5,
+       "Sol",
+       "Belém"
+      ]
+     ],
+     "pedidos": [
+      [
+       1,
+       1,
+       "2026-11-05",
+       10,
+       "entregue"
+      ],
+      [
+       2,
+       1,
+       "2026-11-06",
+       15,
+       "entregue"
+      ],
+      [
+       3,
+       1,
+       "2026-11-07",
+       5,
+       "cancelado"
+      ],
+      [
+       4,
+       3,
+       "2026-11-08",
+       8,
+       "cancelado"
+      ],
+      [
+       5,
+       null,
+       "2026-11-09",
+       1,
+       "entregue"
+      ],
+      [
+       6,
+       5,
+       "2026-10-01",
+       null,
+       "entregue"
+      ],
+      [
+       7,
+       1,
+       "2026-09-01",
+       3,
+       "entregue"
+      ]
+     ]
+    },
+    "extra": {
+     "clientes": [
+      [
+       1,
+       "Mel",
+       "Rio"
+      ],
+      [
+       2,
+       "Nei",
+       "Rio"
+      ],
+      [
+       3,
+       "Ozi",
+       "Lima"
+      ],
+      [
+       4,
+       "Pam",
+       "Lima"
+      ]
+     ],
+     "pedidos": [
+      [
+       1,
+       1,
+       "2026-11-20",
+       5,
+       "entregue"
+      ],
+      [
+       2,
+       1,
+       "2026-10-01",
+       5,
+       "entregue"
+      ],
+      [
+       3,
+       2,
+       "2026-10-10",
+       7,
+       "entregue"
+      ],
+      [
+       4,
+       2,
+       "2026-11-11",
+       7,
+       "cancelado"
+      ],
+      [
+       5,
+       4,
+       "2026-11-01",
+       null,
+       "pendente"
+      ]
+     ]
+    }
+   },
+   "titulo": {
+    "pt": "Quem nunca comprou?",
+    "en": "Who never bought?",
+    "es": "¿Quién nunca compró?"
+   },
+   "adversarial": {
+    "pt": "Bia e Davi sem pedido; Caio só cancelou; Eva e Fábio compraram há tempo (inativos); duas Anas com ids diferentes; valor NULL (14); pedido órfão sem cliente (16); cidade NULL (Davi); Fábio tem compra antiga e cancelamento recente.",
+    "en": "Bia and Davi have no orders; Caio only cancelled; Eva and Fábio bought long ago (inactive); two Anas with different ids; NULL value (14); orphan order with no customer (16); NULL city (Davi); Fábio has an old purchase and a recent cancellation.",
+    "es": "Bia y Davi sin pedido; Caio solo canceló; Eva y Fábio compraron hace tiempo (inactivos); dos Anas con ids distintos; valor NULL (14); pedido huérfano sin cliente (16); ciudad NULL (Davi); Fábio tiene una compra antigua y una cancelación reciente."
+   },
+   "decisoes": [
+    {
+     "id": "a1",
+     "fase": "prever",
+     "tipo": "choice",
+     "criterio": {
+      "pt": "Acerta na 1ª tentativa e explica o porquê na escolha seguinte.",
+      "en": "Correct on the first try and explains why in the next choice.",
+      "es": "Acierta al primer intento y explica el porqué en la siguiente elección."
+     },
+     "pergunta": {
+      "pt": "Sem executar: quantas linhas cada consulta devolve? (1) INNER JOIN (2) LEFT JOIN, ambas partindo de clientes.",
+      "en": "Without running: how many rows does each query return? (1) INNER JOIN (2) LEFT JOIN, both starting from clientes.",
+      "es": "Sin ejecutar: ¿cuántas filas devuelve cada consulta? (1) INNER JOIN (2) LEFT JOIN, ambas desde clientes."
+     },
+     "code": "SELECT c.nome, p.id FROM clientes c INNER JOIN pedidos p ON p.cliente_id = c.id;\nSELECT c.nome, p.id FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id;",
+     "contar": [
+      "SELECT c.nome, p.id FROM clientes c INNER JOIN pedidos p ON p.cliente_id = c.id",
+      "SELECT c.nome, p.id FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id"
+     ],
+     "esperado": [
+      8,
+      10
+     ],
+     "options": [
+      {
+       "correct": true,
+       "text": {
+        "pt": "8 e 10",
+        "en": "8 and 10",
+        "es": "8 y 10"
+       },
+       "why": {
+        "pt": "INNER só mantém pares: 3 da Ana(1), 1 do Caio, 1 da Ana(4), 1 da Eva e 2 do Fábio. O LEFT acrescenta Bia e Davi com p.id NULL. O pedido 16 não tem cliente e não entra.",
+        "en": "INNER keeps only pairs: 3 for Ana(1), 1 for Caio, 1 for Ana(4), 1 for Eva and 2 for Fábio. LEFT adds Bia and Davi with p.id NULL. Order 16 has no customer and is left out.",
+        "es": "INNER solo mantiene pares: 3 de Ana(1), 1 de Caio, 1 de Ana(4), 1 de Eva y 2 de Fábio. El LEFT agrega a Bia y Davi con p.id NULL. El pedido 16 no tiene cliente y no entra."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "9 e 11",
+        "en": "9 and 11",
+        "es": "9 y 11"
+       },
+       "why": {
+        "pt": "Você contou o pedido 16, que não tem cliente_id. Partindo de clientes, ele não casa com ninguém.",
+        "en": "You counted order 16, which has no cliente_id. Starting from clientes, it matches nobody.",
+        "es": "Contaste el pedido 16, que no tiene cliente_id. Desde clientes, no coincide con nadie."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "8 e 8",
+        "en": "8 and 8",
+        "es": "8 y 8"
+       },
+       "why": {
+        "pt": "O LEFT JOIN mantém todo cliente da esquerda, mesmo sem par: Bia e Davi entram com NULL.",
+        "en": "LEFT JOIN keeps every customer on the left, even without a match: Bia and Davi come in with NULL.",
+        "es": "El LEFT JOIN mantiene a todo cliente de la izquierda, aunque no tenga par: Bia y Davi entran con NULL."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "5 e 7",
+        "en": "5 and 7",
+        "es": "5 y 7"
+       },
+       "why": {
+        "pt": "Você contou clientes, não pares. A Ana(1) tem 3 pedidos e aparece 3 vezes.",
+        "en": "You counted customers, not pairs. Ana(1) has 3 orders and shows up 3 times.",
+        "es": "Contaste clientes, no pares. Ana(1) tiene 3 pedidos y aparece 3 veces."
+       }
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "pergunta": {
+       "pt": "Mesma pergunta, outra base: quantas linhas no INNER e no LEFT?",
+       "en": "Same question, another database: how many rows in INNER and LEFT?",
+       "es": "Misma pregunta, otra base: ¿cuántas filas en INNER y en LEFT?"
+      }
+     },
+     "resultado_esperado": {
+      "main": [
+       8,
+       10
+      ],
+      "hidden": [
+       6,
+       8
+      ],
+      "extra": [
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "id": "a2",
+     "fase": "montar",
+     "tipo": "build",
+     "criterio": {
+      "pt": "A consulta dá o resultado certo em todas as bases (visível, escondida e extra), sem a última dica.",
+      "en": "The query gives the right result on every database (visible, hidden and extra), without the last hint.",
+      "es": "La consulta da el resultado correcto en todas las bases (visible, oculta y extra), sin la última pista."
+     },
+     "prompt": {
+      "pt": "Monte a consulta com o nome dos clientes que nunca fizeram pedido.",
+      "en": "Build the query with the names of customers who never placed an order.",
+      "es": "Arma la consulta con el nombre de los clientes que nunca hicieron un pedido."
+     },
+     "answer": [
+      "SELECT c.id, c.nome",
+      "FROM clientes c",
+      "LEFT JOIN pedidos p ON p.cliente_id = c.id",
+      "WHERE p.id IS NULL"
+     ],
+     "distractors": [
+      "INNER JOIN pedidos p ON p.cliente_id = c.id",
+      "WHERE p.id = NULL",
+      "WHERE p.valor IS NULL"
+     ],
+     "distractorWhy": {
+      "INNER JOIN pedidos p ON p.cliente_id = c.id": {
+       "pt": "O INNER descarta quem não tem par, justamente quem você procura.",
+       "en": "INNER drops anyone without a match, exactly who you are looking for.",
+       "es": "El INNER descarta a quien no tiene par, justo a quien buscas."
+      },
+      "WHERE p.id = NULL": {
+       "pt": "Nada é igual a NULL: a comparação dá desconhecido e não traz linha. Use IS NULL.",
+       "en": "Nothing equals NULL: the comparison is unknown and returns no row. Use IS NULL.",
+       "es": "Nada es igual a NULL: la comparación da desconocido y no trae filas. Usa IS NULL."
+      },
+      "WHERE p.valor IS NULL": {
+       "pt": "valor pode ser NULL num pedido que existe. Teste a chave da direita, p.id, que só é NULL quando não houve par.",
+       "en": "valor can be NULL on an order that exists. Test the right-side key, p.id, which is NULL only when there was no match.",
+       "es": "valor puede ser NULL en un pedido que existe. Prueba la clave de la derecha, p.id, que solo es NULL cuando no hubo par."
+      }
+     },
+     "solucao": "SELECT c.id, c.nome FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.id IS NULL",
+     "alternativas": [
+      "SELECT id, nome FROM clientes c WHERE NOT EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = c.id)",
+      "SELECT id, nome FROM clientes WHERE id NOT IN (SELECT cliente_id FROM pedidos WHERE cliente_id IS NOT NULL)"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT id, nome FROM clientes WHERE id NOT IN (SELECT cliente_id FROM pedidos)",
+       "why": {
+        "pt": "NOT IN com um NULL na lista (pedido órfão) nunca é verdadeiro: volta vazio. Filtre o NULL ou use NOT EXISTS.",
+        "en": "NOT IN with a NULL in the list (orphan order) is never true: it returns nothing. Filter the NULL or use NOT EXISTS.",
+        "es": "NOT IN con un NULL en la lista (pedido huérfano) nunca es verdadero: vuelve vacío. Filtra el NULL o usa NOT EXISTS."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "NÃO detecta"
+       }
+      },
+      {
+       "sql": "SELECT c.id, c.nome FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.valor IS NULL",
+       "why": {
+        "pt": "Trouxe também quem tem pedido com valor vazio. Teste p.id.",
+        "en": "It also brought customers with an order that has an empty value. Test p.id.",
+        "es": "Trajo también a quien tiene un pedido con valor vacío. Prueba p.id."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT c.id, c.nome FROM clientes c INNER JOIN pedidos p ON p.cliente_id = c.id WHERE p.id IS NULL",
+       "why": {
+        "pt": "Com INNER, p.id nunca é NULL: volta vazio.",
+        "en": "With INNER, p.id is never NULL: it returns nothing.",
+        "es": "Con INNER, p.id nunca es NULL: vuelve vacío."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "prompt": {
+       "pt": "Mesma tarefa na base de uma loja de Belém e Manaus.",
+       "en": "Same task on a store database from Belém and Manaus.",
+       "es": "La misma tarea en la base de una tienda de Belém y Manaus."
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "id",
+        "nome"
+       ],
+       "linhas": [
+        [
+         2,
+         "Bia"
+        ],
+        [
+         5,
+         "Davi"
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "id",
+        "nome"
+       ],
+       "linhas": [
+        [
+         2,
+         "Rui"
+        ],
+        [
+         4,
+         "Téo"
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "id",
+        "nome"
+       ],
+       "linhas": [
+        [
+         3,
+         "Ozi"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "a3",
+     "fase": "depurar",
+     "tipo": "mistake",
+     "criterio": {
+      "pt": "Acerta na 1ª tentativa e explica o porquê na escolha seguinte.",
+      "en": "Correct on the first try and explains why in the next choice.",
+      "es": "Acierta al primer intento y explica el porqué en la siguiente elección."
+     },
+     "prompt": {
+      "pt": "Esta consulta deveria contar os pedidos de cada cliente, com 0 para quem não pediu. Bia e Davi aparecem com 1. Por quê?",
+      "en": "This query should count each customer's orders, with 0 for those who never ordered. Bia and Davi show 1. Why?",
+      "es": "Esta consulta debería contar los pedidos de cada cliente, con 0 para quien no pidió. Bia y Davi salen con 1. ¿Por qué?"
+     },
+     "wrongCode": "SELECT c.id, c.nome, COUNT(*) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nome",
+     "solucao": "SELECT c.id, c.nome, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nome",
+     "options": [
+      {
+       "correct": true,
+       "text": {
+        "pt": "COUNT(*) conta a linha que o LEFT JOIN criou com NULL; COUNT(p.id) ignora NULL e daria 0.",
+        "en": "COUNT(*) counts the row LEFT JOIN created with NULL; COUNT(p.id) ignores NULL and would give 0.",
+        "es": "COUNT(*) cuenta la fila que el LEFT JOIN creó con NULL; COUNT(p.id) ignora el NULL y daría 0."
+       },
+       "why": {
+        "pt": "Exemplo mínimo: a linha (Bia, NULL) dá COUNT(*) = 1 e COUNT(p.id) = 0.",
+        "en": "Minimal example: the row (Bia, NULL) gives COUNT(*) = 1 and COUNT(p.id) = 0.",
+        "es": "Ejemplo mínimo: la fila (Bia, NULL) da COUNT(*) = 1 y COUNT(p.id) = 0."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "Falta ORDER BY.",
+        "en": "ORDER BY is missing.",
+        "es": "Falta ORDER BY."
+       },
+       "why": {
+        "pt": "A ordem não muda a contagem.",
+        "en": "Order does not change the count.",
+        "es": "El orden no cambia el conteo."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "O LEFT JOIN deveria ser INNER.",
+        "en": "LEFT JOIN should be INNER.",
+        "es": "El LEFT JOIN debería ser INNER."
+       },
+       "why": {
+        "pt": "Com INNER, Bia e Davi somem; o pedido era mostrá-los com 0.",
+        "en": "With INNER, Bia and Davi disappear; the task was to show them with 0.",
+        "es": "Con INNER, Bia y Davi desaparecen; la tarea era mostrarlos con 0."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "Basta agrupar por nome.",
+        "en": "Grouping by name is enough.",
+        "es": "Basta agrupar por nombre."
+       },
+       "why": {
+        "pt": "Agrupar por nome junta as duas Anas (ids 1 e 4) num grupo só.",
+        "en": "Grouping by name merges the two Anas (ids 1 and 4) into one group.",
+        "es": "Agrupar por nombre junta a las dos Anas (ids 1 y 4) en un solo grupo."
+       }
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "pergunta": {
+       "pt": "Na base de Belém, quem aparece com 1 pedido sem ter feito nenhum?",
+       "en": "In the Belém database, who shows 1 order without having placed any?",
+       "es": "En la base de Belém, ¿quién aparece con 1 pedido sin haber hecho ninguno?"
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "id",
+        "nome",
+        "pedidos"
+       ],
+       "linhas": [
+        [
+         1,
+         "Ana",
+         3
+        ],
+        [
+         2,
+         "Bia",
+         0
+        ],
+        [
+         3,
+         "Caio",
+         1
+        ],
+        [
+         4,
+         "Ana",
+         1
+        ],
+        [
+         5,
+         "Davi",
+         0
+        ],
+        [
+         6,
+         "Eva",
+         1
+        ],
+        [
+         7,
+         "Fábio",
+         2
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "id",
+        "nome",
+        "pedidos"
+       ],
+       "linhas": [
+        [
+         1,
+         "Rui",
+         4
+        ],
+        [
+         2,
+         "Rui",
+         0
+        ],
+        [
+         3,
+         "Lia",
+         1
+        ],
+        [
+         4,
+         "Téo",
+         0
+        ],
+        [
+         5,
+         "Sol",
+         1
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "id",
+        "nome",
+        "pedidos"
+       ],
+       "linhas": [
+        [
+         1,
+         "Mel",
+         2
+        ],
+        [
+         2,
+         "Nei",
+         2
+        ],
+        [
+         3,
+         "Ozi",
+         0
+        ],
+        [
+         4,
+         "Pam",
+         1
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "a4",
+     "fase": "executar",
+     "tipo": "sql",
+     "criterio": {
+      "pt": "A consulta dá o resultado certo em todas as bases (visível, escondida e extra), sem a última dica.",
+      "en": "The query gives the right result on every database (visible, hidden and extra), without the last hint.",
+      "es": "La consulta da el resultado correcto en todas las bases (visible, oculta y extra), sin la última pista."
+     },
+     "prompt": {
+      "pt": "Mostre id, nome e quantos pedidos ENTREGUES cada cliente tem (coluna entregues), incluindo quem tem 0.",
+      "en": "Show id, name and how many DELIVERED orders each customer has (column entregues), including those with 0.",
+      "es": "Muestra id, nombre y cuántos pedidos ENTREGADOS tiene cada cliente (columna entregues), incluyendo a quien tiene 0."
+     },
+     "solucao": "SELECT c.id, c.nome, COUNT(p.id) AS entregues FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue' GROUP BY c.id, c.nome",
+     "alternativas": [
+      "SELECT c.id, c.nome, (SELECT COUNT(*) FROM pedidos p WHERE p.cliente_id = c.id AND p.status = 'entregue') AS entregues FROM clientes c",
+      "SELECT c.id, c.nome, COALESCE(SUM(CASE WHEN p.status = 'entregue' THEN 1 ELSE 0 END), 0) AS entregues FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nome"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT c.id, c.nome, COUNT(p.id) AS entregues FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.status = 'entregue' GROUP BY c.id, c.nome",
+       "why": {
+        "pt": "O filtro no WHERE roda depois do JOIN e apaga as linhas com NULL: quem tem 0 some. Leve a condição para o ON.",
+        "en": "The WHERE filter runs after the JOIN and deletes the NULL rows: those with 0 disappear. Move the condition to ON.",
+        "es": "El filtro en el WHERE corre después del JOIN y borra las filas con NULL: quien tiene 0 desaparece. Lleva la condición al ON."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT c.id, c.nome, COUNT(*) AS entregues FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue' GROUP BY c.id, c.nome",
+       "why": {
+        "pt": "COUNT(*) conta a linha vazia do LEFT JOIN: quem tem 0 aparece com 1. Use COUNT(p.id).",
+        "en": "COUNT(*) counts the empty LEFT JOIN row: those with 0 show 1. Use COUNT(p.id).",
+        "es": "COUNT(*) cuenta la fila vacía del LEFT JOIN: quien tiene 0 sale con 1. Usa COUNT(p.id)."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT c.nome, COUNT(p.id) AS entregues FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue' GROUP BY c.nome",
+       "why": {
+        "pt": "Sem o id, clientes com o mesmo nome viram um só grupo.",
+        "en": "Without the id, customers with the same name become one group.",
+        "es": "Sin el id, clientes con el mismo nombre se vuelven un solo grupo."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "dicas": [
+      {
+       "pt": "Todos os clientes precisam aparecer: qual JOIN mantém a tabela da esquerda inteira?",
+       "en": "Every customer must appear: which JOIN keeps the whole left table?",
+       "es": "Todos los clientes deben aparecer: ¿qué JOIN mantiene entera la tabla de la izquierda?"
+      },
+      {
+       "pt": "Onde a condição de status não apaga clientes: no ON ou no WHERE?",
+       "en": "Where does the status condition not delete customers: in ON or in WHERE?",
+       "es": "¿Dónde la condición de estado no borra clientes: en el ON o en el WHERE?"
+      },
+      {
+       "pt": "LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue', agrupe por c.id, c.nome e conte p.id.",
+       "en": "LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue', group by c.id, c.nome and count p.id.",
+       "es": "LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue', agrupa por c.id, c.nome y cuenta p.id."
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "prompt": {
+       "pt": "Agora conte os pedidos CANCELADOS de cada cliente da base de Belém, com 0 para quem não tem.",
+       "en": "Now count each Belém customer's CANCELLED orders, with 0 for those who have none.",
+       "es": "Ahora cuenta los pedidos CANCELADOS de cada cliente de la base de Belém, con 0 para quien no tiene."
+      },
+      "resultado_esperado": {
+       "colunas": [
+        "id",
+        "nome",
+        "entregues"
+       ],
+       "linhas": [
+        [
+         1,
+         "Rui",
+         1
+        ],
+        [
+         2,
+         "Rui",
+         0
+        ],
+        [
+         3,
+         "Lia",
+         1
+        ],
+        [
+         4,
+         "Téo",
+         0
+        ],
+        [
+         5,
+         "Sol",
+         0
+        ]
+       ]
+      }
+     },
+     "variante_solucao": "SELECT c.id, c.nome, COUNT(p.id) AS entregues FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'cancelado' GROUP BY c.id, c.nome",
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "id",
+        "nome",
+        "entregues"
+       ],
+       "linhas": [
+        [
+         1,
+         "Ana",
+         2
+        ],
+        [
+         2,
+         "Bia",
+         0
+        ],
+        [
+         3,
+         "Caio",
+         0
+        ],
+        [
+         4,
+         "Ana",
+         1
+        ],
+        [
+         5,
+         "Davi",
+         0
+        ],
+        [
+         6,
+         "Eva",
+         1
+        ],
+        [
+         7,
+         "Fábio",
+         1
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "id",
+        "nome",
+        "entregues"
+       ],
+       "linhas": [
+        [
+         1,
+         "Rui",
+         3
+        ],
+        [
+         2,
+         "Rui",
+         0
+        ],
+        [
+         3,
+         "Lia",
+         0
+        ],
+        [
+         4,
+         "Téo",
+         0
+        ],
+        [
+         5,
+         "Sol",
+         1
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "id",
+        "nome",
+        "entregues"
+       ],
+       "linhas": [
+        [
+         1,
+         "Mel",
+         2
+        ],
+        [
+         2,
+         "Nei",
+         1
+        ],
+        [
+         3,
+         "Ozi",
+         0
+        ],
+        [
+         4,
+         "Pam",
+         0
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "a5",
+     "fase": "caso_novo",
+     "tipo": "sql",
+     "criterio": {
+      "pt": "Domínio independente: resolve sem dica, na 1ª tentativa, em domínio novo e em todas as bases. Com dica conta só como conclusão assistida.",
+      "en": "Independent mastery: solves with no hint, first try, new domain, every database. With a hint it only counts as assisted completion.",
+      "es": "Dominio independiente: resuelve sin pista, al primer intento, en dominio nuevo y en todas las bases. Con pista solo cuenta como conclusión asistida."
+     },
+     "sem_dicas": true,
+     "prompt": {
+      "pt": "Campanha de reativação: id e nome de quem NUNCA comprou, isto é, sem nenhum pedido entregue (inclui quem só cancelou). Sem dicas.",
+      "en": "Reactivation campaign: id and name of those who NEVER bought, that is, with no delivered order (includes those who only cancelled). No hints.",
+      "es": "Campaña de reactivación: id y nombre de quien NUNCA compró, es decir, sin ningún pedido entregado (incluye a quien solo canceló). Sin pistas."
+     },
+     "solucao": "SELECT c.id, c.nome FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue' WHERE p.id IS NULL",
+     "alternativas": [
+      "SELECT id, nome FROM clientes c WHERE NOT EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = c.id AND p.status = 'entregue')"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT c.id, c.nome FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.status <> 'entregue' OR p.id IS NULL",
+       "why": {
+        "pt": "Pega quem tem algum pedido não entregue, mesmo com outro entregue. O critério é \"nenhum entregue\".",
+        "en": "It catches anyone with some undelivered order, even with another delivered one. The rule is \"none delivered\".",
+        "es": "Atrapa a quien tiene algún pedido no entregado, aunque tenga otro entregado. El criterio es \"ninguno entregado\"."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT c.id, c.nome FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.id IS NULL",
+       "why": {
+        "pt": "Esqueceu quem só cancelou: um pedido cancelado não é compra.",
+        "en": "It forgot those who only cancelled: a cancelled order is not a purchase.",
+        "es": "Olvidó a quien solo canceló: un pedido cancelado no es una compra."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT nome, cidade FROM clientes EXCEPT SELECT c.nome, c.cidade FROM clientes c JOIN pedidos p ON p.cliente_id = c.id WHERE p.status = 'entregue'",
+       "why": {
+        "pt": "EXCEPT compara (nome, cidade) e apaga repetidos: dois clientes iguais viram um, e um homônimo que comprou esconde o outro. Compare por id.",
+        "en": "EXCEPT compares (name, city) and removes duplicates: two identical customers become one, and a namesake who bought hides the other. Compare by id.",
+        "es": "EXCEPT compara (nombre, ciudad) y borra repetidos: dos clientes iguales se vuelven uno, y un homónimo que compró esconde al otro. Compara por id."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "variante": {
+      "base": "extra",
+      "prompt": {
+       "pt": "Caso novo em outra loja: quem nunca comprou?",
+       "en": "New case in another store: who never bought?",
+       "es": "Caso nuevo en otra tienda: ¿quién nunca compró?"
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "id",
+        "nome"
+       ],
+       "linhas": [
+        [
+         2,
+         "Bia"
+        ],
+        [
+         3,
+         "Caio"
+        ],
+        [
+         5,
+         "Davi"
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "id",
+        "nome"
+       ],
+       "linhas": [
+        [
+         2,
+         "Rui"
+        ],
+        [
+         3,
+         "Lia"
+        ],
+        [
+         4,
+         "Téo"
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "id",
+        "nome"
+       ],
+       "linhas": [
+        [
+         3,
+         "Ozi"
+        ],
+        [
+         4,
+         "Pam"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "a6",
+     "fase": "caso_novo",
+     "tipo": "sql",
+     "criterio": {
+      "pt": "Domínio independente: resolve sem dica, na 1ª tentativa, em domínio novo e em todas as bases. Com dica conta só como conclusão assistida.",
+      "en": "Independent mastery: solves with no hint, first try, new domain, every database. With a hint it only counts as assisted completion.",
+      "es": "Dominio independiente: resuelve sin pista, al primer intento, en dominio nuevo y en todas las bases. Con pista solo cuenta como conclusión asistida."
+     },
+     "sem_dicas": true,
+     "prompt": {
+      "pt": "Separe os dois públicos: mostre id, nome e situacao, com 'nunca comprou' para quem não tem pedido entregue e 'inativo' para quem já comprou mas não tem entrega desde 2026-11-01. Clientes ativos não aparecem. Sem dicas.",
+      "en": "Split the two groups: show id, name and situacao, with 'nunca comprou' for those with no delivered order and 'inativo' for those who bought before but have no delivery since 2026-11-01. Active customers do not appear. No hints.",
+      "es": "Separa los dos públicos: muestra id, nombre y situacao, con 'nunca comprou' para quien no tiene pedido entregado e 'inativo' para quien ya compró pero no tiene entrega desde 2026-11-01. Los clientes activos no aparecen. Sin pistas."
+     },
+     "solucao": "SELECT c.id, c.nome, CASE WHEN MAX(p.data) IS NULL THEN 'nunca comprou' ELSE 'inativo' END AS situacao FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue' GROUP BY c.id, c.nome HAVING MAX(p.data) IS NULL OR MAX(p.data) < '2026-11-01'",
+     "alternativas": [
+      "WITH ult AS (SELECT cliente_id, MAX(data) AS ultima FROM pedidos WHERE status = 'entregue' GROUP BY cliente_id) SELECT c.id, c.nome, CASE WHEN u.ultima IS NULL THEN 'nunca comprou' ELSE 'inativo' END AS situacao FROM clientes c LEFT JOIN ult u ON u.cliente_id = c.id WHERE u.ultima IS NULL OR u.ultima < '2026-11-01'"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT c.id, c.nome, CASE WHEN MAX(p.data) IS NULL THEN 'nunca comprou' ELSE 'inativo' END AS situacao FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue' WHERE p.data < '2026-11-01' OR p.id IS NULL GROUP BY c.id, c.nome",
+       "why": {
+        "pt": "O WHERE corta as compras recentes antes de agrupar: quem comprou antes e depois de 01/11 vira \"inativo\". A data da última compra só existe depois do GROUP BY: use HAVING.",
+        "en": "WHERE cuts recent purchases before grouping: someone who bought before and after 11/01 becomes \"inativo\". The last purchase date only exists after GROUP BY: use HAVING.",
+        "es": "El WHERE corta las compras recientes antes de agrupar: quien compró antes y después del 01/11 queda \"inativo\". La fecha de la última compra solo existe después del GROUP BY: usa HAVING."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT c.id, c.nome, CASE WHEN MAX(p.data) IS NULL THEN 'nunca comprou' ELSE 'inativo' END AS situacao FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nome HAVING MAX(p.data) IS NULL OR MAX(p.data) < '2026-11-01'",
+       "why": {
+        "pt": "Contou cancelamentos como compra: quem só cancelou sai de \"nunca comprou\", e um cancelamento recente esconde um inativo.",
+        "en": "It counted cancellations as purchases: those who only cancelled leave \"nunca comprou\", and a recent cancellation hides an inactive customer.",
+        "es": "Contó cancelaciones como compras: quien solo canceló sale de \"nunca comprou\", y una cancelación reciente esconde a un inactivo."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT c.id, c.nome, 'inativo' AS situacao FROM clientes c JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue' GROUP BY c.id, c.nome HAVING MAX(p.data) < '2026-11-01'",
+       "why": {
+        "pt": "Com INNER JOIN, quem nunca comprou desaparece. Os dois públicos precisam aparecer.",
+        "en": "With INNER JOIN, those who never bought disappear. Both groups must appear.",
+        "es": "Con INNER JOIN, quien nunca compró desaparece. Los dos públicos deben aparecer."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "variante": {
+      "base": "extra",
+      "prompt": {
+       "pt": "Mesma separação em outra loja.",
+       "en": "Same split in another store.",
+       "es": "La misma separación en otra tienda."
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "id",
+        "nome",
+        "situacao"
+       ],
+       "linhas": [
+        [
+         2,
+         "Bia",
+         "nunca comprou"
+        ],
+        [
+         3,
+         "Caio",
+         "nunca comprou"
+        ],
+        [
+         5,
+         "Davi",
+         "nunca comprou"
+        ],
+        [
+         6,
+         "Eva",
+         "inativo"
+        ],
+        [
+         7,
+         "Fábio",
+         "inativo"
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "id",
+        "nome",
+        "situacao"
+       ],
+       "linhas": [
+        [
+         2,
+         "Rui",
+         "nunca comprou"
+        ],
+        [
+         3,
+         "Lia",
+         "nunca comprou"
+        ],
+        [
+         4,
+         "Téo",
+         "nunca comprou"
+        ],
+        [
+         5,
+         "Sol",
+         "inativo"
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "id",
+        "nome",
+        "situacao"
+       ],
+       "linhas": [
+        [
+         2,
+         "Nei",
+         "inativo"
+        ],
+        [
+         3,
+         "Ozi",
+         "nunca comprou"
+        ],
+        [
+         4,
+         "Pam",
+         "nunca comprou"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "bases_sql": {
+    "main": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), data TEXT NOT NULL, valor REAL, status TEXT NOT NULL);\nINSERT INTO clientes VALUES (1,'Ana','Recife');\nINSERT INTO clientes VALUES (2,'Bia','Natal');\nINSERT INTO clientes VALUES (3,'Caio','Recife');\nINSERT INTO clientes VALUES (4,'Ana','Natal');\nINSERT INTO clientes VALUES (5,'Davi',NULL);\nINSERT INTO clientes VALUES (6,'Eva','Natal');\nINSERT INTO clientes VALUES (7,'Fábio','Recife');\nINSERT INTO pedidos VALUES (10,1,'2026-10-05',50,'entregue');\nINSERT INTO pedidos VALUES (11,1,'2026-11-10',30,'entregue');\nINSERT INTO pedidos VALUES (12,1,'2026-11-12',20,'cancelado');\nINSERT INTO pedidos VALUES (13,3,'2026-11-03',40,'cancelado');\nINSERT INTO pedidos VALUES (14,4,'2026-11-20',NULL,'entregue');\nINSERT INTO pedidos VALUES (15,6,'2026-09-01',25,'entregue');\nINSERT INTO pedidos VALUES (16,NULL,'2026-11-02',99,'entregue');\nINSERT INTO pedidos VALUES (17,7,'2026-08-15',15,'entregue');\nINSERT INTO pedidos VALUES (18,7,'2026-11-18',12,'cancelado');\n",
+    "hidden": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), data TEXT NOT NULL, valor REAL, status TEXT NOT NULL);\nINSERT INTO clientes VALUES (1,'Rui','Belém');\nINSERT INTO clientes VALUES (2,'Rui','Belém');\nINSERT INTO clientes VALUES (3,'Lia','Manaus');\nINSERT INTO clientes VALUES (4,'Téo','Manaus');\nINSERT INTO clientes VALUES (5,'Sol','Belém');\nINSERT INTO pedidos VALUES (1,1,'2026-11-05',10,'entregue');\nINSERT INTO pedidos VALUES (2,1,'2026-11-06',15,'entregue');\nINSERT INTO pedidos VALUES (3,1,'2026-11-07',5,'cancelado');\nINSERT INTO pedidos VALUES (4,3,'2026-11-08',8,'cancelado');\nINSERT INTO pedidos VALUES (5,NULL,'2026-11-09',1,'entregue');\nINSERT INTO pedidos VALUES (6,5,'2026-10-01',NULL,'entregue');\nINSERT INTO pedidos VALUES (7,1,'2026-09-01',3,'entregue');\n",
+    "extra": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), data TEXT NOT NULL, valor REAL, status TEXT NOT NULL);\nINSERT INTO clientes VALUES (1,'Mel','Rio');\nINSERT INTO clientes VALUES (2,'Nei','Rio');\nINSERT INTO clientes VALUES (3,'Ozi','Lima');\nINSERT INTO clientes VALUES (4,'Pam','Lima');\nINSERT INTO pedidos VALUES (1,1,'2026-11-20',5,'entregue');\nINSERT INTO pedidos VALUES (2,1,'2026-10-01',5,'entregue');\nINSERT INTO pedidos VALUES (3,2,'2026-10-10',7,'entregue');\nINSERT INTO pedidos VALUES (4,2,'2026-11-11',7,'cancelado');\nINSERT INTO pedidos VALUES (5,4,'2026-11-01',NULL,'pendente');\n"
+   }
+  },
+  {
+   "id": "missao-b-where-group-having",
+   "schema": "CREATE TABLE vendas (id INTEGER PRIMARY KEY, vendedor TEXT NOT NULL, regiao TEXT NOT NULL, valor REAL, status TEXT NOT NULL);",
+   "bases": {
+    "main": {
+     "vendas": [
+      [
+       1,
+       "Lia",
+       "Norte",
+       100,
+       "pago"
+      ],
+      [
+       2,
+       "Lia",
+       "Norte",
+       50,
+       "estornado"
+      ],
+      [
+       3,
+       "Rui",
+       "Norte",
+       40,
+       "pago"
+      ],
+      [
+       4,
+       "Rui",
+       "Norte",
+       30,
+       "pago"
+      ],
+      [
+       5,
+       "Rui",
+       "Sul",
+       120,
+       "pago"
+      ],
+      [
+       6,
+       "Téo",
+       "Sul",
+       60,
+       "pago"
+      ],
+      [
+       7,
+       "Téo",
+       "Sul",
+       null,
+       "pago"
+      ],
+      [
+       8,
+       "Mia",
+       "Leste",
+       90,
+       "pago"
+      ],
+      [
+       9,
+       "Mia",
+       "Leste",
+       80,
+       "pago"
+      ],
+      [
+       10,
+       "Lia",
+       "Leste",
+       10,
+       "estornado"
+      ],
+      [
+       11,
+       "Rui",
+       "Oeste",
+       300,
+       "estornado"
+      ]
+     ]
+    },
+    "hidden": {
+     "vendas": [
+      [
+       1,
+       "Ivo",
+       "Centro",
+       100,
+       "pago"
+      ],
+      [
+       2,
+       "Ivo",
+       "Centro",
+       90,
+       "pago"
+      ],
+      [
+       3,
+       "Ana",
+       "Centro",
+       500,
+       "estornado"
+      ],
+      [
+       4,
+       "Ana",
+       "Praia",
+       100,
+       "pago"
+      ],
+      [
+       5,
+       "Ana",
+       "Praia",
+       50,
+       "pago"
+      ],
+      [
+       6,
+       "Ana",
+       "Praia",
+       40,
+       "pago"
+      ],
+      [
+       7,
+       "Ivo",
+       "Serra",
+       10,
+       "pago"
+      ],
+      [
+       8,
+       "Ivo",
+       "Serra",
+       null,
+       "pago"
+      ],
+      [
+       9,
+       "Ana",
+       "Serra",
+       5,
+       "pago"
+      ]
+     ]
+    },
+    "extra": {
+     "vendas": [
+      [
+       1,
+       "Zé",
+       "Alto",
+       50,
+       "pago"
+      ],
+      [
+       2,
+       "Zé",
+       "Alto",
+       50,
+       "pago"
+      ],
+      [
+       3,
+       "Bo",
+       "Baixo",
+       100,
+       "pago"
+      ],
+      [
+       4,
+       "Bo",
+       "Meio",
+       60,
+       "pago"
+      ],
+      [
+       5,
+       "Bo",
+       "Meio",
+       40,
+       "pago"
+      ],
+      [
+       6,
+       "Zé",
+       "Meio",
+       70,
+       "estornado"
+      ],
+      [
+       7,
+       "Bo",
+       "Baixo",
+       null,
+       "estornado"
+      ],
+      [
+       8,
+       "Bo",
+       "Meio",
+       null,
+       "pago"
+      ]
+     ]
+    }
+   },
+   "titulo": {
+    "pt": "Filtrar antes ou depois de agrupar?",
+    "en": "Filter before or after grouping?",
+    "es": "¿Filtrar antes o después de agrupar?"
+   },
+   "adversarial": {
+    "pt": "Estornos que mudam totais; venda com valor NULL; região só com estorno (Oeste); Norte e Leste empatam em 170 com número de vendas diferente; Lia vende em duas regiões.",
+    "en": "Refunds that change totals; a sale with NULL value; a region with only refunds (Oeste); Norte and Leste tie at 170 with a different number of sales; Lia sells in two regions.",
+    "es": "Reembolsos que cambian totales; venta con valor NULL; región solo con reembolsos (Oeste); Norte y Leste empatan en 170 con distinto número de ventas; Lia vende en dos regiones."
+   },
+   "decisoes": [
+    {
+     "id": "b1",
+     "fase": "prever",
+     "tipo": "choice",
+     "criterio": {
+      "pt": "Acerta na 1ª tentativa e explica o porquê na escolha seguinte.",
+      "en": "Correct on the first try and explains why in the next choice.",
+      "es": "Acierta al primer intento y explica el porqué en la siguiente elección."
+     },
+     "pergunta": {
+      "pt": "Sem executar: quantas linhas esta consulta devolve?",
+      "en": "Without running: how many rows does this query return?",
+      "es": "Sin ejecutar: ¿cuántas filas devuelve esta consulta?"
+     },
+     "code": "SELECT regiao, SUM(valor) FROM vendas WHERE status = 'pago' GROUP BY regiao",
+     "contar": [
+      "SELECT regiao, SUM(valor) FROM vendas WHERE status = 'pago' GROUP BY regiao"
+     ],
+     "esperado": [
+      3
+     ],
+     "options": [
+      {
+       "correct": true,
+       "text": {
+        "pt": "3",
+        "en": "3",
+        "es": "3"
+       },
+       "why": {
+        "pt": "O WHERE tira os estornos antes de agrupar; o Oeste só tinha estorno e nem vira grupo.",
+        "en": "WHERE removes refunds before grouping; Oeste had only refunds and does not even become a group.",
+        "es": "El WHERE quita los reembolsos antes de agrupar; Oeste solo tenía reembolsos y ni siquiera forma grupo."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "4",
+        "en": "4",
+        "es": "4"
+       },
+       "why": {
+        "pt": "Seriam 4 regiões sem o filtro. O WHERE roda antes do GROUP BY.",
+        "en": "There would be 4 regions without the filter. WHERE runs before GROUP BY.",
+        "es": "Serían 4 regiones sin el filtro. El WHERE corre antes del GROUP BY."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "11",
+        "en": "11",
+        "es": "11"
+       },
+       "why": {
+        "pt": "GROUP BY devolve uma linha por grupo, não por venda.",
+        "en": "GROUP BY returns one row per group, not per sale.",
+        "es": "GROUP BY devuelve una fila por grupo, no por venta."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "1",
+        "en": "1",
+        "es": "1"
+       },
+       "why": {
+        "pt": "Sem GROUP BY seria 1 linha; com ele é uma por região que sobrou.",
+        "en": "Without GROUP BY it would be 1 row; with it, one per remaining region.",
+        "es": "Sin GROUP BY sería 1 fila; con él, una por región que quedó."
+       }
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "pergunta": {
+       "pt": "E nesta outra base de vendas?",
+       "en": "And in this other sales database?",
+       "es": "¿Y en esta otra base de ventas?"
+      }
+     },
+     "resultado_esperado": {
+      "main": [
+       3
+      ],
+      "hidden": [
+       3
+      ],
+      "extra": [
+       3
+      ]
+     }
+    },
+    {
+     "id": "b2",
+     "fase": "montar",
+     "tipo": "build",
+     "criterio": {
+      "pt": "A consulta dá o resultado certo em todas as bases (visível, escondida e extra), sem a última dica.",
+      "en": "The query gives the right result on every database (visible, hidden and extra), without the last hint.",
+      "es": "La consulta da el resultado correcto en todas las bases (visible, oculta y extra), sin la última pista."
+     },
+     "prompt": {
+      "pt": "Monte: as regiões cujo total PAGO passa de 150, com o total.",
+      "en": "Build: the regions whose PAID total is above 150, with the total.",
+      "es": "Arma: las regiones cuyo total PAGADO supera 150, con el total."
+     },
+     "answer": [
+      "SELECT regiao, SUM(valor) AS total",
+      "FROM vendas",
+      "WHERE status = 'pago'",
+      "GROUP BY regiao",
+      "HAVING SUM(valor) > 150"
+     ],
+     "distractors": [
+      "WHERE SUM(valor) > 150",
+      "HAVING status = 'pago'",
+      "GROUP BY vendedor"
+     ],
+     "distractorWhy": {
+      "WHERE SUM(valor) > 150": {
+       "pt": "O WHERE roda antes de existir grupo; soma não pode estar ali (o banco recusa).",
+       "en": "WHERE runs before any group exists; a sum cannot go there (the database refuses).",
+       "es": "El WHERE corre antes de que exista el grupo; la suma no puede ir ahí (la base la rechaza)."
+      },
+      "HAVING status = 'pago'": {
+       "pt": "status não é do grupo. O SQLite aceita e usa o status de uma linha qualquer; o PostgreSQL recusa. Filtre linhas no WHERE.",
+       "en": "status does not belong to the group. SQLite accepts it and uses the status of any one row; PostgreSQL refuses. Filter rows in WHERE.",
+       "es": "status no es del grupo. SQLite lo acepta y usa el estado de una fila cualquiera; PostgreSQL lo rechaza. Filtra filas en el WHERE."
+      },
+      "GROUP BY vendedor": {
+       "pt": "O grupo pedido é a região; agrupar por vendedor muda a pergunta.",
+       "en": "The requested group is the region; grouping by seller changes the question.",
+       "es": "El grupo pedido es la región; agrupar por vendedor cambia la pregunta."
+      }
+     },
+     "solucao": "SELECT regiao, SUM(valor) AS total FROM vendas WHERE status = 'pago' GROUP BY regiao HAVING SUM(valor) > 150",
+     "alternativas": [
+      "SELECT regiao, total FROM (SELECT regiao, SUM(valor) AS total FROM vendas WHERE status = 'pago' GROUP BY regiao) WHERE total > 150"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT regiao, SUM(valor) AS total FROM vendas GROUP BY regiao HAVING SUM(valor) > 150",
+       "why": {
+        "pt": "Sem o WHERE, os estornos entram na soma: regiões passam por causa de dinheiro devolvido.",
+        "en": "Without WHERE, refunds enter the sum: regions pass because of returned money.",
+        "es": "Sin el WHERE, los reembolsos entran en la suma: regiones pasan por dinero devuelto."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT regiao, SUM(valor) AS total FROM vendas GROUP BY regiao HAVING SUM(valor) > 150 AND status = 'pago'",
+       "why": {
+        "pt": "status no HAVING pega o valor de uma linha qualquer do grupo (só o SQLite aceita). O filtro de linhas é no WHERE.",
+        "en": "status in HAVING takes the value of an arbitrary row of the group (only SQLite accepts it). The row filter goes in WHERE.",
+        "es": "status en el HAVING toma el valor de una fila cualquiera del grupo (solo SQLite lo acepta). El filtro de filas va en el WHERE."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "prompt": {
+       "pt": "Mesma montagem na base de outra empresa.",
+       "en": "Same build on another company's database.",
+       "es": "El mismo armado en la base de otra empresa."
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "regiao",
+        "total"
+       ],
+       "linhas": [
+        [
+         "Leste",
+         170
+        ],
+        [
+         "Norte",
+         170
+        ],
+        [
+         "Sul",
+         180
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "regiao",
+        "total"
+       ],
+       "linhas": [
+        [
+         "Centro",
+         190
+        ],
+        [
+         "Praia",
+         190
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [],
+       "linhas": []
+      }
+     }
+    },
+    {
+     "id": "b3",
+     "fase": "depurar",
+     "tipo": "mistake",
+     "criterio": {
+      "pt": "Acerta na 1ª tentativa e explica o porquê na escolha seguinte.",
+      "en": "Correct on the first try and explains why in the next choice.",
+      "es": "Acierta al primer intento y explica el porqué en la siguiente elección."
+     },
+     "prompt": {
+      "pt": "No SQLite esta consulta roda. No PostgreSQL dá erro. Qual é o problema?",
+      "en": "In SQLite this query runs. In PostgreSQL it fails. What is wrong?",
+      "es": "En SQLite esta consulta funciona. En PostgreSQL da error. ¿Cuál es el problema?"
+     },
+     "wrongCode": "SELECT regiao, vendedor, SUM(valor) AS total FROM vendas WHERE status = 'pago' GROUP BY regiao",
+     "solucao": "SELECT regiao, vendedor, SUM(valor) AS total FROM vendas WHERE status = 'pago' GROUP BY regiao, vendedor",
+     "options": [
+      {
+       "correct": true,
+       "text": {
+        "pt": "vendedor não está no GROUP BY nem numa agregação; o SQLite mostra um vendedor qualquer do grupo.",
+        "en": "vendedor is neither in GROUP BY nor in an aggregate; SQLite shows an arbitrary seller from the group.",
+        "es": "vendedor no está en el GROUP BY ni en una agregación; SQLite muestra un vendedor cualquiera del grupo."
+       },
+       "why": {
+        "pt": "Exemplo mínimo: o Norte tem Lia e Rui, mas a linha mostra um nome só, escolhido sem regra. Agrupe por regiao, vendedor ou tire vendedor.",
+        "en": "Minimal example: Norte has Lia and Rui, but the row shows only one name, chosen with no rule. Group by regiao, vendedor or drop vendedor.",
+        "es": "Ejemplo mínimo: Norte tiene a Lia y Rui, pero la fila muestra un solo nombre, elegido sin regla. Agrupa por regiao, vendedor o quita vendedor."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "SUM não funciona com WHERE.",
+        "en": "SUM does not work with WHERE.",
+        "es": "SUM no funciona con WHERE."
+       },
+       "why": {
+        "pt": "Funciona: o WHERE escolhe as linhas que entram na soma.",
+        "en": "It works: WHERE picks the rows that go into the sum.",
+        "es": "Funciona: el WHERE elige las filas que entran en la suma."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "Falta HAVING.",
+        "en": "HAVING is missing.",
+        "es": "Falta HAVING."
+       },
+       "why": {
+        "pt": "HAVING é opcional; só filtra grupos.",
+        "en": "HAVING is optional; it only filters groups.",
+        "es": "HAVING es opcional; solo filtra grupos."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "O apelido total é proibido.",
+        "en": "The alias total is forbidden.",
+        "es": "El alias total está prohibido."
+       },
+       "why": {
+        "pt": "Apelido em coluna agregada é permitido.",
+        "en": "An alias on an aggregate column is allowed.",
+        "es": "Un alias en una columna agregada está permitido."
+       }
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "pergunta": {
+       "pt": "Na outra base, qual vendedor o Centro pode mostrar, e por que isso não é confiável?",
+       "en": "In the other database, which seller can Centro show, and why is that unreliable?",
+       "es": "En la otra base, ¿qué vendedor puede mostrar Centro, y por qué no es confiable?"
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "regiao",
+        "vendedor",
+        "total"
+       ],
+       "linhas": [
+        [
+         "Leste",
+         "Mia",
+         170
+        ],
+        [
+         "Norte",
+         "Lia",
+         100
+        ],
+        [
+         "Norte",
+         "Rui",
+         70
+        ],
+        [
+         "Sul",
+         "Rui",
+         120
+        ],
+        [
+         "Sul",
+         "Téo",
+         60
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "regiao",
+        "vendedor",
+        "total"
+       ],
+       "linhas": [
+        [
+         "Centro",
+         "Ivo",
+         190
+        ],
+        [
+         "Praia",
+         "Ana",
+         190
+        ],
+        [
+         "Serra",
+         "Ana",
+         5
+        ],
+        [
+         "Serra",
+         "Ivo",
+         10
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "regiao",
+        "vendedor",
+        "total"
+       ],
+       "linhas": [
+        [
+         "Alto",
+         "Zé",
+         100
+        ],
+        [
+         "Baixo",
+         "Bo",
+         100
+        ],
+        [
+         "Meio",
+         "Bo",
+         100
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "b4",
+     "fase": "executar",
+     "tipo": "sql",
+     "criterio": {
+      "pt": "A consulta dá o resultado certo em todas as bases (visível, escondida e extra), sem a última dica.",
+      "en": "The query gives the right result on every database (visible, hidden and extra), without the last hint.",
+      "es": "La consulta da el resultado correcto en todas las bases (visible, oculta y extra), sin la última pista."
+     },
+     "prompt": {
+      "pt": "Por região e vendedor, mostre regiao, vendedor e o número de vendas pagas COM valor registrado (coluna vendas), só dos pares com 2 ou mais.",
+      "en": "By region and seller, show regiao, vendedor and the number of paid sales WITH a recorded value (column vendas), only pairs with 2 or more.",
+      "es": "Por región y vendedor, muestra regiao, vendedor y el número de ventas pagadas CON valor registrado (columna vendas), solo los pares con 2 o más."
+     },
+     "solucao": "SELECT regiao, vendedor, COUNT(valor) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao, vendedor HAVING COUNT(valor) >= 2",
+     "alternativas": [
+      "SELECT regiao, vendedor, COUNT(*) AS vendas FROM vendas WHERE status = 'pago' AND valor IS NOT NULL GROUP BY regiao, vendedor HAVING COUNT(*) >= 2"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT regiao, vendedor, COUNT(*) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao, vendedor HAVING COUNT(*) >= 2",
+       "why": {
+        "pt": "COUNT(*) conta a venda sem valor. COUNT(valor) ignora NULL.",
+        "en": "COUNT(*) counts the sale with no value. COUNT(valor) ignores NULL.",
+        "es": "COUNT(*) cuenta la venta sin valor. COUNT(valor) ignora el NULL."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT regiao, vendedor, COUNT(valor) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao HAVING COUNT(valor) >= 2",
+       "why": {
+        "pt": "O grupo ficou só a região: o vendedor mostrado é um qualquer e a contagem é da região inteira.",
+        "en": "The group became only the region: the seller shown is arbitrary and the count is for the whole region.",
+        "es": "El grupo quedó solo la región: el vendedor mostrado es cualquiera y el conteo es de toda la región."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "NÃO detecta"
+       }
+      }
+     ],
+     "dicas": [
+      {
+       "pt": "O grupo é o par região + vendedor.",
+       "en": "The group is the region + seller pair.",
+       "es": "El grupo es el par región + vendedor."
+      },
+      {
+       "pt": "Qual COUNT ignora valor vazio?",
+       "en": "Which COUNT ignores empty values?",
+       "es": "¿Qué COUNT ignora el valor vacío?"
+      },
+      {
+       "pt": "WHERE status = 'pago' GROUP BY regiao, vendedor HAVING COUNT(valor) >= 2.",
+       "en": "WHERE status = 'pago' GROUP BY regiao, vendedor HAVING COUNT(valor) >= 2.",
+       "es": "WHERE status = 'pago' GROUP BY regiao, vendedor HAVING COUNT(valor) >= 2."
+      }
+     ],
+     "variante": {
+      "base": "hidden",
+      "prompt": {
+       "pt": "Mesma pergunta, agora com 3 vendas ou mais, na outra base.",
+       "en": "Same question, now with 3 sales or more, on the other database.",
+       "es": "La misma pregunta, ahora con 3 ventas o más, en la otra base."
+      },
+      "resultado_esperado": {
+       "colunas": [
+        "regiao",
+        "vendedor",
+        "vendas"
+       ],
+       "linhas": [
+        [
+         "Praia",
+         "Ana",
+         3
+        ]
+       ]
+      }
+     },
+     "variante_solucao": "SELECT regiao, vendedor, COUNT(valor) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao, vendedor HAVING COUNT(valor) >= 3",
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "regiao",
+        "vendedor",
+        "vendas"
+       ],
+       "linhas": [
+        [
+         "Leste",
+         "Mia",
+         2
+        ],
+        [
+         "Norte",
+         "Rui",
+         2
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "regiao",
+        "vendedor",
+        "vendas"
+       ],
+       "linhas": [
+        [
+         "Centro",
+         "Ivo",
+         2
+        ],
+        [
+         "Praia",
+         "Ana",
+         3
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "regiao",
+        "vendedor",
+        "vendas"
+       ],
+       "linhas": [
+        [
+         "Alto",
+         "Zé",
+         2
+        ],
+        [
+         "Meio",
+         "Bo",
+         2
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "b5",
+     "fase": "caso_novo",
+     "tipo": "sql",
+     "ordered": true,
+     "criterio": {
+      "pt": "Domínio independente: resolve sem dica, na 1ª tentativa, em domínio novo e em todas as bases. Com dica conta só como conclusão assistida.",
+      "en": "Independent mastery: solves with no hint, first try, new domain, every database. With a hint it only counts as assisted completion.",
+      "es": "Dominio independiente: resuelve sin pista, al primer intento, en dominio nuevo y en todas las bases. Con pista solo cuenta como conclusión asistida."
+     },
+     "sem_dicas": true,
+     "prompt": {
+      "pt": "Ranking: regiao, total pago (coluna total) e número de vendas pagas (coluna vendas), do maior total para o menor. Em empate de total, vem primeiro a região com MAIS vendas; se ainda empatar, ordem alfabética. Sem dicas.",
+      "en": "Ranking: regiao, paid total (column total) and number of paid sales (column vendas), largest total first. On a total tie, the region with MORE sales comes first; if still tied, alphabetical. No hints.",
+      "es": "Ranking: regiao, total pagado (columna total) y número de ventas pagadas (columna vendas), del mayor total al menor. En empate de total, primero la región con MÁS ventas; si sigue el empate, orden alfabético. Sin pistas."
+     },
+     "solucao": "SELECT regiao, SUM(valor) AS total, COUNT(*) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao ORDER BY total DESC, vendas DESC, regiao",
+     "alternativas": [
+      "SELECT regiao, SUM(valor) AS total, COUNT(*) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao ORDER BY 2 DESC, 3 DESC, 1"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT regiao, SUM(valor) AS total, COUNT(*) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao ORDER BY total DESC",
+       "ordem_implicita": true,
+       "why": {
+        "pt": "Sem desempate, a ordem entre regiões empatadas não é garantida (depende do banco).",
+        "en": "Without a tie-break, the order between tied regions is not guaranteed (it depends on the database).",
+        "es": "Sin desempate, el orden entre regiones empatadas no está garantizado (depende de la base)."
+       },
+       "deteccao": {
+        "main": "NÃO detecta",
+        "hidden": "NÃO detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT regiao, SUM(valor) AS total, COUNT(*) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao ORDER BY total DESC, regiao",
+       "why": {
+        "pt": "Desempatou só pelo nome e pulou a regra \"mais vendas primeiro\".",
+        "en": "It broke ties only by name and skipped the \"more sales first\" rule.",
+        "es": "Desempató solo por nombre y saltó la regla \"más ventas primero\"."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT regiao, SUM(valor) AS total, COUNT(valor) AS vendas FROM vendas WHERE status = 'pago' GROUP BY regiao ORDER BY total DESC, vendas DESC, regiao",
+       "why": {
+        "pt": "COUNT(valor) deixa de contar a venda paga sem valor; o enunciado pede o número de vendas pagas.",
+        "en": "COUNT(valor) skips the paid sale with no value; the task asks for the number of paid sales.",
+        "es": "COUNT(valor) deja de contar la venta pagada sin valor; el enunciado pide el número de ventas pagadas."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "variante": {
+      "base": "extra",
+      "prompt": {
+       "pt": "Mesmo ranking numa base com empate triplo.",
+       "en": "Same ranking on a database with a three-way tie.",
+       "es": "El mismo ranking en una base con triple empate."
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "regiao",
+        "total",
+        "vendas"
+       ],
+       "linhas": [
+        [
+         "Sul",
+         180,
+         3
+        ],
+        [
+         "Norte",
+         170,
+         3
+        ],
+        [
+         "Leste",
+         170,
+         2
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "regiao",
+        "total",
+        "vendas"
+       ],
+       "linhas": [
+        [
+         "Praia",
+         190,
+         3
+        ],
+        [
+         "Centro",
+         190,
+         2
+        ],
+        [
+         "Serra",
+         15,
+         3
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "regiao",
+        "total",
+        "vendas"
+       ],
+       "linhas": [
+        [
+         "Meio",
+         100,
+         3
+        ],
+        [
+         "Alto",
+         100,
+         2
+        ],
+        [
+         "Baixo",
+         100,
+         1
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "bases_sql": {
+    "main": "CREATE TABLE vendas (id INTEGER PRIMARY KEY, vendedor TEXT NOT NULL, regiao TEXT NOT NULL, valor REAL, status TEXT NOT NULL);\nINSERT INTO vendas VALUES (1,'Lia','Norte',100,'pago');\nINSERT INTO vendas VALUES (2,'Lia','Norte',50,'estornado');\nINSERT INTO vendas VALUES (3,'Rui','Norte',40,'pago');\nINSERT INTO vendas VALUES (4,'Rui','Norte',30,'pago');\nINSERT INTO vendas VALUES (5,'Rui','Sul',120,'pago');\nINSERT INTO vendas VALUES (6,'Téo','Sul',60,'pago');\nINSERT INTO vendas VALUES (7,'Téo','Sul',NULL,'pago');\nINSERT INTO vendas VALUES (8,'Mia','Leste',90,'pago');\nINSERT INTO vendas VALUES (9,'Mia','Leste',80,'pago');\nINSERT INTO vendas VALUES (10,'Lia','Leste',10,'estornado');\nINSERT INTO vendas VALUES (11,'Rui','Oeste',300,'estornado');\n",
+    "hidden": "CREATE TABLE vendas (id INTEGER PRIMARY KEY, vendedor TEXT NOT NULL, regiao TEXT NOT NULL, valor REAL, status TEXT NOT NULL);\nINSERT INTO vendas VALUES (1,'Ivo','Centro',100,'pago');\nINSERT INTO vendas VALUES (2,'Ivo','Centro',90,'pago');\nINSERT INTO vendas VALUES (3,'Ana','Centro',500,'estornado');\nINSERT INTO vendas VALUES (4,'Ana','Praia',100,'pago');\nINSERT INTO vendas VALUES (5,'Ana','Praia',50,'pago');\nINSERT INTO vendas VALUES (6,'Ana','Praia',40,'pago');\nINSERT INTO vendas VALUES (7,'Ivo','Serra',10,'pago');\nINSERT INTO vendas VALUES (8,'Ivo','Serra',NULL,'pago');\nINSERT INTO vendas VALUES (9,'Ana','Serra',5,'pago');\n",
+    "extra": "CREATE TABLE vendas (id INTEGER PRIMARY KEY, vendedor TEXT NOT NULL, regiao TEXT NOT NULL, valor REAL, status TEXT NOT NULL);\nINSERT INTO vendas VALUES (1,'Zé','Alto',50,'pago');\nINSERT INTO vendas VALUES (2,'Zé','Alto',50,'pago');\nINSERT INTO vendas VALUES (3,'Bo','Baixo',100,'pago');\nINSERT INTO vendas VALUES (4,'Bo','Meio',60,'pago');\nINSERT INTO vendas VALUES (5,'Bo','Meio',40,'pago');\nINSERT INTO vendas VALUES (6,'Zé','Meio',70,'estornado');\nINSERT INTO vendas VALUES (7,'Bo','Baixo',NULL,'estornado');\nINSERT INTO vendas VALUES (8,'Bo','Meio',NULL,'pago');\n"
+   }
+  },
+  {
+   "id": "missao-c-transferencia-biblioteca",
+   "schema": "CREATE TABLE leitores (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, bairro TEXT NOT NULL);\nCREATE TABLE emprestimos (id INTEGER PRIMARY KEY, leitor_id INTEGER NOT NULL REFERENCES leitores(id), livro TEXT NOT NULL, data TEXT NOT NULL);",
+   "bases": {
+    "main": {
+     "leitores": [
+      [
+       1,
+       "Iara",
+       "Centro"
+      ],
+      [
+       2,
+       "Joel",
+       "Centro"
+      ],
+      [
+       3,
+       "Kátia",
+       "Vila"
+      ],
+      [
+       4,
+       "Luan",
+       "Vila"
+      ],
+      [
+       5,
+       "Maya",
+       "Porto"
+      ],
+      [
+       6,
+       "Nico",
+       "Vila"
+      ]
+     ],
+     "emprestimos": [
+      [
+       1,
+       1,
+       "Dom Casmurro",
+       "2026-10-02"
+      ],
+      [
+       2,
+       1,
+       "Iracema",
+       "2026-11-05"
+      ],
+      [
+       3,
+       1,
+       "O Cortiço",
+       "2026-11-20"
+      ],
+      [
+       4,
+       3,
+       "Iracema",
+       "2025-12-10"
+      ],
+      [
+       5,
+       4,
+       "Dom Casmurro",
+       "2026-11-11"
+      ],
+      [
+       6,
+       4,
+       "Dom Casmurro",
+       "2026-11-30"
+      ],
+      [
+       7,
+       6,
+       "Macunaíma",
+       "2026-09-15"
+      ],
+      [
+       8,
+       6,
+       "Iracema",
+       "2026-11-01"
+      ]
+     ]
+    },
+    "hidden": {
+     "leitores": [
+      [
+       1,
+       "Ota",
+       "Sé"
+      ],
+      [
+       2,
+       "Pia",
+       "Sé"
+      ],
+      [
+       3,
+       "Quim",
+       "Lapa"
+      ],
+      [
+       4,
+       "Rosa",
+       "Lapa"
+      ]
+     ],
+     "emprestimos": [
+      [
+       1,
+       1,
+       "X",
+       "2026-11-02"
+      ],
+      [
+       2,
+       1,
+       "Y",
+       "2026-10-03"
+      ],
+      [
+       3,
+       3,
+       "Z",
+       "2024-01-01"
+      ],
+      [
+       4,
+       4,
+       "W",
+       "2026-09-09"
+      ],
+      [
+       5,
+       4,
+       "W",
+       "2026-09-20"
+      ],
+      [
+       6,
+       2,
+       "V",
+       "2026-11-30"
+      ]
+     ]
+    },
+    "extra": {
+     "leitores": [
+      [
+       1,
+       "Ada",
+       "Norte"
+      ],
+      [
+       2,
+       "Bel",
+       "Norte"
+      ],
+      [
+       3,
+       "Cid",
+       "Sul"
+      ]
+     ],
+     "emprestimos": [
+      [
+       1,
+       1,
+       "A",
+       "2026-11-30"
+      ],
+      [
+       2,
+       1,
+       "A",
+       "2026-11-01"
+      ],
+      [
+       3,
+       2,
+       "B",
+       "2026-12-01"
+      ],
+      [
+       4,
+       2,
+       "C",
+       "2026-10-31"
+      ],
+      [
+       5,
+       3,
+       "D",
+       "2026-11-15"
+      ],
+      [
+       6,
+       3,
+       "E",
+       "2026-05-05"
+      ]
+     ]
+    }
+   },
+   "titulo": {
+    "pt": "A biblioteca do bairro",
+    "en": "The neighborhood library",
+    "es": "La biblioteca del barrio"
+   },
+   "adversarial": {
+    "pt": "Joel e Maya nunca pegaram livro; Kátia só em 2025; Luan pegou o mesmo livro duas vezes; leitores com empréstimo dentro e fora de novembro; datas nas bordas (31/10, 01/11, 30/11, 01/12).",
+    "en": "Joel and Maya never borrowed; Kátia only in 2025; Luan borrowed the same book twice; readers with loans inside and outside November; boundary dates (10/31, 11/01, 11/30, 12/01).",
+    "es": "Joel y Maya nunca tomaron libros; Kátia solo en 2025; Luan tomó el mismo libro dos veces; lectores con préstamos dentro y fuera de noviembre; fechas en los bordes (31/10, 01/11, 30/11, 01/12)."
+   },
+   "decisoes": [
+    {
+     "id": "c1",
+     "fase": "prever",
+     "tipo": "choice",
+     "criterio": {
+      "pt": "Acerta na 1ª tentativa e explica o porquê na escolha seguinte.",
+      "en": "Correct on the first try and explains why in the next choice.",
+      "es": "Acierta al primer intento y explica el porqué en la siguiente elección."
+     },
+     "pergunta": {
+      "pt": "Quantos leitores aparecem se você listar quem pegou livro em novembro de 2026, sem repetir?",
+      "en": "How many readers appear if you list who borrowed in November 2026, without repeats?",
+      "es": "¿Cuántos lectores aparecen si listas quién tomó libros en noviembre de 2026, sin repetir?"
+     },
+     "code": "SELECT DISTINCT leitor_id FROM emprestimos WHERE data BETWEEN '2026-11-01' AND '2026-11-30'",
+     "contar": [
+      "SELECT DISTINCT leitor_id FROM emprestimos WHERE data BETWEEN '2026-11-01' AND '2026-11-30'"
+     ],
+     "esperado": [
+      3
+     ],
+     "options": [
+      {
+       "correct": true,
+       "text": {
+        "pt": "3",
+        "en": "3",
+        "es": "3"
+       },
+       "why": {
+        "pt": "Iara, Luan e Nico. Luan pegou duas vezes, mas DISTINCT conta uma.",
+        "en": "Iara, Luan and Nico. Luan borrowed twice, but DISTINCT counts once.",
+        "es": "Iara, Luan y Nico. Luan tomó dos veces, pero DISTINCT cuenta una."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "5",
+        "en": "5",
+        "es": "5"
+       },
+       "why": {
+        "pt": "Isso conta empréstimos, não leitores.",
+        "en": "That counts loans, not readers.",
+        "es": "Eso cuenta préstamos, no lectores."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "4",
+        "en": "4",
+        "es": "4"
+       },
+       "why": {
+        "pt": "Kátia pegou em 2025, fora do período.",
+        "en": "Kátia borrowed in 2025, outside the period.",
+        "es": "Kátia tomó en 2025, fuera del período."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "6",
+        "en": "6",
+        "es": "6"
+       },
+       "why": {
+        "pt": "Nem todo leitor pegou livro.",
+        "en": "Not every reader borrowed a book.",
+        "es": "No todo lector tomó un libro."
+       }
+      }
+     ],
+     "variante": {
+      "base": "extra",
+      "pergunta": {
+       "pt": "E nesta outra biblioteca, com datas nas bordas do mês?",
+       "en": "And in this other library, with dates at the edges of the month?",
+       "es": "¿Y en esta otra biblioteca, con fechas en los bordes del mes?"
+      }
+     },
+     "resultado_esperado": {
+      "main": [
+       3
+      ],
+      "hidden": [
+       2
+      ],
+      "extra": [
+       2
+      ]
+     }
+    },
+    {
+     "id": "c2",
+     "fase": "caso_novo",
+     "tipo": "sql",
+     "criterio": {
+      "pt": "Domínio independente: resolve sem dica, na 1ª tentativa, em domínio novo e em todas as bases. Com dica conta só como conclusão assistida.",
+      "en": "Independent mastery: solves with no hint, first try, new domain, every database. With a hint it only counts as assisted completion.",
+      "es": "Dominio independiente: resuelve sin pista, al primer intento, en dominio nuevo y en todas las bases. Con pista solo cuenta como conclusión asistida."
+     },
+     "sem_dicas": true,
+     "prompt": {
+      "pt": "A bibliotecária quer convidar quem não pegou nenhum livro em novembro de 2026. Mostre id, nome e bairro.",
+      "en": "The librarian wants to invite those who borrowed nothing in November 2026. Show id, name and neighborhood.",
+      "es": "La bibliotecaria quiere invitar a quien no tomó ningún libro en noviembre de 2026. Muestra id, nombre y barrio."
+     },
+     "solucao": "SELECT l.id, l.nome, l.bairro FROM leitores l LEFT JOIN emprestimos e ON e.leitor_id = l.id AND e.data BETWEEN '2026-11-01' AND '2026-11-30' WHERE e.id IS NULL",
+     "alternativas": [
+      "SELECT id, nome, bairro FROM leitores l WHERE NOT EXISTS (SELECT 1 FROM emprestimos e WHERE e.leitor_id = l.id AND e.data >= '2026-11-01' AND e.data < '2026-12-01')"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT l.id, l.nome, l.bairro FROM leitores l LEFT JOIN emprestimos e ON e.leitor_id = l.id WHERE e.id IS NULL",
+       "why": {
+        "pt": "Sem o período no ON, quem só pegou fora de novembro fica de fora.",
+        "en": "Without the period in ON, those who borrowed only outside November are left out.",
+        "es": "Sin el período en el ON, quien solo tomó fuera de noviembre queda afuera."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT DISTINCT l.id, l.nome, l.bairro FROM leitores l LEFT JOIN emprestimos e ON e.leitor_id = l.id WHERE e.data NOT BETWEEN '2026-11-01' AND '2026-11-30' OR e.id IS NULL",
+       "why": {
+        "pt": "Pega quem tem algum empréstimo fora de novembro, mesmo tendo outro dentro.",
+        "en": "It catches anyone with some loan outside November, even with another inside.",
+        "es": "Atrapa a quien tiene algún préstamo fuera de noviembre, aunque tenga otro dentro."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT l.id, l.nome, l.bairro FROM leitores l LEFT JOIN emprestimos e ON e.leitor_id = l.id AND e.data > '2026-11-01' AND e.data < '2026-11-30' WHERE e.id IS NULL",
+       "why": {
+        "pt": "Bordas erradas: > e < deixam de fora os dias 01 e 30. BETWEEN inclui as duas pontas.",
+        "en": "Wrong edges: > and < leave out days 01 and 30. BETWEEN includes both ends.",
+        "es": "Bordes equivocados: > y < dejan afuera los días 01 y 30. BETWEEN incluye ambos extremos."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "variante": {
+      "base": "extra",
+      "prompt": {
+       "pt": "Mesmo convite na outra biblioteca.",
+       "en": "Same invitation at the other library.",
+       "es": "La misma invitación en la otra biblioteca."
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "id",
+        "nome",
+        "bairro"
+       ],
+       "linhas": [
+        [
+         2,
+         "Joel",
+         "Centro"
+        ],
+        [
+         3,
+         "Kátia",
+         "Vila"
+        ],
+        [
+         5,
+         "Maya",
+         "Porto"
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "id",
+        "nome",
+        "bairro"
+       ],
+       "linhas": [
+        [
+         3,
+         "Quim",
+         "Lapa"
+        ],
+        [
+         4,
+         "Rosa",
+         "Lapa"
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "id",
+        "nome",
+        "bairro"
+       ],
+       "linhas": [
+        [
+         2,
+         "Bel",
+         "Norte"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "c3",
+     "fase": "caso_novo",
+     "tipo": "sql",
+     "criterio": {
+      "pt": "Domínio independente: resolve sem dica, na 1ª tentativa, em domínio novo e em todas as bases. Com dica conta só como conclusão assistida.",
+      "en": "Independent mastery: solves with no hint, first try, new domain, every database. With a hint it only counts as assisted completion.",
+      "es": "Dominio independiente: resuelve sin pista, al primer intento, en dominio nuevo y en todas las bases. Con pista solo cuenta como conclusión asistida."
+     },
+     "sem_dicas": true,
+     "prompt": {
+      "pt": "Por bairro: quantos leitores diferentes já pegaram 2 ou mais LIVROS DIFERENTES? Mostre bairro e leitores, só bairros com pelo menos 1.",
+      "en": "By neighborhood: how many distinct readers have borrowed 2 or more DIFFERENT books? Show bairro and leitores, only neighborhoods with at least 1.",
+      "es": "Por barrio: ¿cuántos lectores distintos tomaron 2 o más LIBROS DISTINTOS? Muestra bairro y leitores, solo barrios con al menos 1."
+     },
+     "solucao": "SELECT l.bairro, COUNT(*) AS leitores FROM leitores l WHERE l.id IN (SELECT leitor_id FROM emprestimos GROUP BY leitor_id HAVING COUNT(DISTINCT livro) >= 2) GROUP BY l.bairro",
+     "alternativas": [
+      "WITH ativos AS (SELECT leitor_id FROM emprestimos GROUP BY leitor_id HAVING COUNT(DISTINCT livro) >= 2) SELECT l.bairro, COUNT(*) AS leitores FROM leitores l JOIN ativos a ON a.leitor_id = l.id GROUP BY l.bairro"
+     ],
+     "erradas": [
+      {
+       "sql": "SELECT l.bairro, COUNT(*) AS leitores FROM leitores l WHERE l.id IN (SELECT leitor_id FROM emprestimos GROUP BY leitor_id HAVING COUNT(*) >= 2) GROUP BY l.bairro",
+       "why": {
+        "pt": "COUNT(*) conta empréstimos: quem pegou o mesmo livro duas vezes entra. Pediu livros diferentes: COUNT(DISTINCT livro).",
+        "en": "COUNT(*) counts loans: someone who borrowed the same book twice gets in. The task asks for different books: COUNT(DISTINCT livro).",
+        "es": "COUNT(*) cuenta préstamos: quien tomó el mismo libro dos veces entra. Se piden libros distintos: COUNT(DISTINCT livro)."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      },
+      {
+       "sql": "SELECT l.bairro, COUNT(*) AS leitores FROM leitores l JOIN emprestimos e ON e.leitor_id = l.id GROUP BY l.bairro HAVING COUNT(DISTINCT e.livro) >= 2",
+       "why": {
+        "pt": "Agrupou por bairro antes de decidir por leitor: o HAVING olha o bairro inteiro e o COUNT(*) conta empréstimos.",
+        "en": "It grouped by neighborhood before deciding per reader: HAVING looks at the whole neighborhood and COUNT(*) counts loans.",
+        "es": "Agrupó por barrio antes de decidir por lector: el HAVING mira el barrio entero y COUNT(*) cuenta préstamos."
+       },
+       "deteccao": {
+        "main": "detecta",
+        "hidden": "detecta",
+        "extra": "detecta"
+       }
+      }
+     ],
+     "variante": {
+      "base": "extra",
+      "prompt": {
+       "pt": "Mesma pergunta na outra biblioteca.",
+       "en": "Same question at the other library.",
+       "es": "La misma pregunta en la otra biblioteca."
+      }
+     },
+     "resultado_esperado": {
+      "main": {
+       "colunas": [
+        "bairro",
+        "leitores"
+       ],
+       "linhas": [
+        [
+         "Centro",
+         1
+        ],
+        [
+         "Vila",
+         1
+        ]
+       ]
+      },
+      "hidden": {
+       "colunas": [
+        "bairro",
+        "leitores"
+       ],
+       "linhas": [
+        [
+         "Sé",
+         1
+        ]
+       ]
+      },
+      "extra": {
+       "colunas": [
+        "bairro",
+        "leitores"
+       ],
+       "linhas": [
+        [
+         "Norte",
+         1
+        ],
+        [
+         "Sul",
+         1
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "id": "c4",
+     "fase": "justificar",
+     "tipo": "choice",
+     "criterio": {
+      "pt": "Acerta na 1ª tentativa e explica o porquê na escolha seguinte.",
+      "en": "Correct on the first try and explains why in the next choice.",
+      "es": "Acierta al primer intento y explica el porqué en la siguiente elección."
+     },
+     "pergunta": {
+      "pt": "Um colega escreveu c2 com WHERE e.data BETWEEN ... depois do LEFT JOIN. Qual argumento convence ele?",
+      "en": "A colleague wrote c2 with WHERE e.data BETWEEN ... after the LEFT JOIN. Which argument convinces them?",
+      "es": "Un colega escribió c2 con WHERE e.data BETWEEN ... después del LEFT JOIN. ¿Qué argumento lo convence?"
+     },
+     "code": "SELECT l.nome FROM leitores l LEFT JOIN emprestimos e ON e.leitor_id = l.id WHERE e.data BETWEEN '2026-11-01' AND '2026-11-30' AND e.id IS NULL",
+     "contar": [
+      "SELECT l.nome FROM leitores l LEFT JOIN emprestimos e ON e.leitor_id = l.id WHERE e.data BETWEEN '2026-11-01' AND '2026-11-30' AND e.id IS NULL"
+     ],
+     "esperado": [
+      0
+     ],
+     "options": [
+      {
+       "correct": true,
+       "text": {
+        "pt": "Quando e.id é NULL, e.data também é NULL e o BETWEEN nunca é verdadeiro: a consulta volta vazia.",
+        "en": "When e.id is NULL, e.data is NULL too and BETWEEN is never true: the query returns nothing.",
+        "es": "Cuando e.id es NULL, e.data también es NULL y el BETWEEN nunca es verdadero: la consulta vuelve vacía."
+       },
+       "why": {
+        "pt": "Execute e veja 0 linhas, em qualquer base.",
+        "en": "Run it and see 0 rows, on any database.",
+        "es": "Ejecútala y verás 0 filas, en cualquier base."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "Funciona, só é mais lento.",
+        "en": "It works, it is just slower.",
+        "es": "Funciona, solo es más lenta."
+       },
+       "why": {
+        "pt": "Execute: volta vazio.",
+        "en": "Run it: it returns nothing.",
+        "es": "Ejecútala: vuelve vacía."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "BETWEEN não aceita texto.",
+        "en": "BETWEEN does not accept text.",
+        "es": "BETWEEN no acepta texto."
+       },
+       "why": {
+        "pt": "Aceita; datas no formato AAAA-MM-DD comparam bem como texto.",
+        "en": "It does; YYYY-MM-DD dates compare fine as text.",
+        "es": "Lo acepta; las fechas AAAA-MM-DD se comparan bien como texto."
+       }
+      },
+      {
+       "correct": false,
+       "text": {
+        "pt": "Precisa de GROUP BY.",
+        "en": "It needs GROUP BY.",
+        "es": "Necesita GROUP BY."
+       },
+       "why": {
+        "pt": "Não há agregação aqui.",
+        "en": "There is no aggregation here.",
+        "es": "Aquí no hay agregación."
+       }
+      }
+     ],
+     "resultado_esperado": {
+      "main": [
+       0
+      ],
+      "hidden": [
+       0
+      ],
+      "extra": [
+       0
+      ]
+     }
+    }
+   ],
+   "bases_sql": {
+    "main": "CREATE TABLE leitores (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, bairro TEXT NOT NULL);\nCREATE TABLE emprestimos (id INTEGER PRIMARY KEY, leitor_id INTEGER NOT NULL REFERENCES leitores(id), livro TEXT NOT NULL, data TEXT NOT NULL);\nINSERT INTO leitores VALUES (1,'Iara','Centro');\nINSERT INTO leitores VALUES (2,'Joel','Centro');\nINSERT INTO leitores VALUES (3,'Kátia','Vila');\nINSERT INTO leitores VALUES (4,'Luan','Vila');\nINSERT INTO leitores VALUES (5,'Maya','Porto');\nINSERT INTO leitores VALUES (6,'Nico','Vila');\nINSERT INTO emprestimos VALUES (1,1,'Dom Casmurro','2026-10-02');\nINSERT INTO emprestimos VALUES (2,1,'Iracema','2026-11-05');\nINSERT INTO emprestimos VALUES (3,1,'O Cortiço','2026-11-20');\nINSERT INTO emprestimos VALUES (4,3,'Iracema','2025-12-10');\nINSERT INTO emprestimos VALUES (5,4,'Dom Casmurro','2026-11-11');\nINSERT INTO emprestimos VALUES (6,4,'Dom Casmurro','2026-11-30');\nINSERT INTO emprestimos VALUES (7,6,'Macunaíma','2026-09-15');\nINSERT INTO emprestimos VALUES (8,6,'Iracema','2026-11-01');\n",
+    "hidden": "CREATE TABLE leitores (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, bairro TEXT NOT NULL);\nCREATE TABLE emprestimos (id INTEGER PRIMARY KEY, leitor_id INTEGER NOT NULL REFERENCES leitores(id), livro TEXT NOT NULL, data TEXT NOT NULL);\nINSERT INTO leitores VALUES (1,'Ota','Sé');\nINSERT INTO leitores VALUES (2,'Pia','Sé');\nINSERT INTO leitores VALUES (3,'Quim','Lapa');\nINSERT INTO leitores VALUES (4,'Rosa','Lapa');\nINSERT INTO emprestimos VALUES (1,1,'X','2026-11-02');\nINSERT INTO emprestimos VALUES (2,1,'Y','2026-10-03');\nINSERT INTO emprestimos VALUES (3,3,'Z','2024-01-01');\nINSERT INTO emprestimos VALUES (4,4,'W','2026-09-09');\nINSERT INTO emprestimos VALUES (5,4,'W','2026-09-20');\nINSERT INTO emprestimos VALUES (6,2,'V','2026-11-30');\n",
+    "extra": "CREATE TABLE leitores (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, bairro TEXT NOT NULL);\nCREATE TABLE emprestimos (id INTEGER PRIMARY KEY, leitor_id INTEGER NOT NULL REFERENCES leitores(id), livro TEXT NOT NULL, data TEXT NOT NULL);\nINSERT INTO leitores VALUES (1,'Ada','Norte');\nINSERT INTO leitores VALUES (2,'Bel','Norte');\nINSERT INTO leitores VALUES (3,'Cid','Sul');\nINSERT INTO emprestimos VALUES (1,1,'A','2026-11-30');\nINSERT INTO emprestimos VALUES (2,1,'A','2026-11-01');\nINSERT INTO emprestimos VALUES (3,2,'B','2026-12-01');\nINSERT INTO emprestimos VALUES (4,2,'C','2026-10-31');\nINSERT INTO emprestimos VALUES (5,3,'D','2026-11-15');\nINSERT INTO emprestimos VALUES (6,3,'E','2026-05-05');\n"
+   }
+  }
+ ],
+ "motor": "sql.js do portal (SQLite 3.54.1)",
+ "versao": 2,
+ "regras_de_dominio": {
+  "comparacao": "Multiconjunto (duplicatas contam) quando ordered=false; lista exata, na ordem, quando ordered=true. Cada base é testada em 2 ordens de inserção (normal e invertida); a solução oficial tem de dar o mesmo resultado nas duas.",
+  "bases": "main = visível ao aluno; hidden = escondida, mesmo schema e outros valores (pega resposta decorada); extra = verificação adicional obrigatória nas decisões caso_novo.",
+  "erro_detectado": "Toda consulta errada precisa diferir da oficial em main e hidden nas duas ordens. Erros que dependem só da ordem implícita do SQLite (ordem_implicita=true) precisam de pelo menos 1 contraexemplo no conjunto de bases.",
+  "conclusao_assistida": "Acertou com dica ou na variante após erro: preserva o acesso (libera a próxima fase), mas não marca domínio.",
+  "dominio_independente": "Só quando acerta as decisões caso_novo sem dica, na 1ª tentativa, em main, hidden e extra. A missão C (outro domínio) é a prova de transferência.",
+  "apos_erro": "Mostra o why causal da errada mais parecida (comparando resultados nas bases), um exemplo mínimo e a variante (outra base e, quando há, outro valor). Nunca a mesma tela.",
+  "revisao": "As decisões caso_novo voltam 1, 3 e 7 dias depois, sorteando a base (hidden ou extra).",
+  "sem_arrastar": "Blocos numerados: tocar na ordem ou digitar a sequência (ex.: 2-4-1-3); no teclado, Tab entre blocos e Enter para escolher."
+ }
+}
