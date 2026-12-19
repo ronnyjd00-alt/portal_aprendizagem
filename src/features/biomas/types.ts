@@ -1,4 +1,4 @@
-export type BiomeId = 'cloud' | 'river' | 'observatory';
+export type BiomeId = 'cloud' | 'river' | 'observatory' | 'city';
 
 export type BiomePhaseState = 'done' | 'current' | 'available' | 'locked';
 
