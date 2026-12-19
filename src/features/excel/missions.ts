@@ -26,7 +26,7 @@ export interface Mission {
   /** Fórmula com defeito mostrada já copiada nas linhas alvo, para ver o efeito antes de corrigir (aditivo). */
   broken?: string;
   /** Pergunta de decisão feita depois do acerto, com explicação por alternativa (aditivo). */
-  decision?: { question: string; options: { text: string; correct?: boolean; why: string }[] };
+  decision?: { question: string; /** true = a decisão é o objetivo: sem escolher a opção certa a missão não conclui (para quem ainda não passou). */ required?: boolean; options: { text: string; correct?: boolean; why: string }[] };
 }
 
 /** Monta uma planilha a partir de linhas de texto: [['Dia','Vendas'],['Seg',120]] → A1,B1,A2,B2... */
