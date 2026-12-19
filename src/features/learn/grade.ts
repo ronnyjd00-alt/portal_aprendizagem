@@ -82,7 +82,7 @@ export function gradeSql(SQL: SqlJsStatic, a: Extract<Activity, { kind: 'sql' }>
   for (const name of ['main', 'hidden', 'extra'] as const) {
     const setup = sqlSetup(a.schema, a.bases[name]);
     const mine = runQuery(SQL, setup, query);
-    if (!mine.ok) return { ok: false, message: mine.error, concept, basesPassed: passed };
+    if (!mine.ok) { const known = a.wrong?.find((w) => norm(w.sql) === norm(query)); return { ok: false, message: known ? `${mine.error} ${known.why}` : mine.error, concept, basesPassed: passed }; }
     const res = checkQuery(SQL, setup, query, a.solution, !!a.ordered);
     if (!res.correct) {
       const ref = runQuery(SQL, setup, a.solution);
