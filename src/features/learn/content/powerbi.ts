@@ -1,5 +1,6 @@
 import type { TrackDef } from '../types';
 import { choice, fill, match, order } from './h';
+import { powerbiDecision } from './powerbiCases';
 
 const MS = 'https://learn.microsoft.com';
 const vendas: { columns: string[]; rows: (string | number)[][] } = { columns: ['Data', 'Produto', 'Região', 'Receita (R$)', 'Custo (R$)'], rows: [['2026-01-05', 'Café', 'Sul', 1200, 700], ['2026-01-09', 'Chá', 'Norte', 800, 600], ['2026-02-03', 'Café', 'Norte', 1500, 800], ['2026-02-11', 'Bolo', 'Sul', 500, 300]] };
@@ -97,3 +98,8 @@ export const powerbi: TrackDef = {
     ],
   }],
 };
+/* Fase de decisão (aditiva): fecha o Mundo 1. */
+powerbi.worlds[0].phases.push(powerbiDecision);
+{ const note = (id: string, skill: string, review: string) => { const a = powerbiDecision.activities.find((x) => x.id === id); if (a) { a.skill = skill; a.review = review; } };
+  note('bi-9-b', 'Você percebeu que o filtro mudou o denominador da participação (o total passou a ser só do produto filtrado).', 'Rever: qual é o denominador depois de um filtro.');
+  note('bi-9-d', 'Você limitou a conclusão ao contexto filtrado em vez de generalizar para a empresa.', 'Rever: o que um painel filtrado permite concluir.'); }

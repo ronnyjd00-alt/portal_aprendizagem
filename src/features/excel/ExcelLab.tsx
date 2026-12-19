@@ -1,6 +1,6 @@
 
 import { useMemo, useRef, useState } from 'react';
-import { colName, evaluateCell, type Sheet } from './engine';
+import { colName, evaluateCell, shiftFormula, type Sheet } from './engine';
 import { MISSIONS, applyFormula, checkFormula, show, type Check } from './missions';
 import { MISSIONS2 } from './missions2';
 import { MISSIONS3 } from './missions3';
@@ -90,6 +90,7 @@ function Task({ m, done, last, worldName, onPass, next }: { m: (typeof MISSIONS)
         const out = evaluateCell(preview.sheet as Sheet, ref);
         return <td key={ref} className={isT ? 'xl-target' : ''}>{out.ok ? show(out.value) : out.code}</td>;
       })}</tr>)}</tbody></table></div>
+    {m.broken && !passed && <BrokenPanel m={m} />}
     <label>Fórmula em {m.target}{m.fill ? ` (copiada até ${m.target[0]}${Number(m.target.slice(1)) + m.fill})` : ''}
       <input value={formula} disabled={passed} spellCheck={false} autoCapitalize="off" autoCorrect="off" inputMode="text" placeholder="=…" onChange={(e) => setFormula(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && verify()} /></label>
     <div className="xl-actions">
@@ -100,6 +101,24 @@ function Task({ m, done, last, worldName, onPass, next }: { m: (typeof MISSIONS)
     {!passed && fails >= 2 && m.example && <p className="xl-hint">Exemplo resolvido, em outros dados: {m.example}</p>}
     {!passed && fails >= 2 && !m.example && <p className="xl-hint">Revise as missões anteriores: a resposta usa o que você já praticou. Dá para voltar a elas pelo menu.</p>}
     <p role="status" aria-live="polite" tabIndex={-1} ref={feedback} className={res ? (res.ok ? 'xl-ok' : 'xl-bad') : ''}>{res?.message ?? ''}</p>
+    {passed && m.decision && <Decision d={m.decision} />}
     {passed && <button className="xl-primary" onClick={next}>{last ? `Fim do ${worldName} ✓` : 'Próxima missão →'}</button>}
   </section>;
+}
+
+/** Mostra o efeito da fórmula com defeito, já copiada nas linhas alvo (valores calculados pelo motor). */
+function BrokenPanel({ m }: { m: (typeof MISSIONS)[number] }) {
+  const r = useMemo(() => applyFormula(m, m.sheet, m.broken!), [m]);
+  return <div className="xl-broken" role="group" aria-label="Fórmula atual">
+    <p><strong>Fórmula atual</strong> em {m.target}, copiada para baixo: <code>{m.broken}</code></p>
+    <ul>{r.cells.map((c, i) => { const out = evaluateCell(r.sheet as Sheet, c); return <li key={c}>{c}: <code>{shiftFormula(m.broken!, i, 0)}</code> → {out.ok ? show(out.value) : out.code}</li>; })}</ul>
+  </div>;
+}
+
+function Decision({ d }: { d: NonNullable<(typeof MISSIONS)[number]['decision']> }) {
+  const [pick, setPick] = useState<number | null>(null);
+  return <fieldset className="xl-decision"><legend>{d.question}</legend>
+    {d.options.map((o, i) => <label key={i}><input type="radio" name="xl-decision" checked={pick === i} onChange={() => setPick(i)} /> {o.text}</label>)}
+    <p role="status" aria-live="polite" className={pick === null ? '' : d.options[pick].correct ? 'xl-ok' : 'xl-bad'}>{pick === null ? '' : d.options[pick].why}</p>
+  </fieldset>;
 }

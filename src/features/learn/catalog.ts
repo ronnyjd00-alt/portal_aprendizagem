@@ -1,5 +1,5 @@
 import type { Level, PhaseDef, PhaseView, Status, TrackDef, TrackKey, TrackView, WorldDef, WorldView } from './types';
-import { loadState, type LearnState } from './store';
+import { dueReview, loadState, type LearnState } from './store';
 import { python } from './content/python';
 import { powerbi } from './content/powerbi';
 import { english } from './content/english';
@@ -39,6 +39,9 @@ export function buildCatalog(st: LearnState = loadState(), ext: External = loadE
   return tracks.map((t) => {
     const lv = new Map<string, Level | undefined>();
     for (const w of t.worlds) for (const p of w.phases) lv.set(p.id, levelOf(p, st, ext));
+    // variante real: concluir sozinho uma fase-variante recupera o nível "com apoio"
+    const recovered = new Map<string, string>();
+    for (const w of t.worlds) for (const p of w.phases) if (lv.get(p.id) === 'assisted') { const v = (p.recovery ?? []).find((r) => { const l = lv.get(r); return l === 'independent' || l === 'transfer'; }); if (v) { lv.set(p.id, 'independent'); recovered.set(p.id, v); } }
     const done = (id: string) => !!lv.get(id);
     let current: string | undefined;
     const worlds: WorldView[] = t.worlds.map((w) => {
@@ -49,8 +52,8 @@ export function buildCatalog(st: LearnState = loadState(), ext: External = loadE
         let status: Status = level ? 'completed' : p.inDevelopment ? 'in_development' : lockedBy.length ? 'locked' : 'available';
         if (status === 'available' && !current) { current = p.id; status = 'current'; }
         const stat = p.activities.map((a) => st.concepts[a.concept]).filter(Boolean);
-        const review = !!level && (level === 'assisted' || stat.some((c) => c.bad > c.ok));
-        return { id: p.id, trackId: t.id, worldId: w.id, index, title: p.title, goal: p.goal, status, level, minutes: p.minutes, assessment: !!p.assessment, activityCount: p.activities.length, lockedBy: lockedBy.length ? lockedBy : undefined, open: p.source === 'excel' ? '/excel?missao=' + encodeURIComponent(p.id)
+        const review = !!level && !recovered.has(p.id) && (level === 'assisted' || stat.some((c) => c.bad > c.ok));
+        return { id: p.id, trackId: t.id, worldId: w.id, index, title: p.title, goal: p.goal, status, level, minutes: p.minutes, assessment: !!p.assessment, activityCount: p.activities.length, lockedBy: lockedBy.length ? lockedBy : undefined, recoveredBy: recovered.get(p.id), open: p.source === 'excel' ? '/excel?missao=' + encodeURIComponent(p.id)
           : p.source === 'sql-legacy' ? '/trilha/sql/mapa?mundo=' + (t.worlds.indexOf(w)+1) + '&fase=' + encodeURIComponent(p.id)
           : openPath(t, p), review };
       });
@@ -60,4 +63,16 @@ export function buildCatalog(st: LearnState = loadState(), ext: External = loadE
     });
     return { id: t.id, title: t.title, description: t.description, objectives: t.objectives, estimateNote: t.estimateNote, engine: t.engine, sources: t.sources, done: worlds.reduce((a, w) => a + w.done, 0), total: worlds.reduce((a, w) => a + w.total, 0), worlds, current };
   });
+}
+
+/** Revisão opcional ao terminar: conceitos fracos ou antigos, com a fase que os ensina. Nunca bloqueia nada. */
+export function reviewSuggestions(st: LearnState, now: Date = new Date(), limit = 2, exclude: string[] = []): { concept: string; phaseId: string; title: string; open: string }[] {
+  const out: { concept: string; phaseId: string; title: string; open: string }[] = [];
+  const tracks = allTracks();
+  for (const concept of dueReview(st, now)) {
+    if (exclude.includes(concept)) continue;
+    for (const t of tracks) { const p = t.worlds.flatMap((w) => w.phases).find((ph) => (!ph.source || ph.source === 'learn') && ph.activities.some((a) => a.concept === concept)); if (p) { out.push({ concept, phaseId: p.id, title: p.title, open: `/aprender/${p.id}` }); break; } }
+    if (out.length >= limit) break;
+  }
+  return out;
 }

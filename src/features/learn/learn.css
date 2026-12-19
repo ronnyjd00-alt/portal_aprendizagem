@@ -13,6 +13,7 @@
 .ln-track{border:1px solid #8886;border-radius:12px;padding:12px;margin:12px 0}.ln-phase{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #8883}
 .ln-badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid #8886}.ln-locked{opacity:.65}
 @media (prefers-reduced-motion:reduce){.ln *{transition:none!important;animation:none!important}}
+.ln-task{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.ln-task div{border:1px solid #8886;border-radius:8px;padding:4px 10px}.ln-task dt{font-size:12px;opacity:.8}.ln-task dd{margin:0;font-weight:700}.ln-log{padding-left:18px}.ln blockquote{border-left:4px solid #3DD6C6;margin:8px 0;padding:4px 12px}.ln-choices{list-style:none;padding:0}.ln-choices li{margin:6px 0}.ln-choices button{width:100%;text-align:left}
 
 /* Galeria de 6 mundos em /aprender */
 .lnh-page{max-width:1180px;padding:20px 16px 40px}

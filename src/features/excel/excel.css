@@ -18,3 +18,4 @@
 .xl-worlds small{display:block}
 .xl-src{font-size:14px}
 .xl-count{margin:4px 0}
+.xl-broken{border:1px dashed #d9534f;border-radius:8px;padding:8px;margin:8px 0}.xl-broken ul{padding-left:18px}.xl-decision{margin:12px 0}.xl-decision label{display:block;padding:8px 0}

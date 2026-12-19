@@ -2,11 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { loadSql } from '../../engine/sql';
 import { runQuery } from '../../engine/sqlCore';
-import { gradeActivity, gradeSql, sqlSetup, type Answer, type Grade } from './grade';
-import { runPython } from './pyinterp';
-import { findPhase, buildCatalog } from './catalog';
+import { gradeActivity, gradeDialogueChoice, gradeProduce, gradeSql, guardSql, sqlSetup, type Answer, type Grade } from './grade';
+import { runPython, type TraceRow } from './pyinterp';
+import { findPhase, buildCatalog, reviewSuggestions } from './catalog';
 import { completePhase, loadState, masteryOf, recordAnswer, saveState, type LearnState } from './store';
-import type { Activity, Table } from './types';
+import type { Activity, DNode, Table } from './types';
 import './learn.css';
 
 const LEVEL_TEXT = { completed: 'concluída', assisted: 'concluída com apoio', independent: 'concluída sozinho', transfer: 'concluída sozinho em outro assunto' } as const;
@@ -22,6 +22,44 @@ const sqlTables = (a: Extract<Activity, { kind: 'sql' }>): Table[] => {
   return Object.entries(a.bases.main).map(([name, rows]) => ({ name, columns: cols[name] ?? [], rows }));
 };
 
+/** Passo a passo de uma execução real do simulador: variáveis ao fim de cada volta do laço. */
+function TraceTable({ rows }: { rows: TraceRow[] }) {
+  const shown = rows.slice(0, 12);
+  const names = [...new Set(shown.flatMap((r) => Object.keys(r.vars)))].slice(0, 6);
+  return <div className="ln-scroll"><table><caption>Passo a passo (execução real no simulador, caso de teste 1){rows.length > shown.length ? `: primeiras ${shown.length} de ${rows.length} voltas` : ''}</caption>
+    <thead><tr><th scope="col">Volta</th>{names.map((n) => <th key={n} scope="col">{n}</th>)}</tr></thead>
+    <tbody>{shown.map((r, i) => <tr key={i}><td>{r.iteration}</td>{names.map((n) => <td key={n}>{r.vars[n] ?? ''}</td>)}</tr>)}</tbody></table></div>;
+}
+
+/** Conversa ramificada: cada escolha certa leva à próxima fala e muda a "ficha" da tarefa. Erros explicam o que o interlocutor entendeu. */
+function DialogueView({ a, onStep, onDone }: { a: Extract<Activity, { kind: 'dialogue' }>; onStep: (ok: boolean) => void; onDone: () => void }) {
+  const byId = useMemo(() => new Map(a.nodes.map((n) => [n.id, n])), [a]);
+  const [id, setId] = useState(a.start);
+  const [task, setTask] = useState(a.task);
+  const [log, setLog] = useState<{ say?: string; me: string }[]>([]);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [text, setText] = useState('');
+  const [end, setEnd] = useState(false);
+  const n: DNode | undefined = byId.get(id);
+  if (!n) return <p role="alert">Conversa inválida.</p>;
+  const advance = (next: string | undefined, effect: Record<string, string> | undefined, me: string) => {
+    setLog((l) => [...l, { say: n.say, me }]); if (effect) setTask((t) => ({ ...t, ...effect })); setText('');
+    if (next) setId(next); else { setEnd(true); onDone(); }
+  };
+  return <div className="ln-dialog">
+    <dl className="ln-task" aria-label="Dados da tarefa">{Object.entries(task).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <ol className="ln-log" aria-label="Conversa até agora">{log.map((l, i) => <li key={i}>{l.say && <p lang={a.lang}>{l.say}</p>}<p lang={a.lang}><b>Você:</b> {l.me}</p></li>)}</ol>
+    {end ? <p role="status" className="ln-ok">Conversa concluída.</p> : <>
+      {n.say && <blockquote lang={a.lang}>{n.say}</blockquote>}
+      <p className="ln-prompt">{n.ask}</p>
+      {n.choices && <ul className="ln-choices">{n.choices.map((c, i) => <li key={i}><button lang={a.lang} onClick={() => { const g = gradeDialogueChoice(n, i); onStep(g.ok); setMsg({ ok: g.ok, text: g.message }); if (g.ok) advance(g.next, g.effect, c.text); }}>{c.text}</button></li>)}</ul>}
+      {n.write && <div><textarea lang={a.lang} aria-label="Sua resposta" rows={2} value={text} spellCheck={false} onChange={(e) => setText(e.target.value)} />
+        <button className="ln-primary" onClick={() => { const g = gradeProduce(n.write!, text, a.concept); onStep(g.ok); setMsg({ ok: g.ok, text: g.message }); if (g.ok) advance(n.next, n.effect, text); }}>Enviar</button></div>}
+    </>}
+    <p role="status" aria-live="polite" className={msg ? (msg.ok ? 'ln-ok' : 'ln-bad') : ''}>{msg?.text ?? ''}</p>
+  </div>;
+}
+
 /** Reproduz a ordem das peças embaralhada de forma estável (sem aleatoriedade, para o teste e a leitura de tela). */
 export const shuffled = (p: string[]) => p.length < 2 ? p : [...p.slice(1), p[0]].reverse();
 
@@ -35,12 +73,17 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
   const [stumbles, setStumbles] = useState(0);
   const hintsTotal = useRef(0), revealsTotal = useRef(0);
   const [ans, setAns] = useState<Answer>(() => initAns(found?.phase.activities[0])), [fb, setFb] = useState<Grade | null>(null), [passed, setPassed] = useState(false), [revealed, setRevealed] = useState(false);
-  const [busy, setBusy] = useState(false), [out, setOut] = useState<string>('');
+  const [busy, setBusy] = useState(false), [out, setOut] = useState<string>(''), [trace, setTrace] = useState<TraceRow[]>([]);
   const [run, setRun] = useState<{ concept: string; ok: boolean }[]>([]);
   const [finished, setFinished] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const lastWrong = useRef<string>('');
   const fbRef = useRef<HTMLParagraphElement>(null);
+  const stRef = useRef(st); stRef.current = st;
+  const lock = useRef(false);
+  const runId = useRef(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+  const firstTry = useRef<Record<string, boolean>>({});
+  const dlgFails = useRef(0);
   if (!found) return <main className="ln"><p role="alert">Fase não encontrada: {phaseId}.</p><Link to="/trilhas">Voltar às trilhas</Link></main>;
   const { track, phase } = found;
   if (phase.inDevelopment || !phase.activities.length) return <main className="ln"><h1>{phase.title}</h1><p>Esta fase está em desenvolvimento e ainda não pode ser jogada.</p><Link to="/trilhas">Voltar às trilhas</Link></main>;
@@ -50,7 +93,8 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
 
   function persist(next: LearnState) { setSt(next); if (!saveState(next)) setSaveFailed(true); }
   async function verify() {
-    if (busy || passed) return;
+    if (busy || passed || lock.current) return;
+    lock.current = true;
     setBusy(true);
     try {
       let g: Grade;
@@ -64,14 +108,14 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
       persist(recordAnswer(st, a.concept, g.ok, hinted, new Date()));
       setRun((r) => [...r, { concept: a.concept, ok: g.ok }]);
       setFb(g);
-      if (g.ok) setPassed(true);
+      if (g.ok) { firstTry.current[a.id] = fails === 0 && hintsUsed === 0 && !revealed; setPassed(true); }
       else { lastWrong.current = key; setFails((f) => f + 1); setStumbles((s) => s + 1); }
-    } finally { setBusy(false); queueMicrotask(() => fbRef.current?.focus()); }
+    } finally { lock.current = false; setBusy(false); queueMicrotask(() => fbRef.current?.focus()); }
   }
   function next() {
-    if (i + 1 < phase.activities.length) { setI(i + 1); setAns(initAns(phase.activities[i + 1])); setFb(null); setPassed(false); setRevealed(false); setFails(0); setHintsUsed(0); setShown(0); setOut(''); lastWrong.current = ''; return; }
+    if (i + 1 < phase.activities.length) { setI(i + 1); setAns(initAns(phase.activities[i + 1])); setFb(null); setPassed(false); setRevealed(false); setFails(0); setHintsUsed(0); setShown(0); setOut(''); setTrace([]); lastWrong.current = ''; return; }
     const total = hintsTotal.current + revealsTotal.current;
-    const nextSt = completePhase(st, phase.id, { stumbles, hints: total, assessment: phase.assessment }, new Date());
+    const nextSt = completePhase(st, phase.id, { stumbles, hints: total, assessment: phase.assessment, runId: runId.current, recoverable: !!phase.recovery?.length }, new Date());
     persist(nextSt);
     const lvl = nextSt.phases[phase.id].level; setFinished(lvl); onDone?.(lvl);
   }
@@ -79,6 +123,10 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
   const reveal = () => { setRevealed(true); revealsTotal.current += 1; };
 
   if (finished) {
+    const ft = firstTry.current;
+    const summary = phase.activities.filter((x) => ft[x.id] && x.skill).map((x) => x.skill!);
+    const toReview = phase.activities.filter((x) => ft[x.id] === false && x.review).map((x) => x.review!);
+    const optionalReview = reviewSuggestions(st, new Date(), 2, phase.activities.map((x) => x.concept));
     const wrongConcepts = [...new Set(run.filter((r) => !r.ok).map((r) => r.concept))];
     const nextPhase = buildCatalog(st).find((t) => t.id === track.id)?.worlds.flatMap((w) => w.phases).find((p) => p.status === 'current');
     return <main className="ln"><h1>{phase.title}</h1>
@@ -86,6 +134,10 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
       {phase.assessment && <section aria-label="Relatório da avaliação"><h2>Relatório</h2>
         {wrongConcepts.length ? <><p>Vale revisar:</p><ul>{wrongConcepts.map((c) => <li key={c}>{c.split('.').pop()}</li>)}</ul></> : <p>Nenhum ponto de revisão: você acertou tudo de primeira, sem dicas.</p>}
         <p className="ln-note">Chutes não promovem: erros e dicas mantêm o nível "com apoio" até você repetir sozinho.</p></section>}
+      {summary.length > 0 && <section aria-label="O que você demonstrou"><h2>O que você demonstrou</h2><ul>{summary.map((t) => <li key={t}>{t}</li>)}</ul></section>}
+      {toReview.length > 0 && <section aria-label="Ainda vale revisar"><h2>Ainda vale revisar</h2><ul>{toReview.map((t) => <li key={t}>{t}</li>)}</ul></section>}
+      {finished === 'assisted' && phase.recovery?.length ? <p className="ln-note">Para subir de "com apoio" para "sozinho", faça a fase de variante: {phase.recovery.map((r) => <Link key={r} to={`/aprender/${r}`}>{findPhase(r)?.phase.title ?? r}</Link>)}. Refazer o mesmo enunciado não muda o nível.</p> : null}
+      {optionalReview.length > 0 && <section aria-label="Revisão opcional"><h2>Revisão opcional</h2><ul>{optionalReview.map((r) => <li key={r.concept}><Link to={r.open}>{r.title}</Link> <small>({r.concept.split('.').pop()})</small></li>)}</ul><p className="ln-note">Nada fica bloqueado: você pode seguir sem revisar.</p></section>}
       {!phase.assessment && wrongConcepts.length > 0 && <p>Pontos para revisar depois (sem bloquear): {wrongConcepts.map((c) => c.split('.').pop()).join(', ')}.</p>}
       {saveFailed && <p role="alert" className="ln-bad">Não consegui salvar o progresso neste navegador (armazenamento indisponível). Ele vale só até fechar a página.</p>}
       <div className="ln-actions">{nextPhase && nextPhase.open.startsWith('/aprender') && <Link className="ln-primary" to={nextPhase.open}>Próxima fase: {nextPhase.title}</Link>}<Link to="/trilhas">Voltar às trilhas</Link></div></main>;
@@ -111,16 +163,18 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
       {a.kind === 'fill' && <input aria-label="Sua resposta" disabled={passed} value={String(ans)} autoCapitalize="off" autoCorrect="off" spellCheck={false} onChange={(e) => setAns(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && verify()} />}
       {a.kind === 'predict' && <><pre>{a.code}</pre><textarea aria-label="Saída prevista" rows={3} disabled={passed} value={String(ans)} spellCheck={false} onChange={(e) => setAns(e.target.value)} /></>}
       {a.kind === 'py' && <><textarea aria-label="Seu código Python" rows={8} disabled={passed} value={String(ans) || a.starter || ''} spellCheck={false} onChange={(e) => setAns(e.target.value)} />
-        <button disabled={passed} onClick={() => { const code = String(ans) || a.starter || ''; const r = runPython(a.cases[0].setup + '\n' + code + '\n' + (a.cases[0].tail ?? '')); setOut(r.ok ? r.output || '(sem saída)' : `${r.error!.kind}${r.error!.line ? ` na linha ${r.error!.line}` : ''}: ${r.error!.message}`); }}>Rodar no simulador</button>{out && <pre aria-label="Saída">{out}</pre>}</>}
+        <button disabled={passed} onClick={() => { const code = String(ans) || a.starter || ''; const r = runPython(a.cases[0].setup + '\n' + code + '\n' + (a.cases[0].tail ?? ''), { trace: true }); setTrace(r.trace ?? []); setOut(r.ok ? r.output || '(sem saída)' : `${r.error!.kind}${r.error!.line ? ` na linha ${r.error!.line}` : ''}: ${r.error!.message}`); }}>Rodar no simulador</button>{out && <pre aria-label="Saída">{out}</pre>}{trace.length > 0 && <TraceTable rows={trace} />}</>}
       {a.kind === 'sql' && <><textarea aria-label="Sua consulta SQL" rows={6} disabled={passed} value={String(ans)} spellCheck={false} autoCapitalize="off" onChange={(e) => setAns(e.target.value)} />
-        <button disabled={passed || busy} onClick={async () => { try { const r = runQuery(await loadSql(), sqlSetup(a.schema, a.bases.main), String(ans)); setOut(r.ok ? [r.result.columns.join(' | '), ...r.result.rows.map((x) => x.map((v) => v ?? 'NULL').join(' | '))].join('\n') : r.error); } catch { setOut('Não consegui carregar o motor de SQL. Tente de novo.'); } }}>Executar</button>{out && <pre aria-label="Resultado">{out}</pre>}</>}
+        <button disabled={passed || busy} onClick={async () => { try { const unsafe = guardSql(String(ans)); if (unsafe) { setOut(unsafe); return; } const r = runQuery(await loadSql(), sqlSetup(a.schema, a.bases.main), String(ans)); setOut(r.ok ? [r.result.columns.join(' | '), ...r.result.rows.map((x) => x.map((v) => v ?? 'NULL').join(' | '))].join('\n') : r.error); } catch { setOut('Não consegui carregar o motor de SQL. Tente de novo.'); } }}>Executar</button>{out && <pre aria-label="Resultado">{out}</pre>}</>}
+      {a.kind === 'dialogue' && <DialogueView key={a.id} a={a} onStep={(ok) => { if (!ok) dlgFails.current += 1; persist(recordAnswer(stRef.current, a.concept, ok, hintsUsed > 0, new Date())); setRun((r) => [...r, { concept: a.concept, ok }]); if (!ok) setStumbles((x) => x + 1); }} onDone={() => { firstTry.current[a.id] = dlgFails.current === 0; dlgFails.current = 0; setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Conversa concluída.' }); }} />}
+      {a.kind === 'write' && <textarea lang={a.lang} aria-label="Sua resposta" rows={3} disabled={passed} value={String(ans)} spellCheck={false} onChange={(e) => setAns(e.target.value)} />}
       {a.kind === 'excel' && <p>Esta atividade é jogada no <Link to="/excel">laboratório de Excel</Link>.</p>}
       <div className="ln-actions">
-        {!passed && a.kind !== 'excel' && <button className="ln-primary" disabled={busy} onClick={verify}>Verificar</button>}
-        {!passed && a.kind !== 'excel' && (a.hints?.length ?? 0) > shown && <button onClick={askHint}>Pedir dica</button>}
+        {!passed && a.kind !== 'excel' && a.kind !== 'dialogue' && <button className="ln-primary" disabled={busy} onClick={verify}>Verificar</button>}
+        {!passed && a.kind !== 'excel' && a.kind !== 'dialogue' && (a.hints?.length ?? 0) > shown && <button onClick={askHint}>Pedir dica</button>}
         {!passed && fails >= 3 && !revealed && (a.kind === 'py' || a.kind === 'sql') && <button onClick={reveal}>Ver solução de referência</button>}
         {passed && <button className="ln-primary" onClick={next}>{i + 1 < phase.activities.length ? 'Continuar' : 'Concluir fase'}</button>}
-        {!passed && revealed && <button onClick={() => { setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Seguindo com apoio: esta atividade não conta como feita sozinho.' }); }}>Entendi, continuar</button>}
+        {!passed && revealed && <button onClick={() => { firstTry.current[a.id] = false; setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Seguindo com apoio: esta atividade não conta como feita sozinho.' }); }}>Entendi, continuar</button>}
       </div>
       {a.hints?.slice(0, shown).map((h) => <p key={h} className="ln-hint">{h}</p>)}
       {revealed && <pre aria-label="Solução de referência">{a.kind === 'py' || a.kind === 'sql' ? a.solution : ''}</pre>}
