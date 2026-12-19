@@ -1,0 +1,15 @@
+.xl{max-width:720px;margin:0 auto;padding:16px;box-sizing:border-box}
+.xl nav{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.xl button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.xl-primary{font-weight:700}
+.xl-scroll{overflow-x:auto;margin:12px 0}
+.xl-grid{border-collapse:collapse;font-size:14px}
+.xl-grid th,.xl-grid td{border:1px solid #8884;padding:4px 8px;min-width:48px;text-align:left}
+.xl-grid th{background:#8882;font-weight:600}
+.xl-target{outline:2px solid #3DD6C6;outline-offset:-2px}
+.xl label{display:block;margin:8px 0}
+.xl input{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;font-family:ui-monospace,monospace}
+.xl-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.xl-hint{border-left:4px solid #FFB547;padding-left:10px}
+.xl-ok{color:#2a9d6f}.xl-bad{color:#d9534f}
+.xl [role=status]:focus{outline:2px solid #3DD6C6;outline-offset:2px}
