@@ -11,6 +11,8 @@ import { TRACKS, useProfile, type TrackId } from '../../shared/profile';
 import { trackProgress } from '../../shared/progressSummary';
 import { getWorld1, getWorld2 } from '../../content/sql/w1';
 import type { ContentLang } from '../../content/sql/w1/i18n';
+import { MISSIONS as EXCEL_MISSIONS } from '../excel/missions';
+import { WORLD_IDENTITIES, readExcelProgressSafe, type WorldTrackId } from '../worlds/contract';
 import '../home/home.css';
 
 /** Apresentação de uma trilha: o que se aprende, vídeo da Rubi, mundos e fases. */
@@ -26,11 +28,15 @@ export function TrackPage() {
   const info = TRACKS.find((x) => x.id === id);
   if (!info) return <Navigate to="/trilhas" replace />;
   const world2 = info.id === 'sql' ? getWorld2(lang) : null;
+  const excelProgress = info.id === 'excel' ? readExcelProgressSafe() : {};
+  const worldMeta = WORLD_IDENTITIES[info.id as WorldTrackId];
   const tp = trackProgress(info.id as TrackId, progress, lang);
   const outcomes = t(`track.outcomes.${info.id}`, { returnObjects: true }) as string[];
   const levels = info.id === 'sql'
     ? world1.levels.map((l) => ({ n: l.number, title: l.title, has: !!l.lesson, stars: l.lesson ? progress.stars[l.lesson.id] ?? 0 : 0 }))
-    : Array.from({ length: info.world1Levels }, (_, i) => ({ n: i + 1, title: '', has: false, stars: 0 }));
+    : info.id === 'excel'
+      ? EXCEL_MISSIONS.map((m, i) => ({ n: i + 1, title: m.title, has: i === 0 || Boolean(excelProgress[EXCEL_MISSIONS[i - 1].id]), stars: excelProgress[m.id] ? 1 : 0 }))
+      : Array.from({ length: info.world1Levels }, (_, i) => ({ n: i + 1, title: '', has: false, stars: 0 }));
   const levelsW2 = world2
     ? world2.levels.map((l) => ({ n: l.number, title: l.title, has: !!l.lesson, stars: l.lesson ? progress.stars[l.lesson.id] ?? 0 : 0 }))
     : [];
@@ -53,10 +59,12 @@ export function TrackPage() {
           </div>
           <div className="track-hero-actions">
             {info.id === 'sql' && <Link className="back-link" to="/laboratorio">Laboratório SQL</Link>}
+            {info.id === 'sql' && <Link className="back-link" to="/mundo/sql">Modo leve</Link>}
+            {info.id === 'excel' && <Link className="back-link" to="/excel">Abrir exercícios</Link>}
             {info.ready ? (
-              <Button onClick={() => navigate(`/trilha/${info.id}/mapa`)}>{tp.done > 0 ? t('track.resume') : t('track.start')}</Button>
+              <Button onClick={() => navigate(`/trilha/${info.id}/mapa`)}>{(info.id === 'excel' ? w1Done : tp.done) > 0 ? t('track.resume') : t('track.start')}</Button>
             ) : (
-              <Button disabled>{t('education.soonBadge')}</Button>
+              <Button variant="secondary" onClick={() => navigate(`/mundo/${info.id}`)}>Prévia do mundo · {worldMeta.worldName}</Button>
             )}
             <Button variant="secondary" disabled>{t('track.placementSoon')}</Button>
           </div>
@@ -79,10 +87,10 @@ export function TrackPage() {
             <h2 className="sec-title">{t('track.worlds')}</h2>
             <Card>
               <div className="world-head">
-                <h3>{t('track.world1')}{info.id === 'sql' ? ` · ${world1.title.split('·')[1]?.trim() ?? ''}` : ''}</h3>
-                <span className="t2 small">{t('continue.count', { done: info.id === 'sql' ? w1Done : tp.done, total: levels.length })}</span>
+                <h3>{t('track.world1')}{info.id === 'sql' ? ` · ${world1.title.split('·')[1]?.trim() ?? ''}` : ` · ${worldMeta.worldName}`}</h3>
+                <span className="t2 small">{t('continue.count', { done: info.id === 'sql' || info.id === 'excel' ? w1Done : tp.done, total: levels.length })}</span>
               </div>
-              <ProgressBar value={levels.length ? (info.id === 'sql' ? w1Done : tp.done) / levels.length : 0} />
+              <ProgressBar value={levels.length ? (info.id === 'sql' || info.id === 'excel' ? w1Done : tp.done) / levels.length : 0} />
               <ol className="levels">
                 {levels.map((l, i) => {
                   const status = l.stars ? 'done' : l.n === nextN ? 'next' : l.has ? 'locked' : 'planned';
