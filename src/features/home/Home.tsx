@@ -90,6 +90,14 @@ export function Home() {
             </Card>
           </motion.div>
 
+          <Card className="portal-lab-entry">
+            <h2 className="sec-title">{i18n.language.startsWith('en')?'SQL lab':i18n.language.startsWith('es')?'Laboratorio SQL':'Laboratório SQL'}</h2>
+            <p className="t2">{i18n.language.startsWith('en')?'Practice with real queries and explore the new worlds.':i18n.language.startsWith('es')?'Practica con consultas reales y explora los mundos nuevos.':'Pratique consultas reais e explore os novos mundos.'}</p>
+            <div className="continue-actions">
+              <Link to="/laboratorio" className="btn primary">{i18n.language.startsWith('en')?'Practice':i18n.language.startsWith('es')?'Practicar':'Praticar SQL'}</Link>
+              <Link to="/laboratorio/mapa" className="btn secondary">{i18n.language.startsWith('en')?'Explore worlds':i18n.language.startsWith('es')?'Explorar mundos':'Explorar mundos'}</Link>
+            </div>
+          </Card>
           <motion.section {...rise(1)}>
             <h2 className="sec-title">{t('plan.title')}</h2>
             <div className="plan-row">

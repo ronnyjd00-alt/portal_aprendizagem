@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useProfile } from './shared/profile';
 import { OnboardingPlaceholder } from './features/home/OnboardingPlaceholder';
 
+const Launch = lazy(() => import('./Launch'));
 const Lab = lazy(() => import('./lab/Lab'));
 const LabBiomeRoute = lazy(() => import('./features/biomas/LabBiomeRoute').then((m) => ({ default: m.LabBiomeRoute })));
 const Demo = lazy(() => import('./Demo'));
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <Suspense fallback={<div className="ui-root" />}>
       <Routes>
+        <Route path="/experimentar" element={<Launch />} />
         <Route path="/laboratorio" element={<Lab />} />
         <Route path="/laboratorio/mapa" element={<LabBiomeRoute />} />
         <Route path="/desafio" element={<Demo />} />

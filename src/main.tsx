@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom';
 import './shared/theme/tokens.css';
 import './shared/i18n';
 import App from './App';
+import { captureCampaign } from './shared/analytics';
+captureCampaign();
 import { Boot } from './shared/Boot';
 
 createRoot(document.getElementById('root')!).render(
