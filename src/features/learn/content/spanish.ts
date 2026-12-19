@@ -103,3 +103,7 @@ export const spanish: TrackDef = {
 /* Conversas ramificadas (aditivas): entram no fim do Mundo 1. */
 spanish.worlds[0].phases.push(...spanishCases);
 spanish.sources.push({ title: 'Conselho da Europa · CEFR: escala global (descritor A1)', url: 'https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale' });
+{ const all = spanish.worlds[0].phases.flatMap((p) => p.activities) as { id: string; skill?: string; review?: string }[];
+  { const a = all.find((x) => x.id === 'es-9-a'); if (a) { a.skill = 'Você remarcou a cita entendendo a proposta e aceitou com a intenção certa.'; a.review = 'Rever: negação (no puedo) e horários.'; } }
+  { const a = all.find((x) => x.id === 'es-10-a'); if (a) { a.skill = 'Você entendeu o problema do pedido, pediu um dado com "usted" e deu um prazo (mañana, com ñ).'; a.review = 'Rever: tratamento de usted e o ñ de mañana.'; } }
+}

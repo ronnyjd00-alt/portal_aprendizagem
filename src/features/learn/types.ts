@@ -9,7 +9,7 @@ export interface Source { title: string; url: string }
 /** Tabela mostrada ao aluno (dados visíveis). */
 export interface Table { name?: string; columns: string[]; rows: (string | number | null)[][] }
 
-interface Base { id: string; /** conceito exercitado: base da revisão e do relatório da avaliação */ concept: string; prompt: string; table?: Table[]; hints?: string[]; why?: string }
+interface Base { /** o que o aluno demonstrou ao acertar sozinho (resumo específico, ex.: "Você manteve as equipes sem jogos no resultado") */ skill?: string; /** o que rever quando errou nesta atividade */ review?: string; id: string; /** conceito exercitado: base da revisão e do relatório da avaliação */ concept: string; prompt: string; table?: Table[]; hints?: string[]; why?: string }
 
 export type Activity =
   | (Base & { kind: 'choice'; code?: string; options: { text: string; correct?: boolean; why: string }[] })
@@ -29,7 +29,7 @@ export type Activity =
   /** Escrita curta avaliada por intenção. */
   | (Base & { kind: 'write'; lang: 'en' | 'es'; produce: Produce })
   /** Missão do simulador de Excel já existente (src/features/excel). */
-  | { kind: 'excel'; id: string; concept: string; missionId: string; prompt: string; hints?: string[]; why?: string }
+  | { kind: 'excel'; id: string; concept: string; missionId: string; prompt: string; hints?: string[]; why?: string; skill?: string; review?: string }
   /** Ler um painel (Power BI): pergunta sobre dados mostrados. É um `choice` com tabelas e gráfico textual. */
   | (Base & { kind: 'dashboard'; chart?: { type: 'bar' | 'line' | 'card' | 'table'; title: string; data: [string, number][] }; options: { text: string; correct?: boolean; why: string }[] });
 /** Resposta escrita avaliada por intenção (sem exigir uma frase pronta). Os testes provam `examples` e as recusas. */
@@ -60,6 +60,8 @@ export interface PhaseDef {
   requires?: string[];
   /** Sem conteúdo ainda: aparece no mapa como "em desenvolvimento". */
   inDevelopment?: boolean;
+  /** Fases posteriores (variante real, outro enunciado) cuja conclusão sozinho recupera o nível "com apoio" desta. Refazer o MESMO enunciado não promove. */
+  recovery?: string[];
   /** Onde a fase é jogada e onde o progresso é guardado. Padrão: 'learn' (LearnPlayer, portal.learn.v1). */
   source?: 'learn' | 'excel' | 'sql-legacy';
 }
@@ -80,6 +82,6 @@ export interface TrackDef {
 }
 
 /** Visão para o mapa. */
-export interface PhaseView { id: string; trackId: TrackKey; worldId: string; index: number; title: string; goal: string; status: Status; level?: Level; minutes: number; assessment: boolean; activityCount: number; lockedBy?: string[]; /** caminho para abrir a fase */ open: string; /** revisão sugerida (nunca bloqueia) */ review: boolean }
+export interface PhaseView { id: string; trackId: TrackKey; worldId: string; index: number; title: string; goal: string; status: Status; level?: Level; minutes: number; assessment: boolean; activityCount: number; lockedBy?: string[]; /** caminho para abrir a fase */ open: string; /** revisão sugerida (nunca bloqueia) */ review: boolean; /** fase-variante que recuperou o nível (aditivo) */ recoveredBy?: string }
 export interface WorldView { id: string; title: string; status: Status; done: number; total: number; phases: PhaseView[] }
 export interface TrackView { id: TrackKey; title: string; description: string; objectives: string[]; estimateNote: string; engine: TrackDef['engine']; sources: Source[]; done: number; total: number; worlds: WorldView[]; current?: string }

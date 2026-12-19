@@ -32,6 +32,7 @@ const ON = `(p.mandante_id = e.id OR p.visitante_id = e.id) AND p.tipo = 'oficia
 
 const league: S = {
   kind: 'sql', id: 'sq-9-b', concept: 'sql.anti', schema: LEAGUE, bases: { main: L_MAIN, hidden: L_HIDDEN, extra: L_EXTRA }, solution: LEAGUE_SOLUTION,
+  skill: 'Você manteve no resultado as equipes sem nenhuma partida válida, deixando as regras da partida dentro do NOT EXISTS (ou do ON), e não no WHERE.', review: 'Rever: filtro no ON × no WHERE e NULL num LEFT JOIN.',
   prompt: 'Liste o id e o nome das equipes inscritas na temporada 2026 que ainda NÃO jogaram uma partida válida no período. Válida = tipo "oficial", status "realizada" e data de 2026-03-01 a 2026-05-31 (as duas datas contam). A equipe pode ter jogado como mandante ou como visitante. Cada equipe aparece uma vez, mesmo se tiver duas inscrições.',
   hints: ['Primeiro defina, em palavras, o que é "jogou uma partida válida". Só depois pense em como procurar quem NÃO tem uma.', 'Duas formas corretas: NOT EXISTS com uma subconsulta, ou LEFT JOIN com as regras da partida no ON e depois "sem par" no WHERE.', 'Atenção a quem aparece duas vezes na tabela de inscrições: o resultado não pode repetir a equipe.'],
   wrong: [
@@ -68,6 +69,7 @@ const R_EXTRA: SqlData = { clientes: [[1, 'Zu'], [2, 'Ro']], alugueis: [[1, 1, '
 const RENT_SOLUTION = "SELECT c.id, c.nome, COUNT(*) FROM clientes c JOIN alugueis a ON a.cliente_id = c.id WHERE a.devolvido_em IS NULL AND a.tipo = 'pago' AND a.vence_em < '2026-12-01' GROUP BY c.id, c.nome ORDER BY COUNT(*) DESC, c.id";
 const rental: S = {
   kind: 'sql', id: 'sq-10-b', concept: 'sql.transfer', schema: RENT, bases: { main: R_MAIN, hidden: R_HIDDEN, extra: R_EXTRA }, solution: RENT_SOLUTION, ordered: true,
+  skill: 'Você transferiu o raciocínio para outro negócio: filtrou em aberto e vencido com IS NULL e data, contou por id (não por nome) e desempatou a ordem.', review: 'Rever: IS NULL, COUNT por grupo com id e ORDER BY com desempate.',
   prompt: 'Outro negócio, outra regra. Uma locadora de bicicletas quer cobrar quem está com aluguel EM ABERTO e VENCIDO. Em aberto = ainda sem data de devolução. Vencido = vence_em antes de 2026-12-01 (o próprio dia 01 não conta como vencido). Aluguel "cortesia" nunca é cobrado. Mostre id, nome e quantos aluguéis vencidos o cliente tem, do maior para o menor número; em empate, pelo id do cliente. Só aparece quem tem pelo menos um.',
   hints: ['Aqui o resultado é o contrário do caso da liga: só aparece quem TEM aluguel vencido.', 'Dois clientes podem ter o mesmo nome. O que identifica o cliente?', 'Aluguéis sem data de vencimento (NULL) não podem ser considerados vencidos.'],
   wrong: [
@@ -91,7 +93,7 @@ const rentWhy = choice('sq-10-c', 'sql.transfer', 'Duas clientes se chamam "Iara
 export const sqlCases: PhaseDef[] = [
   {
     id: 'sq-9', title: 'Caso da liga: quem ainda não jogou?', goal: 'Investigar uma pergunta de "quem NÃO tem" com regras de negócio, sem perder quem não tem partida nenhuma.', minutes: 18,
-    requires: ['sq-6'],
+    requires: ['sq-6'], recovery: ['sq-10'],
     lesson: ['A liga municipal precisa saber quais equipes inscritas em 2026 ainda não jogaram nenhuma partida válida entre 1º de março e 31 de maio. Antes de escrever SQL, escreva a regra em palavras: o que é "inscrita", o que é "partida válida", e como uma equipe pode ter jogado (como mandante ou visitante).', 'Tabelas: equipes(id, nome), inscricoes(id, equipe_id, temporada), partidas(id, mandante_id, visitante_id, data, tipo, status). Há equipes com o mesmo nome (o id é que as distingue), equipe inscrita duas vezes, partida sem data e equipe que nunca aparece em partida.', 'Use o botão Executar para consultar as tabelas visíveis e investigar antes de responder. O resultado é conferido também em outras bases de dados, com outras equipes e datas.'],
     activities: [predict, league, debug],
   },

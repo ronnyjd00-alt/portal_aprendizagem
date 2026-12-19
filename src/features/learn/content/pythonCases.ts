@@ -49,3 +49,7 @@ export const pythonDebug: PhaseDef = {
     ], { code: 'contador = 0\nwhile contador < 5:\n    print(contador)' }),
   ],
 };
+
+const note = (id: string, skill: string, review: string) => { const a = pythonDebug.activities.find((x) => x.id === id); if (a) { a.skill = skill; a.review = review; } };
+note('py-13-b', 'Você tratou a fronteira exata (>=), os registros repetidos e a lista vazia sem usar valores fixos.', 'Rever: >= × >, e como evitar contar um valor repetido.');
+note('py-13-c', 'Você achou que o acumulador voltava a zero a cada volta e o criou antes do laço.', 'Rever: onde criar o acumulador de um laço.');

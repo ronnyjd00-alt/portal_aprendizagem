@@ -4,7 +4,7 @@ import { loadSql } from '../../engine/sql';
 import { runQuery } from '../../engine/sqlCore';
 import { gradeActivity, gradeDialogueChoice, gradeProduce, gradeSql, guardSql, sqlSetup, type Answer, type Grade } from './grade';
 import { runPython, type TraceRow } from './pyinterp';
-import { findPhase, buildCatalog } from './catalog';
+import { findPhase, buildCatalog, reviewSuggestions } from './catalog';
 import { completePhase, loadState, masteryOf, recordAnswer, saveState, type LearnState } from './store';
 import type { Activity, DNode, Table } from './types';
 import './learn.css';
@@ -80,6 +80,10 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
   const lastWrong = useRef<string>('');
   const fbRef = useRef<HTMLParagraphElement>(null);
   const stRef = useRef(st); stRef.current = st;
+  const lock = useRef(false);
+  const runId = useRef(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+  const firstTry = useRef<Record<string, boolean>>({});
+  const dlgFails = useRef(0);
   if (!found) return <main className="ln"><p role="alert">Fase não encontrada: {phaseId}.</p><Link to="/trilhas">Voltar às trilhas</Link></main>;
   const { track, phase } = found;
   if (phase.inDevelopment || !phase.activities.length) return <main className="ln"><h1>{phase.title}</h1><p>Esta fase está em desenvolvimento e ainda não pode ser jogada.</p><Link to="/trilhas">Voltar às trilhas</Link></main>;
@@ -89,7 +93,8 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
 
   function persist(next: LearnState) { setSt(next); if (!saveState(next)) setSaveFailed(true); }
   async function verify() {
-    if (busy || passed) return;
+    if (busy || passed || lock.current) return;
+    lock.current = true;
     setBusy(true);
     try {
       let g: Grade;
@@ -103,14 +108,14 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
       persist(recordAnswer(st, a.concept, g.ok, hinted, new Date()));
       setRun((r) => [...r, { concept: a.concept, ok: g.ok }]);
       setFb(g);
-      if (g.ok) setPassed(true);
+      if (g.ok) { firstTry.current[a.id] = fails === 0 && hintsUsed === 0 && !revealed; setPassed(true); }
       else { lastWrong.current = key; setFails((f) => f + 1); setStumbles((s) => s + 1); }
-    } finally { setBusy(false); queueMicrotask(() => fbRef.current?.focus()); }
+    } finally { lock.current = false; setBusy(false); queueMicrotask(() => fbRef.current?.focus()); }
   }
   function next() {
     if (i + 1 < phase.activities.length) { setI(i + 1); setAns(initAns(phase.activities[i + 1])); setFb(null); setPassed(false); setRevealed(false); setFails(0); setHintsUsed(0); setShown(0); setOut(''); setTrace([]); lastWrong.current = ''; return; }
     const total = hintsTotal.current + revealsTotal.current;
-    const nextSt = completePhase(st, phase.id, { stumbles, hints: total, assessment: phase.assessment }, new Date());
+    const nextSt = completePhase(st, phase.id, { stumbles, hints: total, assessment: phase.assessment, runId: runId.current, recoverable: !!phase.recovery?.length }, new Date());
     persist(nextSt);
     const lvl = nextSt.phases[phase.id].level; setFinished(lvl); onDone?.(lvl);
   }
@@ -118,6 +123,10 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
   const reveal = () => { setRevealed(true); revealsTotal.current += 1; };
 
   if (finished) {
+    const ft = firstTry.current;
+    const summary = phase.activities.filter((x) => ft[x.id] && x.skill).map((x) => x.skill!);
+    const toReview = phase.activities.filter((x) => ft[x.id] === false && x.review).map((x) => x.review!);
+    const optionalReview = reviewSuggestions(st, new Date(), 2, phase.activities.map((x) => x.concept));
     const wrongConcepts = [...new Set(run.filter((r) => !r.ok).map((r) => r.concept))];
     const nextPhase = buildCatalog(st).find((t) => t.id === track.id)?.worlds.flatMap((w) => w.phases).find((p) => p.status === 'current');
     return <main className="ln"><h1>{phase.title}</h1>
@@ -125,6 +134,10 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
       {phase.assessment && <section aria-label="Relatório da avaliação"><h2>Relatório</h2>
         {wrongConcepts.length ? <><p>Vale revisar:</p><ul>{wrongConcepts.map((c) => <li key={c}>{c.split('.').pop()}</li>)}</ul></> : <p>Nenhum ponto de revisão: você acertou tudo de primeira, sem dicas.</p>}
         <p className="ln-note">Chutes não promovem: erros e dicas mantêm o nível "com apoio" até você repetir sozinho.</p></section>}
+      {summary.length > 0 && <section aria-label="O que você demonstrou"><h2>O que você demonstrou</h2><ul>{summary.map((t) => <li key={t}>{t}</li>)}</ul></section>}
+      {toReview.length > 0 && <section aria-label="Ainda vale revisar"><h2>Ainda vale revisar</h2><ul>{toReview.map((t) => <li key={t}>{t}</li>)}</ul></section>}
+      {finished === 'assisted' && phase.recovery?.length ? <p className="ln-note">Para subir de "com apoio" para "sozinho", faça a fase de variante: {phase.recovery.map((r) => <Link key={r} to={`/aprender/${r}`}>{findPhase(r)?.phase.title ?? r}</Link>)}. Refazer o mesmo enunciado não muda o nível.</p> : null}
+      {optionalReview.length > 0 && <section aria-label="Revisão opcional"><h2>Revisão opcional</h2><ul>{optionalReview.map((r) => <li key={r.concept}><Link to={r.open}>{r.title}</Link> <small>({r.concept.split('.').pop()})</small></li>)}</ul><p className="ln-note">Nada fica bloqueado: você pode seguir sem revisar.</p></section>}
       {!phase.assessment && wrongConcepts.length > 0 && <p>Pontos para revisar depois (sem bloquear): {wrongConcepts.map((c) => c.split('.').pop()).join(', ')}.</p>}
       {saveFailed && <p role="alert" className="ln-bad">Não consegui salvar o progresso neste navegador (armazenamento indisponível). Ele vale só até fechar a página.</p>}
       <div className="ln-actions">{nextPhase && nextPhase.open.startsWith('/aprender') && <Link className="ln-primary" to={nextPhase.open}>Próxima fase: {nextPhase.title}</Link>}<Link to="/trilhas">Voltar às trilhas</Link></div></main>;
@@ -153,7 +166,7 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
         <button disabled={passed} onClick={() => { const code = String(ans) || a.starter || ''; const r = runPython(a.cases[0].setup + '\n' + code + '\n' + (a.cases[0].tail ?? ''), { trace: true }); setTrace(r.trace ?? []); setOut(r.ok ? r.output || '(sem saída)' : `${r.error!.kind}${r.error!.line ? ` na linha ${r.error!.line}` : ''}: ${r.error!.message}`); }}>Rodar no simulador</button>{out && <pre aria-label="Saída">{out}</pre>}{trace.length > 0 && <TraceTable rows={trace} />}</>}
       {a.kind === 'sql' && <><textarea aria-label="Sua consulta SQL" rows={6} disabled={passed} value={String(ans)} spellCheck={false} autoCapitalize="off" onChange={(e) => setAns(e.target.value)} />
         <button disabled={passed || busy} onClick={async () => { try { const unsafe = guardSql(String(ans)); if (unsafe) { setOut(unsafe); return; } const r = runQuery(await loadSql(), sqlSetup(a.schema, a.bases.main), String(ans)); setOut(r.ok ? [r.result.columns.join(' | '), ...r.result.rows.map((x) => x.map((v) => v ?? 'NULL').join(' | '))].join('\n') : r.error); } catch { setOut('Não consegui carregar o motor de SQL. Tente de novo.'); } }}>Executar</button>{out && <pre aria-label="Resultado">{out}</pre>}</>}
-      {a.kind === 'dialogue' && <DialogueView key={a.id} a={a} onStep={(ok) => { persist(recordAnswer(stRef.current, a.concept, ok, hintsUsed > 0, new Date())); setRun((r) => [...r, { concept: a.concept, ok }]); if (!ok) setStumbles((x) => x + 1); }} onDone={() => { setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Conversa concluída.' }); }} />}
+      {a.kind === 'dialogue' && <DialogueView key={a.id} a={a} onStep={(ok) => { if (!ok) dlgFails.current += 1; persist(recordAnswer(stRef.current, a.concept, ok, hintsUsed > 0, new Date())); setRun((r) => [...r, { concept: a.concept, ok }]); if (!ok) setStumbles((x) => x + 1); }} onDone={() => { firstTry.current[a.id] = dlgFails.current === 0; dlgFails.current = 0; setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Conversa concluída.' }); }} />}
       {a.kind === 'write' && <textarea lang={a.lang} aria-label="Sua resposta" rows={3} disabled={passed} value={String(ans)} spellCheck={false} onChange={(e) => setAns(e.target.value)} />}
       {a.kind === 'excel' && <p>Esta atividade é jogada no <Link to="/excel">laboratório de Excel</Link>.</p>}
       <div className="ln-actions">
@@ -161,7 +174,7 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
         {!passed && a.kind !== 'excel' && a.kind !== 'dialogue' && (a.hints?.length ?? 0) > shown && <button onClick={askHint}>Pedir dica</button>}
         {!passed && fails >= 3 && !revealed && (a.kind === 'py' || a.kind === 'sql') && <button onClick={reveal}>Ver solução de referência</button>}
         {passed && <button className="ln-primary" onClick={next}>{i + 1 < phase.activities.length ? 'Continuar' : 'Concluir fase'}</button>}
-        {!passed && revealed && <button onClick={() => { setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Seguindo com apoio: esta atividade não conta como feita sozinho.' }); }}>Entendi, continuar</button>}
+        {!passed && revealed && <button onClick={() => { firstTry.current[a.id] = false; setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Seguindo com apoio: esta atividade não conta como feita sozinho.' }); }}>Entendi, continuar</button>}
       </div>
       {a.hints?.slice(0, shown).map((h) => <p key={h} className="ln-hint">{h}</p>)}
       {revealed && <pre aria-label="Solução de referência">{a.kind === 'py' || a.kind === 'sql' ? a.solution : ''}</pre>}

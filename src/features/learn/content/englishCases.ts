@@ -79,7 +79,7 @@ const noteChoice = choice('en-10-c', 'en.registro', 'Qual abertura é adequada p
 ]);
 
 export const englishCases: PhaseDef[] = [
-  { id: 'en-9', title: 'Conversa: remarcar um encontro', goal: 'Remarcar um horário com um amigo, entendendo a resposta e escrevendo uma aceitação curta.', minutes: 15, requires: ['en-8'],
+  { id: 'en-9', title: 'Conversa: remarcar um encontro', goal: 'Remarcar um horário com um amigo, entendendo a resposta e escrevendo uma aceitação curta.', minutes: 15, requires: ['en-8'], recovery: ['en-10'],
     lesson: ['Nível introdutório (A1-A2 do Quadro Europeu): interagir de forma simples sobre dias, horários e combinados. Você vai ler a fala dele, escolher o que dizer e escrever uma resposta curta.', 'Atenção: uma negação (can\'t, not, no) ou um número trocado muda o que a outra pessoa entende. Depois de cada escolha, o portal explica em português o que ele entendeu.', 'Não há avaliação de pronúncia: o áudio ainda não está disponível. Isto não é preparação para certificação.'],
     activities: [meeting, register, contraction] },
   { id: 'en-10', title: 'Conversa: esclarecer um pedido', goal: 'Entender uma reclamação, pedir um dado com educação e responder com um prazo, e depois fazer o mesmo numa situação nova.', minutes: 18, assessment: true, requires: ['en-9'],

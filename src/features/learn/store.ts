@@ -2,7 +2,7 @@ import type { Level } from './types';
 
 /** Progresso das fases jogadas no LearnPlayer. Guarda nível e estatística por conceito; nunca respostas digitadas. */
 export const LEARN_KEY = 'portal.learn.v1';
-export interface PhaseRecord { level: Level; at: string; attempts: number; hints: number }
+export interface PhaseRecord { level: Level; at: string; attempts: number; hints: number; /** id da última execução registrada: repetir o mesmo id não soma crédito */ run?: string; /** reexecuções limpas do mesmo enunciado que não promoveram */ retries?: number }
 export interface ConceptStat { ok: number; bad: number; last: string; /** última vez que acertou sozinho, sem dica */ lastIndependent?: string; /** acertos sozinhos (sem dica nem erro antes) */ indep?: number }
 export interface LearnState { v: 1; phases: Record<string, PhaseRecord>; concepts: Record<string, ConceptStat>; skipped: string[] }
 export const emptyState = (): LearnState => ({ v: 1, phases: {}, concepts: {}, skipped: [] });
@@ -17,7 +17,7 @@ export function loadState(s?: Store | null): LearnState {
     const v = JSON.parse(st?.getItem(LEARN_KEY) ?? 'null');
     if (!v || typeof v !== 'object' || v.v !== 1) return emptyState();
     const phases: Record<string, PhaseRecord> = {};
-    for (const [id, r] of Object.entries(v.phases ?? {}) as [string, PhaseRecord][]) if (r && LEVELS.includes(r.level) && typeof r.at === 'string') phases[id] = { level: r.level, at: r.at, attempts: Number(r.attempts) || 0, hints: Number(r.hints) || 0 };
+    for (const [id, r] of Object.entries(v.phases ?? {}) as [string, PhaseRecord][]) if (r && LEVELS.includes(r.level) && typeof r.at === 'string') phases[id] = { level: r.level, at: r.at, attempts: Number(r.attempts) || 0, hints: Number(r.hints) || 0, run: typeof r.run === 'string' ? r.run : undefined, retries: Number.isFinite(r.retries) ? Number(r.retries) : undefined };
     const concepts: Record<string, ConceptStat> = {};
     for (const [c, r] of Object.entries(v.concepts ?? {}) as [string, ConceptStat][]) if (r && Number.isFinite(r.ok) && Number.isFinite(r.bad) && typeof r.last === 'string') concepts[c] = { ok: r.ok, bad: r.bad, last: r.last, lastIndependent: typeof r.lastIndependent === 'string' ? r.lastIndependent : undefined, indep: Number.isFinite(r.indep) ? Number(r.indep) : undefined };
     return { v: 1, phases, concepts, skipped: Array.isArray(v.skipped) ? v.skipped.filter((x: unknown) => typeof x === 'string') : [] };
@@ -34,11 +34,17 @@ export function recordAnswer(st: LearnState, concept: string, ok: boolean, hinte
   return { ...st, concepts: { ...st.concepts, [concept]: next } };
 }
 
-/** Conclui uma fase. Nunca rebaixa o nível guardado. `stumbles` = erros antes de acertar tudo. */
-export function completePhase(st: LearnState, id: string, o: { stumbles: number; hints: number; assessment?: boolean }, now: Date): LearnState {
-  const level: Level = o.stumbles === 0 && o.hints === 0 ? (o.assessment ? 'transfer' : 'independent') : 'assisted';
+/** Conclui uma fase. Nunca rebaixa. `stumbles` = erros antes de acertar tudo.
+ *  - mesmo `runId` já registrado: não faz nada (clique duplo, recarga, repetição não duplicam crédito);
+ *  - fase com variante (`recoverable`) já concluída "com apoio": refazer o mesmo enunciado limpo NÃO promove (só a variante promove). */
+export function completePhase(st: LearnState, id: string, o: { stumbles: number; hints: number; assessment?: boolean; runId?: string; recoverable?: boolean }, now: Date): LearnState {
   const old = st.phases[id];
-  const rec: PhaseRecord = { level: old && RANK[old.level] > RANK[level] ? old.level : level, at: old?.at ?? now.toISOString(), attempts: (old?.attempts ?? 0) + 1 + o.stumbles, hints: (old?.hints ?? 0) + o.hints };
+  if (o.runId && old?.run === o.runId) return st;
+  const clean = o.stumbles === 0 && o.hints === 0;
+  const level: Level = clean ? (o.assessment ? 'transfer' : 'independent') : 'assisted';
+  const blocked = !!old && !!o.recoverable && old.level === 'assisted' && level !== 'assisted';
+  const best = blocked ? old.level : old && RANK[old.level] > RANK[level] ? old.level : level;
+  const rec: PhaseRecord = { level: best, at: old?.at ?? now.toISOString(), attempts: (old?.attempts ?? 0) + 1 + o.stumbles, hints: (old?.hints ?? 0) + o.hints, run: o.runId ?? old?.run, retries: (old?.retries ?? 0) + (blocked ? 1 : 0) || undefined };
   return { ...st, phases: { ...st.phases, [id]: rec } };
 }
 

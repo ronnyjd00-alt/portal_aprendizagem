@@ -100,3 +100,6 @@ export const powerbi: TrackDef = {
 };
 /* Fase de decisão (aditiva): fecha o Mundo 1. */
 powerbi.worlds[0].phases.push(powerbiDecision);
+{ const note = (id: string, skill: string, review: string) => { const a = powerbiDecision.activities.find((x) => x.id === id); if (a) { a.skill = skill; a.review = review; } };
+  note('bi-9-b', 'Você percebeu que o filtro mudou o denominador da participação (o total passou a ser só do produto filtrado).', 'Rever: qual é o denominador depois de um filtro.');
+  note('bi-9-d', 'Você limitou a conclusão ao contexto filtrado em vez de generalizar para a empresa.', 'Rever: o que um painel filtrado permite concluir.'); }
