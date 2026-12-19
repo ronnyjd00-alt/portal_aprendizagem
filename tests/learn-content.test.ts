@@ -3,9 +3,11 @@ import { gradeActivity } from '../src/features/learn/grade';
 import { runPython } from '../src/features/learn/pyinterp';
 import { python } from '../src/features/learn/content/python';
 import { powerbi } from '../src/features/learn/content/powerbi';
+import { english } from '../src/features/learn/content/english';
+import { spanish } from '../src/features/learn/content/spanish';
 import type { TrackDef } from '../src/features/learn/types';
 
-export const tracks: TrackDef[] = [python, powerbi];
+export const tracks: TrackDef[] = [python, powerbi, english, spanish];
 
 describe.each(tracks)('conteúdo de $title', (t) => {
   const phases = t.worlds.flatMap((w) => w.phases);
