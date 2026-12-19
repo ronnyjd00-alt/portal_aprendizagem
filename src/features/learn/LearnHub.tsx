@@ -79,11 +79,10 @@ export function LearnHub() {
                   <span style={{ width: `${pct}%`, background: identity.accent }} />
                 </div>
 
-                {t.engine.simulated && (
-                  <p className="lnh-sim-note" role="note">
-                    <strong>Simulação:</strong> {t.engine.note}
-                  </p>
-                )}
+                <details className="lnh-format">
+                  <summary>{{sql:'Consultas com SQLite', excel:'Planilha interativa', python:'Código passo a passo', powerbi:'Painéis interativos', english:'Conversas por texto', spanish:'Conversas por texto'}[t.id]}</summary>
+                  <p className="lnh-sim-note" role="note">{t.engine.note}</p>
+                </details>
 
                 <div className="lnh-actions">
                   {nextPhase ? (
