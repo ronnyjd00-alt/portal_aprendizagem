@@ -7,3 +7,5 @@ export { REVIEW_DAYS, reviewSchedule, dueReviews, localDay, type Clock } from '.
 export { recommend, plan, skippable, missionStatus, SKIP_MIN_DECISIONS, type RecommendOptions, type MissionStatus, type Plan } from './recommend';
 export { VARIANTS, baseSql, variantFor, type Variant } from './variants';
 export { ADAPTIVE_KEY, fromLabProgress, parseHistory } from './adapter';
+export { diagnoseSql, divergentRow, type Diagnosis, type Table } from './diagnose';
+export { loadState, saveState, newAttemptId, LAB_KEY, MAX_ATTEMPTS, type AdaptiveState } from './store';
