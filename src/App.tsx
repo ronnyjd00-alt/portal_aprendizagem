@@ -7,6 +7,7 @@ const ExcelLab = lazy(() => import('./features/excel/ExcelLab').then(m => ({ def
 const Launch = lazy(() => import('./Launch'));
 const Lab = lazy(() => import('./lab/Lab'));
 const LabBiomeRoute = lazy(() => import('./features/biomas/LabBiomeRoute').then((m) => ({ default: m.LabBiomeRoute })));
+const TrackWorldPage = lazy(() => import('./features/worlds/TrackWorldPage').then((m) => ({ default: m.TrackWorldPage })));
 const Demo = lazy(() => import('./Demo'));
 const Home = lazy(() => import('./features/home/Home').then((m) => ({ default: m.Home })));
 const TracksPage = lazy(() => import('./features/home/TracksPage').then((m) => ({ default: m.TracksPage })));
@@ -39,7 +40,8 @@ export default function App() {
         <Route path="/experimentar" element={<Launch />} />
         <Route path="/excel" element={<div><nav style={{maxWidth:720,margin:"0 auto",padding:"12px 16px"}}><Link to="/inicio">← Portal</Link> · <Link to="/experimentar">Página gratuita</Link></nav><ExcelLab /></div>} />
         <Route path="/trilha/excel" element={<Navigate to="/excel" replace />} />
-        <Route path="/trilha/excel/mapa" element={<Navigate to="/excel" replace />} />
+        <Route path="/trilha/excel/mapa" element={<TrackWorldPage forcedTrack="excel" />} />
+        <Route path="/mundo/:trackId" element={<TrackWorldPage />} />
         <Route path="/laboratorio" element={<Lab />} />
         <Route path="/laboratorio/mapa" element={<LabBiomeRoute />} />
         <Route path="/desafio" element={<Demo />} />
