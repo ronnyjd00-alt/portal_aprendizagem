@@ -1,0 +1,227 @@
+import { useId } from 'react';
+import type { BiomeId } from './types';
+import styles from './BiomeMap.module.css';
+
+export function RubiMarkerSvg({ size = 46 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 96 96" aria-hidden="true">
+      <ellipse cx="48" cy="84" rx="22" ry="6" fill="rgba(10,16,30,0.3)" />
+      <path d="M62 66c12-10 21-3 18 8-3 9-14 10-20 4z" fill="#e8772e" stroke="#3a1e12" strokeWidth="3.5" />
+      <path d="M74 68c5 2 6 6 2 9-3 2-7 1-8-2 2-3 4-5 6-7z" fill="#fff2de" />
+      <ellipse cx="48" cy="67" rx="18" ry="15" fill="#e8772e" stroke="#3a1e12" strokeWidth="3.5" />
+      <ellipse cx="48" cy="69" rx="10" ry="10" fill="#fff2de" />
+      <path d="M35 55 Q48 64 61 55 L58 63 Q48 69 38 63 Z" fill="#3dd6c6" stroke="#183d3b" strokeWidth="3" />
+      <path d="M47 59 L55 69 L49 71 L45 61 Z" fill="#3dd6c6" stroke="#183d3b" strokeWidth="2.5" />
+      <path d="M26 30 L34 10 L46 24 Z" fill="#e8772e" stroke="#3a1e12" strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M70 30 L62 10 L50 24 Z" fill="#e8772e" stroke="#3a1e12" strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M31 27 L35 16 L41 24 Z" fill="#ffd6b8" />
+      <path d="M65 27 L61 16 L55 24 Z" fill="#ffd6b8" />
+      <ellipse cx="48" cy="39" rx="25" ry="20" fill="#f28435" stroke="#3a1e12" strokeWidth="3.5" />
+      <path d="M26 42 Q38 56 48 49 Q58 56 70 42 Q66 57 48 58 Q30 57 26 42 Z" fill="#fff4e3" />
+      <rect x="30" y="18" width="16" height="10" rx="5" fill="#4f6d8a" stroke="#1f2c3a" strokeWidth="2.5" />
+      <rect x="50" y="18" width="16" height="10" rx="5" fill="#4f6d8a" stroke="#1f2c3a" strokeWidth="2.5" />
+      <line x1="46" y1="23" x2="50" y2="23" stroke="#1f2c3a" strokeWidth="3" />
+      <circle cx="38" cy="38" r="4.5" fill="#231610" />
+      <circle cx="39.5" cy="36.5" r="1.6" fill="#fff" />
+      <circle cx="58" cy="38" r="4.5" fill="#231610" />
+      <circle cx="59.5" cy="36.5" r="1.6" fill="#fff" />
+      <ellipse cx="48" cy="45" rx="4" ry="2.8" fill="#2b1b14" />
+      <path d="M43 49 Q48 53 53 49" fill="none" stroke="#2b1b14" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+interface SceneProps {
+  biome: BiomeId;
+  coords: readonly [number, number][];
+  currentIndex: number;
+  width: number;
+  height: number;
+  isNight: boolean;
+}
+
+export function BiomeArtworkSvg({ biome, coords, currentIndex, width, height, isNight }: SceneProps) {
+  const gradId = useId().replace(/:/g, '');
+  const pts = coords.map(([px, py]) => [(px * width) / 100, (py * height) / 100] as const);
+
+  if (biome === 'cloud') {
+    const skyTop = isNight ? '#0a1026' : '#4a98dc';
+    const skyBot = isNight ? '#281f4d' : '#dff2ff';
+    const cloudCol = isNight ? '#2a375c' : '#ffffff';
+    const cloudShadow = isNight ? '#19223e' : '#cfe5f7';
+    const islandTop = isNight ? '#2e6b5c' : '#65bf67';
+    const islandSide = isNight ? '#443c5e' : '#9c785c';
+    const islandDeep = isNight ? '#2a2640' : '#6e523d';
+    const bridgeCol = isNight ? '#8f724d' : '#c99357';
+    const last = pts[pts.length - 1];
+
+    return (
+      <svg className={styles.svg} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id={`cloud-${gradId}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={skyTop} />
+            <stop offset="100%" stopColor={skyBot} />
+          </linearGradient>
+        </defs>
+        <rect width={width} height={height} fill={`url(#cloud-${gradId})`} />
+
+        {isNight &&
+          Array.from({ length: 28 }, (_, s) => {
+            const sx = (((s * 97) % 96) * width) / 100 + 8;
+            const sy = (((s * 53) % 72) * height) / 100 + 10;
+            return (
+              <circle
+                key={s}
+                cx={sx}
+                cy={sy}
+                r={(s % 3) * 0.7 + 1.1}
+                fill="#fff7d6"
+                opacity={0.35 + (s % 5) * 0.13}
+              />
+            );
+          })}
+
+        <g className={styles.animCloud} opacity={0.88}>
+          <ellipse cx={width * 0.2} cy={height * 0.18} rx={58} ry={22} fill={cloudShadow} />
+          <ellipse cx={width * 0.2} cy={height * 0.16} rx={52} ry={20} fill={cloudCol} />
+          <circle cx={width * 0.16} cy={height * 0.14} r={18} fill={cloudCol} />
+        </g>
+        <g className={styles.animCloudSlow} opacity={0.82}>
+          <ellipse cx={width * 0.74} cy={height * 0.76} rx={72} ry={24} fill={cloudShadow} />
+          <ellipse cx={width * 0.74} cy={height * 0.74} rx={66} ry={22} fill={cloudCol} />
+          <circle cx={width * 0.7} cy={height * 0.71} r={22} fill={cloudCol} />
+        </g>
+
+        {pts.slice(0, -1).map(([x1, y1], i) => {
+          const [x2, y2] = pts[i + 1];
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2 + 12;
+          const done = i < currentIndex;
+          const stroke = done ? (isNight ? '#ffb547' : '#e59318') : bridgeCol;
+          return (
+            <g key={`bridge-${i}`}>
+              <path d={`M${x1} ${y1 + 4} Q${mx} ${my} ${x2} ${y2 + 4}`} fill="none" stroke="#2c1d13" strokeWidth={13} strokeLinecap="round" opacity={0.25} />
+              <path d={`M${x1} ${y1 + 2} Q${mx} ${my - 2} ${x2} ${y2 + 2}`} fill="none" stroke={stroke} strokeWidth={8.5} strokeLinecap="round" />
+              <path d={`M${x1} ${y1 + 2} Q${mx} ${my - 2} ${x2} ${y2 + 2}`} fill="none" stroke={isNight ? '#ffe3a8' : '#fff3cf'} strokeWidth={2.5} strokeDasharray="10 12" strokeLinecap="round" />
+            </g>
+          );
+        })}
+
+        {pts.map(([x, y], idx) => {
+          const isLast = idx === pts.length - 1;
+          const rx = isLast ? 62 : 46;
+          const ry = isLast ? 28 : 21;
+          const drop = isLast ? 44 : 32;
+          return (
+            <g key={`island-${idx}`} className={idx % 3 === 1 ? styles.animBob : undefined}>
+              <path d={`M${x - rx} ${y + 6} L${x - rx * 0.52} ${y + drop + 12} L${x} ${y + drop + 22} L${x + rx * 0.52} ${y + drop + 10} L${x + rx} ${y + 6} Z`} fill={islandDeep} />
+              <path d={`M${x - rx} ${y + 6} L${x - rx * 0.35} ${y + drop} L${x + rx * 0.25} ${y + drop + 8} L${x + rx} ${y + 6} Z`} fill={islandSide} opacity={0.9} />
+              <ellipse cx={x} cy={y + 6} rx={rx} ry={ry} fill={islandTop} stroke={isNight ? '#1c423b' : '#408f46'} strokeWidth={2.5} />
+              {idx % 2 === 0 && !isLast && (
+                <path d={`M${x - 14} ${y + 18} L${x - 10} ${y + drop + 40}`} stroke={isNight ? '#58a8e8' : '#7dd7fa'} strokeWidth={5.5} strokeLinecap="round" opacity={0.5} />
+              )}
+            </g>
+          );
+        })}
+
+        {last && (
+          <g transform={`translate(${last[0]}, ${last[1] - 30})`}>
+            <rect x={-20} y={-32} width={40} height={38} rx={7} fill={isNight ? '#d2dcef' : '#f4f7fb'} stroke="#2f3f58" strokeWidth={2.5} />
+            <path d="M-23 -30 A23 23 0 0 1 23 -30 Z" fill={isNight ? '#3d6ea8' : '#2d7fb8'} stroke="#1b2c44" strokeWidth={2.5} />
+            <rect x={5} y={-48} width={20} height={7} rx={3.5} transform="rotate(-28 5 -48)" fill="#ffb547" stroke="#2f3f58" strokeWidth={2} />
+            {isNight && <circle cx={0} cy={-54} r={11} fill="#3dd6c6" opacity={0.35} />}
+          </g>
+        )}
+      </svg>
+    );
+  }
+
+  // Bioma Floresta dos Rios: duas nascentes convergindo, clareiras e Farol das Águas
+  const bgTop = isNight ? '#112529' : '#64b86a';
+  const bgBot = isNight ? '#0a1820' : '#3a8c4e';
+  const clearingCol = isNight ? '#1f423d' : '#95d46e';
+  const waterCol = isNight ? '#1e5c8c' : '#2db4d8';
+  const waterFoam = isNight ? '#76c5ff' : '#c6f4ff';
+  const treeDark = isNight ? '#163d34' : '#286c43';
+  const treeLight = isNight ? '#21584b' : '#3c9455';
+  const forkA = `M ${width * 0.05} ${height * 0.06} C ${width * 0.28} ${height * 0.22}, ${width * 0.38} ${height * 0.38}, ${width * 0.5} ${height * 0.5}`;
+  const forkB = `M ${width * 0.74} ${height * 0.04} C ${width * 0.62} ${height * 0.24}, ${width * 0.56} ${height * 0.38}, ${width * 0.5} ${height * 0.5}`;
+  const mainRiver = `M ${width * 0.5} ${height * 0.5} C ${width * 0.44} ${height * 0.68}, ${width * 0.6} ${height * 0.82}, ${width * 0.52} ${height * 1.02}`;
+  const last = pts[pts.length - 1];
+
+  const trees: [number, number][] = [
+    [0.08, 0.34], [0.12, 0.48], [0.22, 0.16], [0.88, 0.56], [0.9, 0.72], [0.14, 0.88], [0.91, 0.36],
+  ];
+
+  return (
+    <svg className={styles.svg} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <linearGradient id={`river-${gradId}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={bgTop} />
+          <stop offset="100%" stopColor={bgBot} />
+        </linearGradient>
+      </defs>
+      <rect width={width} height={height} fill={`url(#river-${gradId})`} />
+
+      <path d={forkA} fill="none" stroke={isNight ? '#10344f' : '#238ba8'} strokeWidth={38} strokeLinecap="round" />
+      <path d={forkB} fill="none" stroke={isNight ? '#10344f' : '#238ba8'} strokeWidth={34} strokeLinecap="round" />
+      <path d={mainRiver} fill="none" stroke={isNight ? '#10344f' : '#238ba8'} strokeWidth={52} strokeLinecap="round" />
+      <path d={forkA} fill="none" stroke={waterCol} strokeWidth={26} strokeLinecap="round" />
+      <path d={forkB} fill="none" stroke={waterCol} strokeWidth={24} strokeLinecap="round" />
+      <path d={mainRiver} fill="none" stroke={waterCol} strokeWidth={40} strokeLinecap="round" />
+      <path className={styles.animWater} d={forkA} fill="none" stroke={waterFoam} strokeWidth={3.5} strokeDasharray="14 28" strokeLinecap="round" opacity={0.65} />
+      <path className={styles.animWater} d={forkB} fill="none" stroke={waterFoam} strokeWidth={3.5} strokeDasharray="14 28" strokeLinecap="round" opacity={0.65} />
+      <path className={styles.animWater} d={mainRiver} fill="none" stroke={waterFoam} strokeWidth={4.5} strokeDasharray="18 30" strokeLinecap="round" opacity={0.65} />
+
+      {pts.map(([x, y], idx) => (
+        <ellipse key={`clear-${idx}`} cx={x} cy={y + 4} rx={idx === pts.length - 1 ? 52 : 38} ry={idx === pts.length - 1 ? 28 : 21} fill={clearingCol} opacity={0.9} />
+      ))}
+
+      {trees.map(([tx, ty], i) => (
+        <g key={`tree-${i}`} transform={`translate(${tx * width}, ${ty * height})`}>
+          <ellipse cx={0} cy={14} rx={14} ry={5} fill="rgba(0,0,0,0.2)" />
+          <polygon points="0,-20 -14,12 14,12" fill={i % 2 === 0 ? treeDark : treeLight} />
+          <polygon points="0,-30 -11,-4 11,-4" fill={treeLight} />
+        </g>
+      ))}
+
+      {pts.slice(0, -1).map(([x1, y1], i) => {
+        const [x2, y2] = pts[i + 1];
+        const done = i < currentIndex;
+        const col = done ? '#ffb547' : isNight ? '#8f89ab' : '#edd59f';
+        return (
+          <g key={`path-${i}`}>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1c2720" strokeWidth={12} strokeLinecap="round" opacity={0.22} />
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={col} strokeWidth={7} strokeLinecap="round" strokeDasharray={done ? undefined : '12 10'} />
+          </g>
+        );
+      })}
+
+      {last && (
+        <g transform={`translate(${last[0]}, ${last[1] - 28})`}>
+          {isNight && <polygon className={styles.animBeam} points="0,-42 135,-84 135,-6" fill="#ffd97a" opacity={0.34} />}
+          <path d="M-14,0 L-8,-40 L8,-40 L14,0 Z" fill="#f7f4eb" stroke="#22303a" strokeWidth={2.5} />
+          <rect x={-12} y={-16} width={24} height={7} fill="#d84a3e" />
+          <rect x={-9} y={-30} width={18} height={7} fill="#d84a3e" />
+          <rect x={-8} y={-49} width={16} height={9} rx={2} fill="#ffe17a" stroke="#22303a" strokeWidth={2} />
+          <polygon points="-10,-49 0,-60 10,-49" fill="#d84a3e" stroke="#22303a" strokeWidth={2} />
+        </g>
+      )}
+
+      {isNight &&
+        [
+          [0.32, 0.44], [0.56, 0.62], [0.42, 0.72], [0.7, 0.34],
+        ].map(([fx, fy], i) => (
+          <circle
+            key={`ff-${i}`}
+            className={styles.animFirefly}
+            style={{ animationDelay: `${i * 0.6}s` }}
+            cx={fx * width}
+            cy={fy * height}
+            r={4}
+            fill="#ffd97a"
+          />
+        ))}
+    </svg>
+  );
+}
