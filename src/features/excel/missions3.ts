@@ -86,6 +86,11 @@ export const MISSIONS3: Mission[] = [
     hints: ['Olhe o quadro "Fórmula atual": na segunda linha a conta usa H3, que está vazia. Ao copiar para baixo, toda referência comum desce junto.', 'Qual célula deve ficar parada quando a fórmula é copiada? Trave só essa com $.', 'O pedido cancelado precisa dar 0 mesmo com quantidade e preço preenchidos.'],
     example: 'Se o desconto estivesse em E1 e o preço em B2: =B2-$E$1. O $ trava E1; B2 desce normalmente.',
     diagnose: (f) => has(f, /H\d/i) && !has(f, /\$H\$2/i) ? 'H2 sem cifrão vira H3, H4… ao copiar; essas células estão vazias, então o desconto some depois da primeira linha. Trave com $H$2.' : !has(f, /(SE|IF)\(/i) ? 'Sem decidir pelo status, o pedido cancelado entra na soma. Use SE para devolver 0 quando o status é "cancelado".' : undefined,
+    decision: { question: 'Com os totais corretos na coluna F, qual pedido ativo rendeu mais para a papelaria?', options: [
+      { text: 'A Mochila (#4): R$ 78 com uma só unidade', correct: true, why: 'Certo: 1 × (80 − 2) = 78, o maior total entre os pedidos ativos.' },
+      { text: 'A Caneta (#1): é o pedido com mais unidades (10)', why: 'Muitas unidades não garantem o maior total: 10 × (5 − 2) = 30, bem abaixo da Mochila.' },
+      { text: 'A Caneta cancelada (#3): 4 × (5 − 2) = 12 conta como venda', why: 'Pedido cancelado vale 0 na coluna F, então não rendeu nada à loja.' },
+    ] },
   },
   {
     id: 'w3-6-categorias', title: 'Papelaria: qual categoria vale mais?', concept: 'SOMASES por categoria e situação, com categoria sem vendas', sources: [SRC.iff, SRC.prec],
@@ -96,7 +101,7 @@ export const MISSIONS3: Mission[] = [
     hints: ['Duas condições ao mesmo tempo: a categoria é a da linha E a situação é "ativo". Que função soma com mais de um critério?', 'A categoria vem de uma célula (F2), não de um texto digitado: use a referência.', 'Os intervalos de C, B e D não podem descer ao copiar; a categoria (F2) deve descer.'],
     example: 'Em outro caso: =SOMASES($C$2:$C$9;$B$2:$B$9;F2;$D$2:$D$9;"ativo") soma C onde B é a categoria de F2 e D é "ativo".',
     diagnose: (f) => has(f, /(SOMASES|SUMIFS)\(C\d/i) ? 'Os intervalos sem $ descem ao copiar (C2:C9 vira C3:C10…). Trave os intervalos e deixe só a categoria (F2) mudar.' : has(f, /"(Caneta|Caderno|Grampeador)"/i) ? 'O nome da categoria está digitado na fórmula, então todas as linhas somariam a mesma categoria. Use a célula F2.' : has(f, /(SOMASE|SUMIF)\(/i) && !has(f, /(SOMASES|SUMIFS)\(/i) ? 'SOMASE aceita uma condição só. Aqui são duas: categoria e situação.' : undefined,
-    decision: { question: 'Com os totais ativos na tela, qual categoria deve ter o estoque renovado primeiro?', options: [
+    decision: { required: true, question: 'Com os totais ativos na tela, qual categoria deve ter o estoque renovado primeiro?', options: [
       { text: 'Caderno: maior total entre as vendas realmente ativas', correct: true, why: 'Certo. Caderno soma 74 e Caneta 48. A célula vazia de Caderno vale 0 e não muda nada.' },
       { text: 'Caneta: tem mais linhas e, somando tudo, passa de 100', why: 'Isso só acontece se os pedidos cancelados entrarem na soma (48 + 65 = 113). Pedido cancelado não é venda.' },
       { text: 'Grampeador: o total 0 indica que a fórmula deu erro', why: 'Zero aqui é legítimo: não há nenhuma venda dessa categoria. Erro apareceria como #VALOR! ou #N/D, não como 0.' },
