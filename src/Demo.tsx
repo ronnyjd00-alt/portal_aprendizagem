@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { track } from './shared/analytics';
 import { loadSql } from './engine/sql';
@@ -14,13 +14,43 @@ export default function Demo() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [missed, setMissed] = useState(false);
+  const [nextDest, setNextDest] = useState<{ href: string; title: string; reason: string; isReview: boolean }>({
+    href: '/mundo/sql',
+    title: 'Abrir trilha de SQL',
+    reason: 'Continue praticando no mapa de SQL com consultas reais.',
+    isReview: false,
+  });
+  const inFlightRef = useRef(false);
+  const answeredRef = useRef<Set<string>>(new Set());
 
   const scene = DEMO_SCENES[index];
   const sql = (join: string) => buildDemoSql(scene, join);
   const correct = picked === scene.answer;
 
+  // Carrega o catálogo sob demanda apenas ao concluir a 2ª missão (zero peso na abertura fria)
+  useEffect(() => {
+    if (!correct || index !== 1) return;
+    let cancelled = false;
+    Promise.all([
+      import('./features/learn/catalog'),
+      import('./features/journey/recommend'),
+    ])
+      .then(([cat, rec]) => {
+        if (cancelled) return;
+        const pickedDest = rec.pickDemoSqlDestination(cat.buildCatalog());
+        setNextDest(pickedDest);
+      })
+      .catch(() => {
+        // fallback seguro já definido em nextDest
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [correct, index]);
+
   async function tryJoin(join: DemoJoin) {
-    if (busy || correct) return;
+    if (busy || correct || inFlightRef.current) return;
+    inFlightRef.current = true;
     setBusy(true);
     setError(false);
     try {
@@ -39,10 +69,15 @@ export default function Demo() {
       setPicked(join);
       const ok = join === scene.answer;
       if (!ok) setMissed(true);
-      track('demo_answer', { phase: index + 1, ok, first: isFirst });
+      const dedupeKey = `${index + 1}:${join}`;
+      if (!answeredRef.current.has(dedupeKey)) {
+        answeredRef.current.add(dedupeKey);
+        track('demo_answer', { phase: index + 1, ok, first: isFirst });
+      }
     } catch {
       setError(true);
     } finally {
+      inFlightRef.current = false;
       setBusy(false);
     }
   }
@@ -154,17 +189,25 @@ export default function Demo() {
                     ) : (
                       <div className="demo-finish">
                         <p className="demo-finish-note">
+                          <strong>O que você praticou:</strong> manter quem não tem par com <code>LEFT JOIN</code> (sem confundir <code>NULL</code> com zero) e filtrar apenas correspondências com <code>INNER JOIN</code>.{' '}
                           {missed
                             ? 'Você resolveu com apoio.'
-                            : 'Você resolveu o segundo caso de primeira.'}{' '}
-                          Na trilha, você também escreve as consultas.
+                            : 'Você resolveu o segundo caso de primeira.'}
                         </p>
+                        <p className="demo-finish-note">{nextDest.reason}</p>
                         <Link
-                          to="/trilha/sql/mapa"
+                          to={nextDest.href}
                           className="demo-cta"
                           onClick={() => track('demo_continue', { assisted: missed })}
                         >
-                          Explorar a trilha de SQL →
+                          {nextDest.isReview ? `Revisar: ${nextDest.title}` : `Continuar: ${nextDest.title}`} →
+                        </Link>
+                        <Link
+                          to="/aprender"
+                          className="demo-secondary-link"
+                          style={{ textAlign: 'center', fontWeight: 700, padding: '10px 12px', minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--dm-teal)', textDecoration: 'none' }}
+                        >
+                          Escolher outra trilha no catálogo
                         </Link>
                       </div>
                     )

@@ -1,5 +1,6 @@
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { buildCatalog } from '../learn/catalog';
+import { saveLastChoice } from '../journey/recommend';
 import { isWorldTrackId, type WorldTrackId, type WorldPhaseState } from './contract';
 import { WorldView } from './WorldView';
 
@@ -33,6 +34,7 @@ export function TrackWorldPage({ forcedTrack }: { forcedTrack?: WorldTrackId }) 
     onOpenPhase={phaseId => {
       const phase = world.phases.find(p => p.id === phaseId);
       if (!phase || phase.status === 'locked' || phase.status === 'in_development') return;
+      saveLastChoice({ trackId: track.id, worldId: world.id, phaseId: phase.id });
       navigate(phase.open);
     }}
     onExit={() => navigate('/aprender')}
