@@ -313,7 +313,7 @@ export function BiomeMap({
   };
 
   return (
-    <div className={rootClasses} onKeyDown={handleKeyDown}>
+    <div className={rootClasses} data-biome={biome} onKeyDown={handleKeyDown}>
       <header className={styles.header}>
         <div className={styles.brand}>
           {onExit && (
@@ -389,7 +389,15 @@ export function BiomeMap({
             {phases.length === 0 ? (
               <div className={styles.emptyState}>{copy.emptyMap}</div>
             ) : (
-              <div ref={frameRef} className={styles.frame} style={{ height: `${frameHeight}px` }}>
+              <div
+                ref={frameRef}
+                className={styles.frame}
+                style={
+                  layoutMode === 'portrait'
+                    ? { height: `${(frameHeight / 16).toFixed(2)}rem`, minHeight: `${frameHeight}px` }
+                    : { height: `${frameHeight}px` }
+                }
+              >
                 <BiomeArtworkSvg
                   biome={biome}
                   coords={coords}

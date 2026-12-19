@@ -123,30 +123,34 @@
 }
 
 .biomeSwitch {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  align-items: stretch;
   gap: 3px;
   padding: 3px;
   border-radius: 13px;
   background: var(--bm-surface-strong);
   border: 1px solid var(--bm-border);
-  flex-shrink: 0;
+  flex-shrink: 1;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .biomeSwitchTwo {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: space-between;
 }
 
 .biomeBtn {
+  flex: 1 1 auto;
   min-height: 44px;
   min-width: 44px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--bm-text);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: clamp(0.62rem, 1.8vw, 0.76rem);
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
@@ -409,28 +413,30 @@
 }
 
 .chip {
-  max-width: 152px;
+  max-width: min(10.5rem, 45vw);
   padding: 3px 8px;
   border-radius: 10px;
   background: var(--bm-surface);
   color: var(--bm-text);
   border: 1.5px solid var(--bm-border);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.18;
   text-align: center;
   white-space: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
 }
 
 .chipState {
   display: block;
   margin-top: 2px;
-  font-size: 0.62rem;
+  font-size: 0.56rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   color: var(--bm-text-2);
 }
 
@@ -710,8 +716,8 @@
   }
 
   .biomeBtn {
-    font-size: 0.72rem;
-    padding: 4px 5px;
+    font-size: 0.66rem;
+    padding: 4px 4px;
   }
 
   .topSlot {
@@ -719,8 +725,8 @@
   }
 
   .chip {
-    max-width: 120px;
-    font-size: 0.66rem;
+    max-width: min(9.5rem, 45vw);
+    font-size: 0.62rem;
     padding: 3px 6px;
   }
 
@@ -742,13 +748,13 @@
 
 @media (max-width: 345px) {
   .biomeBtn {
-    font-size: 0.68rem;
-    padding: 3px 3px;
+    font-size: 0.62rem;
+    padding: 3px 2px;
   }
 
   .chip {
-    max-width: 108px;
-    font-size: 0.63rem;
+    max-width: min(8.2rem, 44vw);
+    font-size: 0.6rem;
   }
 }
 
@@ -798,6 +804,10 @@
 
   .chip {
     max-width: 118px;
-    font-size: 0.63rem;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+  .chipState {
+    font-size: 0.54rem;
   }
 }

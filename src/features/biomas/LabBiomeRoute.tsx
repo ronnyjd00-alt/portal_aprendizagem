@@ -56,7 +56,7 @@ export function LabBiomeRoute() {
   const [progress, setProgress] = useState<Record<string, string>>(() => readLabProgress(safeLocalStorage()));
   const [reviewIds, setReviewIds] = useState<ReadonlySet<string>>(() => readAdaptiveReviewIds(safeLocalStorage()));
   const [celebrateKey, setCelebrateKey] = useState(0);
-  const prevDoneRef = useRef<number | null>(null);
+  const prevDoneRef = useRef<{ missionId: string; count: number } | null>(null);
 
   const refreshReadOnlyProgress = useCallback(() => {
     const storage = safeLocalStorage();
@@ -113,13 +113,18 @@ export function LabBiomeRoute() {
 
   const doneCount = useMemo(() => phases.filter((p) => p.state === 'done').length, [phases]);
 
-  // Dispara microinteração breve de conquista apenas quando o total real concluído aumenta
+  // Dispara microinteração breve de conquista apenas quando o total real concluído aumenta na MESMA missão
   useEffect(() => {
-    if (prevDoneRef.current !== null && doneCount > prevDoneRef.current) {
+    if (!mission) {
+      prevDoneRef.current = null;
+      return;
+    }
+    const prev = prevDoneRef.current;
+    if (prev && prev.missionId === mission.id && doneCount > prev.count) {
       setCelebrateKey((k) => k + 1);
     }
-    prevDoneRef.current = doneCount;
-  }, [doneCount]);
+    prevDoneRef.current = { missionId: mission.id, count: doneCount };
+  }, [mission, doneCount]);
 
   const currentId = useMemo(() => {
     const cur = phases.find((p) => p.state === 'current');

@@ -130,12 +130,20 @@ export function BiomeArtworkSvg({ biome, coords, currentIndex, width, height, is
         {last && (
           <g transform={`translate(${last[0]}, ${last[1] - 26})`}>
             {isNight && (
-              <polygon
-                className={styles.animBeam}
-                points="14,-50 155,-96 155,-8"
-                fill="#ffe599"
-                opacity={0.3}
-              />
+              <>
+                <defs>
+                  <linearGradient id={`obs-beam-${gradId}`} x1="0%" y1="50%" x2="100%" y2="50%">
+                    <stop offset="0%" stopColor="#ffe599" stopOpacity="0.42" />
+                    <stop offset="55%" stopColor="#ffd175" stopOpacity="0.16" />
+                    <stop offset="100%" stopColor="#ffd175" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  className={styles.animBeam}
+                  points="-4,-49 178,-102 178,4"
+                  fill={`url(#obs-beam-${gradId})`}
+                />
+              </>
             )}
             {/* Farol */}
             <path d="M-24,6 L-18,-44 L-2,-44 L4,6 Z" fill="#f7f4ec" stroke="#1b2638" strokeWidth={2.4} />

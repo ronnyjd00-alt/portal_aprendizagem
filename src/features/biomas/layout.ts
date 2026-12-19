@@ -47,11 +47,11 @@ export function computeLayoutMode(width: number, height: number): BiomeLayoutMod
 export function computeFrameHeight(count: number, mode: BiomeLayoutMode): number {
   if (mode === 'portrait') {
     const safeCount = Math.max(1, count);
-    if (safeCount <= 4) return 520;
-    return Math.min(1160, Math.max(540, safeCount * 102));
+    if (safeCount <= 4) return 540;
+    return Math.min(1260, Math.max(600, safeCount * 116));
   }
   if (mode === 'landscape-short') {
-    return 330;
+    return 244;
   }
   return 620;
 }
@@ -116,11 +116,11 @@ export function computeRouteCoords(
       const t = i / (count - 1);
       const x = Number((startX + (endX - startX) * t).toFixed(2));
       if (biome === 'observatory') {
-        // Passarela arqueada sobre a baía em paisagem curta
-        const y = Number((68 - Math.sin(t * Math.PI) * 38).toFixed(2));
+        // Passarela arqueada sobre a baía em paisagem curta, com folga para o cabeçalho
+        const y = Number((66 - Math.sin(t * Math.PI) * 26).toFixed(2));
         coords.push([x, y]);
       } else {
-        const y = i % 2 === 0 ? 64 : 33;
+        const y = i % 2 === 0 ? 64 : 38;
         coords.push([x, y]);
       }
     }
