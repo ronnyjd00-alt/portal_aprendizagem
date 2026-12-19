@@ -1,3 +1,4 @@
+
 import { useMemo, useRef, useState } from 'react';
 import { colName, evaluateCell, type Sheet } from './engine';
 import { MISSIONS, applyFormula, checkFormula, show, type Check } from './missions';
@@ -17,14 +18,18 @@ export const WORLDS = [
 ] as const;
 
 /** Laboratório de Excel (Mundos 1 a 3). Independente de rota: o Codex monta <ExcelLab /> onde quiser. */
-export function ExcelLab({ onComplete }: { onComplete?: (missionId: string, level: Level) => void }) {
+export function ExcelLab({ onComplete, target }: { target?: string | null; onComplete?: (missionId: string, level: Level) => void }) {
   const [progress, setProgress] = useState(() => loadProgress());
   const world2Open = !!progress[WORLD2_REQUIRES];
   const openIds: number[] = world2Open ? [1, 2, 3] : [1];
+
+
+  const selected = WORLDS.find(w => openIds.includes(w.id) && w.missions.some((m,i) =>
+    m.id === target && (!i || !!progress[w.missions[i-1].id])));
   const firstOpen = (w: (typeof WORLDS)[number]) => Math.max(0, w.missions.findIndex((x) => !progress[x.id]));
-  const [worldId, setWorldId] = useState<1 | 2 | 3>(() => (WORLDS[0].missions.every((x) => progress[x.id]) && loadProgress()[WORLD2_REQUIRES] ? 2 : 1));
+  const [worldId, setWorldId] = useState<1 | 2 | 3>(() => selected?.id ?? (WORLDS[0].missions.every((x) => progress[x.id]) && loadProgress()[WORLD2_REQUIRES] ? 2 : 1));
   const world = WORLDS[worldId - 1];
-  const [idxs, setIdxs] = useState<number[]>(() => WORLDS.map(firstOpen));
+  const [idxs, setIdxs] = useState<number[]>(() => WORLDS.map(w => w === selected ? w.missions.findIndex(m => m.id === target) : firstOpen(w)));
   const idx = idxs[worldId - 1];
   const setIdx = (f: (i: number) => number) => setIdxs((p) => p.map((v, k) => (k === worldId - 1 ? f(v) : v)));
   const m = world.missions[idx];

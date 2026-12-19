@@ -94,7 +94,7 @@ export function Home() {
             <h2 className="sec-title">{i18n.language.startsWith('en')?'Practice & Worlds':i18n.language.startsWith('es')?'Práctica y Mundos':'Prática e Mundos'}</h2>
             <p className="t2">{i18n.language.startsWith('en')?'Practice real SQL & Excel formulas, try the free mission, or explore the worlds.':i18n.language.startsWith('es')?'Practica SQL y Excel reales, prueba la misión gratis o explora los mundos.':'Pratique SQL e Excel de verdade, faça a missão grátis ou explore cada mundo.'}</p>
             <div className="continue-actions">
-              <Link to="/laboratorio" className="btn primary">{i18n.language.startsWith('en')?'SQL Lab':i18n.language.startsWith('es')?'Lab SQL':'Laboratório SQL'}</Link>
+              <Link to="/aprender" className="btn primary">Todas as trilhas e mapas</Link><Link to="/laboratorio" className="btn primary">{i18n.language.startsWith('en')?'SQL Lab':i18n.language.startsWith('es')?'Lab SQL':'Laboratório SQL'}</Link>
               <Link to="/trilha/excel/mapa" className="btn secondary">{i18n.language.startsWith('en')?'Excel World':i18n.language.startsWith('es')?'Mundo Excel':'Mundo Excel'}</Link>
               <Link to="/desafio" className="btn secondary">{i18n.language.startsWith('en')?'Free mission':i18n.language.startsWith('es')?'Misión gratis':'Missão grátis'}</Link>
               <Link to="/laboratorio/mapa" className="btn secondary">{i18n.language.startsWith('en')?'Explore worlds':i18n.language.startsWith('es')?'Explorar mundos':'Explorar mundos'}</Link>

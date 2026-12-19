@@ -10,11 +10,11 @@ export default function Launch() {
   return <main className="launch-page">
     <header className="launch-header">
       <Link className="launch-brand" to="/experimentar"><img src="/mascot/rubi/avatar-512.webp" alt="" />Trilha do Saber</Link>
-      <Link to="/inicio">Já estudo aqui</Link>
+      <Link to="/aprender">Ver todas as trilhas</Link>
     </header>
     <section className="launch-hero">
       <div className="launch-copy">
-        <span className="launch-tag">SQL e Excel • Acesso antecipado</span>
+        <span className="launch-tag">6 trilhas • Acesso antecipado</span>
         <h1>Aprenda SQL resolvendo desafios.</h1>
         <p>Explore mundos, consulte dados reais no navegador e descubra por que uma resposta funciona. Comece com uma missão de poucos minutos.</p>
         <Link className="launch-primary" to="/desafio" onClick={() => track('landing_start',{destination:'demo'})}>Jogar missão gratuita <span aria-hidden="true">→</span></Link>
@@ -33,13 +33,13 @@ export default function Launch() {
       <h2>O que você já pode explorar</h2>
       <div className="launch-grid">
         <article><h3>Trilha de SQL</h3><p>21 fases em dois mundos, do SELECT a junções, agregações e consultas mais avançadas.</p><Link to="/trilha/sql/mapa" onClick={()=>track('landing_start',{destination:'sql'})}>Explorar trilha 3D →</Link></article>
-        <article><h3>Excel na prática</h3><p>5 missões iniciais com fórmulas, referências e o novo mapa Distrito das Planilhas.</p><Link to="/trilha/excel/mapa" onClick={()=>track('landing_start',{destination:'excel'})}>Explorar mundo Excel →</Link></article>
+        <article><h3>Excel na prática</h3><p>16 missões em três mundos com fórmulas, referências e o novo mapa Distrito das Planilhas.</p><Link to="/trilha/excel/mapa" onClick={()=>track('landing_start',{destination:'excel'})}>Explorar mundo Excel →</Link></article>
         <article><h3>Laboratório prático</h3><p>15 desafios em três cenários. Escreva consultas e confira o resultado em bases diferentes.</p><Link to="/laboratorio" onClick={()=>track('landing_start',{destination:'lab'})}>Abrir laboratório →</Link></article>
         <article><h3>Mapas interativos</h3><p>Visite ilhas nas nuvens, florestas, observatório e o distrito de Excel — com Lista 2D sem 3D.</p><Link to="/laboratorio/mapa" onClick={()=>track('landing_start',{destination:'map'})}>Conhecer os mapas →</Link></article>
       </div>
     </section>
     <section className="launch-footer">
-      <p>Mais trilhas estão em desenvolvimento. O acesso antecipado permite testar SQL e o primeiro mundo de Excel.</p>
+      <p>Explore também Python e Power BI em simuladores, inglês e espanhol. <Link to="/aprender">Escolher uma trilha →</Link></p>
       {analyticsConfigured() && <div className="launch-consent">
         <p>Você pode autorizar métricas de uso para ajudar a melhorar os desafios. A escolha é opcional.</p>
         <button onClick={()=>{setAnalyticsConsent(!consent);setConsent(!consent)}}>{consent?'Desativar métricas':'Autorizar métricas'}</button>

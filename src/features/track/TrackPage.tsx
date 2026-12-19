@@ -64,7 +64,7 @@ export function TrackPage() {
             {info.ready ? (
               <Button onClick={() => navigate(`/trilha/${info.id}/mapa`)}>{(info.id === 'excel' ? w1Done : tp.done) > 0 ? t('track.resume') : t('track.start')}</Button>
             ) : (
-              <Button variant="secondary" onClick={() => navigate(`/mundo/${info.id}`)}>Prévia do mundo · {worldMeta.worldName}</Button>
+              <Button variant="secondary" onClick={() => navigate(`/mundo/${info.id}`)}>Abrir mundo · {worldMeta.worldName}</Button>
             )}
             <Button variant="secondary" disabled>{t('track.placementSoon')}</Button>
           </div>

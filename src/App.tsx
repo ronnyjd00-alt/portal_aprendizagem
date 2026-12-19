@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType, type ReactElement } from 'react';
-import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useSearchParams, useNavigate } from 'react-router-dom';
 import { useProfile } from './shared/profile';
 import { OnboardingPlaceholder } from './features/home/OnboardingPlaceholder';
 
@@ -31,6 +31,7 @@ const SqlMap3DPage = lazy(() => import('./features/map3d/SqlMap3DPage').then((m)
 const DevUi = lazy(() => import('./features/dev/DevUi').then((m) => ({ default: m.DevUi })));
 
 export default function App() {
+  const [query] = useSearchParams();
   const profile = useProfile();
   const navigate = useNavigate();
   const done = !!profile?.onboardingDone;
@@ -40,7 +41,7 @@ export default function App() {
     <Suspense fallback={<div className="ui-root" />}>
       <Routes>
         <Route path="/experimentar" element={<Launch />} />
-        <Route path="/excel" element={<div><nav style={{maxWidth:720,margin:"0 auto",padding:"12px 16px"}}><Link to="/inicio">← Portal</Link> · <Link to="/experimentar">Página gratuita</Link></nav><ExcelLab /></div>} />
+        <Route path="/excel" element={<div><nav style={{maxWidth:720,margin:"0 auto",padding:"12px 16px"}}><Link to="/inicio">← Portal</Link> · <Link to="/experimentar">Página gratuita</Link></nav><ExcelLab key={query.get('missao')} target={query.get('missao')} /></div>} />
         <Route path="/trilha/excel" element={<Navigate to="/excel" replace />} />
         <Route path="/aprender" element={<LearnHub />} />
         <Route path="/aprender/:phaseId" element={<LearnPlayerRoute />} />

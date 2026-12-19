@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shell } from './Shell';
 import { TrackGrid, SoonCategories } from './TrackGrid';
@@ -12,7 +13,7 @@ export function TracksPage() {
   return (
     <Shell>
       <div className="page">
-        <h1 className="page-title">{t('tracksPage.title')}</h1>
+        <h1 className="page-title">{t('tracksPage.title')}</h1><Link className="btn primary" to="/aprender">Abrir catálogo de fases e mapas</Link>
         <h2 className="sec-title">{t('education.title')}</h2>
         <p className="t2 sec-sub">{t('education.sub')}</p>
         <TrackGrid locale={profile.locale} progress={progress} />

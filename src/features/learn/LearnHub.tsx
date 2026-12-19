@@ -9,9 +9,9 @@ const TEXT: Record<Status, string> = { available: 'disponível', current: 'próx
 /** Lista simples de trilhas, mundos e fases com estado real. O visual final (mapa) é do Antigravity e consome buildCatalog(). */
 export function LearnHub() {
   const tracks = useMemo(() => buildCatalog(), []);
-  return <main className="ln"><h1>Trilhas</h1>
+  return <main className="ln"><Link to="/inicio">← Início</Link><h1>Trilhas</h1>
     {tracks.map((t) => <section key={t.id} className="ln-track" aria-label={t.title}>
-      <h2>{t.title} <small>{t.done}/{t.total}</small></h2><p>{t.description}</p>
+      <h2><Link to={`/mundo/${t.id}`}>{t.title} · Abrir mapa</Link> <small>{t.done}/{t.total}</small></h2><p>{t.description}</p>
       {t.engine.simulated && <p className="ln-sim" role="note"><strong>Simulação.</strong> {t.engine.note}</p>}
       {t.worlds.map((w) => <details key={w.id} open={w.status === 'current'}><summary>{w.title} · {w.done}/{w.total}</summary>
         {w.phases.map((p) => <div key={p.id} className={`ln-phase ln-${p.status}`}>

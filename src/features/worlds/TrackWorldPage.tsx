@@ -1,112 +1,35 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useProfile } from '../../shared/profile';
-import { usePortalProgress } from '../home/usePortalProgress';
-import {
-  buildEmptyWorldModel,
-  buildExcelWorldModel,
-  buildSqlWorldModel,
-  isWorldTrackId,
-  readExcelProgressSafe,
-  type WorldTrackId,
-} from './contract';
+import { buildCatalog } from '../learn/catalog';
+import { isWorldTrackId, type WorldTrackId, type WorldPhaseState } from './contract';
 import { WorldView } from './WorldView';
 
-/**
- * Rota unificada `/mundo/:trackId` (e `/trilha/excel/mapa` via prop `forcedTrack="excel"`).
- * Conecta dados reais de SQL (Mundos 1 e 2) e Excel (5 missões atuais + futuras) em modo
- * somente leitura, sem criar progresso falso para trilhas em desenvolvimento.
- */
+const states = { available:'available', current:'current', completed:'done', locked:'locked', in_development:'planned' } as const satisfies Record<string, WorldPhaseState>;
+
 export function TrackWorldPage({ forcedTrack }: { forcedTrack?: WorldTrackId }) {
   const params = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [query, setQuery] = useSearchParams();
   const navigate = useNavigate();
-  const profile = useProfile();
-  const portalProgress = usePortalProgress(profile);
-
-  const rawTrack = forcedTrack ?? params.trackId;
-  const trackId: WorldTrackId | null = isWorldTrackId(rawTrack) ? rawTrack : null;
-  const sqlWorld: 1 | 2 = searchParams.get('mundo') === '2' ? 2 : 1;
-
-  const [excelProgress, setExcelProgress] = useState(() => readExcelProgressSafe());
-
-  const refreshExcel = useCallback(() => {
-    setExcelProgress(readExcelProgressSafe());
-  }, []);
-
-  useEffect(() => {
-    if (trackId !== 'excel') return;
-    refreshExcel();
-    const onFocus = () => refreshExcel();
-    const onVis = () => {
-      if (!document.hidden) refreshExcel();
-    };
-    window.addEventListener('focus', onFocus);
-    window.addEventListener('storage', refreshExcel);
-    window.addEventListener('popstate', refreshExcel);
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      window.removeEventListener('focus', onFocus);
-      window.removeEventListener('storage', refreshExcel);
-      window.removeEventListener('popstate', refreshExcel);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, [trackId, refreshExcel]);
-
-  const model = useMemo(() => {
-    if (!trackId) return null;
-    if (trackId === 'sql') return buildSqlWorldModel(sqlWorld, portalProgress);
-    if (trackId === 'excel') return buildExcelWorldModel(excelProgress);
-    return buildEmptyWorldModel(trackId);
-  }, [trackId, sqlWorld, portalProgress, excelProgress]);
-
-  if (!trackId || !model) {
-    return <Navigate to="/trilhas" replace />;
-  }
-
-  const handleOpenPhase = (phaseId: string) => {
-    if (trackId === 'sql') {
-      navigate(`/trilha/sql/mapa?mundo=${sqlWorld}`);
-      return;
-    }
-    if (trackId === 'excel') {
-      navigate(`/excel?missao=${encodeURIComponent(phaseId)}`);
-    }
-  };
-
-  const worldSwitcher =
-    trackId === 'sql'
-      ? [
-          {
-            id: 'w1',
-            label: 'Mundo 1',
-            active: sqlWorld === 1,
-            onSelect: () => setSearchParams({ mundo: '1' }),
-          },
-          {
-            id: 'w2',
-            label: 'Mundo 2',
-            active: sqlWorld === 2,
-            onSelect: () => setSearchParams({ mundo: '2' }),
-          },
-        ]
-      : undefined;
-
-  return (
-    <WorldView
-      trackId={trackId}
-      worldId={model.worldId}
-      title={model.title}
-      subtitle={model.subtitle}
-      phases={model.phases}
-      currentPhaseId={model.currentPhaseId}
-      onOpenPhase={handleOpenPhase}
-      onExit={() => navigate(trackId === 'sql' || trackId === 'excel' ? `/trilha/${trackId}` : '/trilhas')}
-      map3dHref={trackId === 'sql' ? `/trilha/sql/mapa?mundo=${sqlWorld}` : undefined}
-      labHref={trackId === 'sql' ? '/laboratorio' : trackId === 'excel' ? '/excel' : undefined}
-      worldSwitcher={worldSwitcher}
-    />
-  );
+  const id = forcedTrack ?? params.trackId;
+  const track = buildCatalog().find(t => t.id === id);
+  if (!isWorldTrackId(id) || !track) return <Navigate to="/aprender" replace />;
+  const index = Number(query.get('mundo')) - 1;
+  const world = track.worlds[index] ?? track.worlds.find(w => w.status === 'current') ?? track.worlds[0];
+  const number = track.worlds.indexOf(world) + 1;
+  const map = '/trilha/sql/mapa?mundo=' + number;
+  return <WorldView key={world.id} trackId={id} worldId={world.id} title={world.title}
+    subtitle={track.description}
+    phases={world.phases.map(p => ({ id:p.id, title:p.title, description:p.goal, state:states[p.status], boss:p.assessment }))}
+    currentPhaseId={world.phases.find(p => p.status === 'current' || p.status === 'available')?.id ?? null}
+    onOpenPhase={phaseId => {
+      const phase = world.phases.find(p => p.id === phaseId);
+      if (!phase || phase.status === 'locked' || phase.status === 'in_development') return;
+      navigate(id === 'excel' ? '/excel?missao=' + encodeURIComponent(phaseId) : id === 'sql' && number <= 2 ? map : phase.open);
+    }}
+    onExit={() => navigate('/aprender')}
+    map3dHref={id === 'sql' && number <= 2 ? map : undefined}
+    labHref={id === 'sql' ? '/laboratorio' : id === 'excel' ? '/excel' : undefined}
+    worldSwitcher={track.worlds.length > 1 ? track.worlds.map((w,i) => ({
+      id:w.id, label:'Mundo ' + (i+1), active:w.id === world.id, onSelect:() => setQuery({mundo:String(i+1)})
+    })) : undefined} />;
 }
-
 export default TrackWorldPage;
