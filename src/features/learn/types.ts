@@ -45,6 +45,8 @@ export interface PhaseDef {
   requires?: string[];
   /** Sem conteúdo ainda: aparece no mapa como "em desenvolvimento". */
   inDevelopment?: boolean;
+  /** Onde a fase é jogada e onde o progresso é guardado. Padrão: 'learn' (LearnPlayer, portal.learn.v1). */
+  source?: 'learn' | 'excel' | 'sql-legacy';
 }
 export interface WorldDef { id: string; title: string; description: string; phases: PhaseDef[]; requires?: string[] }
 export interface TrackDef {
@@ -63,6 +65,6 @@ export interface TrackDef {
 }
 
 /** Visão para o mapa. */
-export interface PhaseView { id: string; trackId: TrackKey; worldId: string; index: number; title: string; goal: string; status: Status; level?: Level; minutes: number; assessment: boolean; activityCount: number; lockedBy?: string[]; open: string }
+export interface PhaseView { id: string; trackId: TrackKey; worldId: string; index: number; title: string; goal: string; status: Status; level?: Level; minutes: number; assessment: boolean; activityCount: number; lockedBy?: string[]; /** caminho para abrir a fase */ open: string; /** revisão sugerida (nunca bloqueia) */ review: boolean }
 export interface WorldView { id: string; title: string; status: Status; done: number; total: number; phases: PhaseView[] }
 export interface TrackView { id: TrackKey; title: string; description: string; objectives: string[]; estimateNote: string; engine: TrackDef['engine']; sources: Source[]; done: number; total: number; worlds: WorldView[]; current?: string }
