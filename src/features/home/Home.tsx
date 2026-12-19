@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
@@ -10,11 +10,26 @@ import { LivingScene } from '../../shared/scene/LivingScene';
 import { Mascot } from '../../shared/mascot/Mascot';
 import { Button, Card, CountUp, ProgressBar, SpeechBubble } from '../../shared/ui';
 import { useProfile } from '../../shared/profile';
-import { achievements, lastWeek, reviewCount, trackProgress, weekXp } from '../../shared/progressSummary';
+import { achievements, lastWeek, reviewCount, weekXp } from '../../shared/progressSummary';
 import { today } from '../../engine/progress';
 import { track } from '../../shared/analytics';
+import { buildCatalog } from '../learn/catalog';
+import { WorldArtwork } from '../worlds/WorldArtwork';
+import { WORLD_IDENTITIES, type WorldTrackId } from '../worlds/contract';
+import { loadLastChoice, recommendNextStep, saveLastChoice } from '../journey/recommend';
 
-const rise = (i: number) => ({ initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay: 0.05 + i * 0.05, ease: [0.22, 1, 0.36, 1] as const } });
+const rise = (i: number) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.3, delay: 0.04 + i * 0.04, ease: [0.22, 1, 0.36, 1] as const },
+});
+
+const GOAL_CHOICES = [
+  { id: 'data', label: 'Analisar dados', sub: 'SQL e Power BI', trackId: 'sql' as const, to: '/mundo/sql' },
+  { id: 'sheets', label: 'Planilhas no trabalho', sub: 'Excel na prática', trackId: 'excel' as const, to: '/mundo/excel' },
+  { id: 'code', label: 'Começar a programar', sub: 'Python (simulação)', trackId: 'python' as const, to: '/mundo/python' },
+  { id: 'lang', label: 'Praticar idiomas', sub: 'Inglês e Espanhol', trackId: 'english' as const, to: '/aprender' },
+] as const;
 
 export function Home() {
   const { t, i18n } = useTranslation('home');
@@ -22,11 +37,30 @@ export function Home() {
   const profile = useProfile();
   const progress = usePortalProgress(profile);
   const navigate = useNavigate();
-  useEffect(() => track('home_view'), []);
+  const [tick, setTick] = useState(0);
+
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
+  useEffect(() => {
+    track('home_view');
+    const onVis = () => { if (!document.hidden) refresh(); };
+    window.addEventListener('focus', refresh);
+    window.addEventListener('storage', refresh);
+    window.addEventListener('popstate', refresh);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('popstate', refresh);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [refresh]);
+
+  const catalog = useMemo(() => buildCatalog(), [tick]);
+  const lastChoice = useMemo(() => loadLastChoice(), [tick]);
+  const rec = useMemo(() => recommendNextStep(catalog, lastChoice), [catalog, lastChoice]);
 
   if (!profile) return null;
-  const plan = profile.plan.length ? profile.plan : ['sql' as const];
-  const current = trackProgress(plan[0], progress);
+
   const xpToday = progress.xpByDay[today()] ?? 0;
   const goal = progress.dailyGoal;
   const goalPct = Math.min(1, xpToday / goal);
@@ -37,11 +71,18 @@ export function Home() {
   const dayFmt = new Intl.DateTimeFormat(i18n.language, { weekday: 'narrow' });
   const ach = achievements(progress);
   const foxLine = goalPct >= 1 ? t('fox.goalDone') : reviews > 0 ? t('fox.review') : t('fox.welcome');
-  const trackName = tc(`tracks.${current.id}.name`);
+  const isFirstVisit = !rec || rec.kind === 'goal-pick';
+  const recIdentity = rec ? WORLD_IDENTITIES[rec.trackId as WorldTrackId] : WORLD_IDENTITIES.sql;
+  const isNightDoc = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'night';
 
-  const goContinue = () => {
-    track('continue_click', { track: current.id });
-    navigate(current.ready ? `/trilha/${current.id}/mapa` : `/trilha/${current.id}`);
+  const openRec = () => {
+    if (!rec) {
+      navigate('/aprender');
+      return;
+    }
+    track('continue_click', { track: rec.trackId });
+    saveLastChoice({ trackId: rec.trackId, worldId: rec.worldId, phaseId: rec.phaseId });
+    navigate(rec.href);
   };
 
   return (
@@ -64,68 +105,111 @@ export function Home() {
           </div>
           <div className="hero-fox">
             <SpeechBubble text={foxLine} />
-            <Mascot size={128} mood={goalPct >= 1 ? 'celebrate' : 'happy'} />
+            <Mascot size={120} mood={goalPct >= 1 ? 'celebrate' : 'happy'} />
           </div>
         </div>
       </header>
 
       <div className="home-grid">
         <div className="col-main">
-          <motion.div {...rise(0)}>
-            <Card tilt className="continue">
-              <div className="continue-art" aria-hidden>
-                <LivingScene intensity={1.4} />
-                <div className="continue-fox"><Mascot size={84} /></div>
-              </div>
-              <div className="continue-body">
-                <div className="eyebrow">{t('continue.world', { track: trackName })}</div>
-                <h2>{current.next ? t('continue.level', { number: current.next.number, title: current.next.title }) : t('continue.firstTime')}</h2>
-                <ProgressBar value={current.done / current.total} label={t('continue.count', { done: current.done, total: current.total })} />
-                <div className="t2 small">{t('continue.count', { done: current.done, total: current.total })}</div>
-                <div className="continue-actions">
-                  <Button onClick={goContinue}>{current.done > 0 ? tc('actions.continue') : t('continue.start', { track: trackName })}</Button>
-                  {profile.wantsPlacementTest[current.id] && <Button variant="secondary" disabled>{t('continue.placement')}</Button>}
+          {isFirstVisit ? (
+            <motion.div {...rise(0)}>
+              <Card className="home-welcome-card">
+                <div className="eyebrow">Sugestão para você</div>
+                <h2>Qual objetivo você quer começar hoje?</h2>
+                <p className="t2 small">Escolha um caminho direto para o mundo real — sem questionário extra.</p>
+                <div className="home-goals">
+                  {GOAL_CHOICES.map((g) => (
+                    <Link
+                      key={g.id}
+                      to={g.to}
+                      className="home-goal-btn"
+                      onClick={() => saveLastChoice({ trackId: g.trackId })}
+                    >
+                      <TrackIcon id={g.trackId} size={36} />
+                      <span>
+                        <strong>{g.label}</strong>
+                        <small className="t2">{g.sub}</small>
+                      </span>
+                    </Link>
+                  ))}
                 </div>
-              </div>
-            </Card>
-          </motion.div>
+                <div className="continue-actions">
+                  <Button onClick={() => navigate('/desafio')}>Jogar missão grátis</Button>
+                  <Button variant="secondary" onClick={() => navigate('/aprender')}>Ver catálogo completo</Button>
+                </div>
+              </Card>
+            </motion.div>
+          ) : (
+            <motion.div {...rise(0)}>
+              <Card tilt className="continue">
+                <div className="continue-art" aria-hidden style={{ pointerEvents: 'none' }}>
+                  <WorldArtwork
+                    trackId={rec.trackId as WorldTrackId}
+                    coords={[[18, 76], [52, 54], [82, 28]]}
+                    width={460}
+                    height={240}
+                    isNight={isNightDoc}
+                    currentIndex={rec.done > 0 ? 1 : 0}
+                  />
+                  <div className="continue-fox"><Mascot size={82} /></div>
+                </div>
+                <div className="continue-body">
+                  <div className="eyebrow">
+                    {rec.label} · {recIdentity.worldName}
+                    {rec.isSimulated ? ' · Simulação' : ''}
+                  </div>
+                  <h2>{rec.title}</h2>
+                  <p className="t2 small">{rec.goal}</p>
+                  <ProgressBar value={rec.total > 0 ? rec.done / rec.total : 0} label={rec.title} />
+                  <div className="t2 small">
+                    {rec.done}/{rec.total} fases concluídas · {rec.reason}
+                  </div>
+                  <div className="continue-actions">
+                    <Button onClick={openRec}>
+                      {rec.kind === 'review-track' ? 'Revisar trilha' : rec.done > 0 ? tc('actions.continue') : 'Começar agora'} →
+                    </Button>
+                    <Button variant="secondary" onClick={() => navigate(`/mundo/${rec.trackId}`)}>
+                      Abrir mapa
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+
+              <nav className="home-quick-tracks" aria-label="Outras trilhas">
+                {catalog.map((tr) => (
+                  <Link
+                    key={tr.id}
+                    to={`/mundo/${tr.id}`}
+                    className={`home-quick-chip ${tr.id === rec.trackId ? 'is-active' : ''}`}
+                    onClick={() => saveLastChoice({ trackId: tr.id })}
+                  >
+                    <strong>{tr.title}</strong>
+                    <span>{tr.done}/{tr.total}</span>
+                  </Link>
+                ))}
+              </nav>
+            </motion.div>
+          )}
 
           <Card className="portal-lab-entry">
-            <h2 className="sec-title">{i18n.language.startsWith('en')?'Practice & Worlds':i18n.language.startsWith('es')?'Práctica y Mundos':'Prática e Mundos'}</h2>
-            <p className="t2">{i18n.language.startsWith('en')?'Practice real SQL & Excel formulas, try the free mission, or explore the worlds.':i18n.language.startsWith('es')?'Practica SQL y Excel reales, prueba la misión gratis o explora los mundos.':'Pratique SQL e Excel de verdade, faça a missão grátis ou explore cada mundo.'}</p>
+            <h2 className="sec-title">Prática e Mundos</h2>
+            <p className="t2">Pratique SQL e Excel de verdade, teste a missão grátis ou abra o mapa 3D.</p>
             <div className="continue-actions">
-              <Link to="/aprender" className="btn primary">Todas as trilhas e mapas</Link><Link to="/laboratorio" className="btn primary">{i18n.language.startsWith('en')?'SQL Lab':i18n.language.startsWith('es')?'Lab SQL':'Laboratório SQL'}</Link>
-              <Link to="/trilha/excel/mapa" className="btn secondary">{i18n.language.startsWith('en')?'Excel World':i18n.language.startsWith('es')?'Mundo Excel':'Mundo Excel'}</Link>
-              <Link to="/desafio" className="btn secondary">{i18n.language.startsWith('en')?'Free mission':i18n.language.startsWith('es')?'Misión gratis':'Missão grátis'}</Link>
-              <Link to="/laboratorio/mapa" className="btn secondary">{i18n.language.startsWith('en')?'Explore worlds':i18n.language.startsWith('es')?'Explorar mundos':'Explorar mundos'}</Link>
+              <Link to="/laboratorio" className="btn primary">Laboratório SQL</Link>
+              <Link to="/trilha/sql/mapa" className="btn secondary">Mapa SQL 3D</Link>
+              <Link to="/trilha/excel/mapa" className="btn secondary">Mundo Excel</Link>
+              <Link to="/desafio" className="btn secondary">Missão grátis</Link>
             </div>
           </Card>
-          <motion.section {...rise(1)}>
-            <h2 className="sec-title">{t('plan.title')}</h2>
-            <div className="plan-row">
-              {plan.map((id, i) => {
-                const tp = trackProgress(id, progress);
-                return (
-                  <Link key={id} to={`/trilha/${id}`} className={`plan-item ${i === 0 ? 'now' : ''}`} onClick={() => track('track_open', { track: id, from: 'plan' })}>
-                    <TrackIcon id={id} size={38} />
-                    <div>
-                      <strong>{tc(`tracks.${id}.name`)}</strong>
-                      <div className="t2 small">{tp.ready ? t('continue.count', { done: tp.done, total: tp.total }) : t('plan.soon')}</div>
-                    </div>
-                    {i < plan.length - 1 && <span className="plan-arrow" aria-hidden>→</span>}
-                  </Link>
-                );
-              })}
-            </div>
-          </motion.section>
 
-          <motion.section {...rise(2)}>
+          <motion.section {...rise(1)}>
             <h2 className="sec-title">{t('education.title')}</h2>
             <p className="t2 sec-sub">{t('education.sub')}</p>
             <TrackGrid locale={profile.locale} progress={progress} />
           </motion.section>
 
-          <motion.section {...rise(3)}>
+          <motion.section {...rise(2)}>
             <h2 className="sec-title">{t('soon.title')}</h2>
             <p className="t2 sec-sub">{t('soon.sub')}</p>
             <SoonCategories />
@@ -161,7 +245,7 @@ export function Home() {
                   <h3>{t('review.title', { count: reviews })}</h3>
                   <p className="t2 small">{t('review.sub')}</p>
                 </div>
-                <Button variant="secondary" onClick={() => navigate('/trilha/sql/mapa')}>{t('review.cta')}</Button>
+                <Button variant="secondary" onClick={() => navigate('/praticar')}>{t('review.cta')}</Button>
               </Card>
             </motion.div>
           )}
