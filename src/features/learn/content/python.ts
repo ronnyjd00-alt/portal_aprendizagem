@@ -1,5 +1,6 @@
 import type { TrackDef } from '../types';
 import { choice, fill, order, predict, py } from './h';
+import { pythonDebug } from './pythonCases';
 
 const D = 'https://docs.python.org/3';
 export const python: TrackDef = {
@@ -144,3 +145,5 @@ export const python: TrackDef = {
     },
   ],
 };
+/* Fase de depuração (aditiva): entra no fim do Mundo 2. */
+python.worlds[1].phases.push(pythonDebug);

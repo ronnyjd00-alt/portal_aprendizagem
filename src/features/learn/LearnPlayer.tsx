@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { loadSql } from '../../engine/sql';
 import { runQuery } from '../../engine/sqlCore';
 import { gradeActivity, gradeSql, guardSql, sqlSetup, type Answer, type Grade } from './grade';
-import { runPython } from './pyinterp';
+import { runPython, type TraceRow } from './pyinterp';
 import { findPhase, buildCatalog } from './catalog';
 import { completePhase, loadState, masteryOf, recordAnswer, saveState, type LearnState } from './store';
 import type { Activity, Table } from './types';
@@ -22,6 +22,15 @@ const sqlTables = (a: Extract<Activity, { kind: 'sql' }>): Table[] => {
   return Object.entries(a.bases.main).map(([name, rows]) => ({ name, columns: cols[name] ?? [], rows }));
 };
 
+/** Passo a passo de uma execução real do simulador: variáveis ao fim de cada volta do laço. */
+function TraceTable({ rows }: { rows: TraceRow[] }) {
+  const shown = rows.slice(0, 12);
+  const names = [...new Set(shown.flatMap((r) => Object.keys(r.vars)))].slice(0, 6);
+  return <div className="ln-scroll"><table><caption>Passo a passo (execução real no simulador, caso de teste 1){rows.length > shown.length ? `: primeiras ${shown.length} de ${rows.length} voltas` : ''}</caption>
+    <thead><tr><th scope="col">Volta</th>{names.map((n) => <th key={n} scope="col">{n}</th>)}</tr></thead>
+    <tbody>{shown.map((r, i) => <tr key={i}><td>{r.iteration}</td>{names.map((n) => <td key={n}>{r.vars[n] ?? ''}</td>)}</tr>)}</tbody></table></div>;
+}
+
 /** Reproduz a ordem das peças embaralhada de forma estável (sem aleatoriedade, para o teste e a leitura de tela). */
 export const shuffled = (p: string[]) => p.length < 2 ? p : [...p.slice(1), p[0]].reverse();
 
@@ -35,7 +44,7 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
   const [stumbles, setStumbles] = useState(0);
   const hintsTotal = useRef(0), revealsTotal = useRef(0);
   const [ans, setAns] = useState<Answer>(() => initAns(found?.phase.activities[0])), [fb, setFb] = useState<Grade | null>(null), [passed, setPassed] = useState(false), [revealed, setRevealed] = useState(false);
-  const [busy, setBusy] = useState(false), [out, setOut] = useState<string>('');
+  const [busy, setBusy] = useState(false), [out, setOut] = useState<string>(''), [trace, setTrace] = useState<TraceRow[]>([]);
   const [run, setRun] = useState<{ concept: string; ok: boolean }[]>([]);
   const [finished, setFinished] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -69,7 +78,7 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
     } finally { setBusy(false); queueMicrotask(() => fbRef.current?.focus()); }
   }
   function next() {
-    if (i + 1 < phase.activities.length) { setI(i + 1); setAns(initAns(phase.activities[i + 1])); setFb(null); setPassed(false); setRevealed(false); setFails(0); setHintsUsed(0); setShown(0); setOut(''); lastWrong.current = ''; return; }
+    if (i + 1 < phase.activities.length) { setI(i + 1); setAns(initAns(phase.activities[i + 1])); setFb(null); setPassed(false); setRevealed(false); setFails(0); setHintsUsed(0); setShown(0); setOut(''); setTrace([]); lastWrong.current = ''; return; }
     const total = hintsTotal.current + revealsTotal.current;
     const nextSt = completePhase(st, phase.id, { stumbles, hints: total, assessment: phase.assessment }, new Date());
     persist(nextSt);
@@ -111,7 +120,7 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
       {a.kind === 'fill' && <input aria-label="Sua resposta" disabled={passed} value={String(ans)} autoCapitalize="off" autoCorrect="off" spellCheck={false} onChange={(e) => setAns(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && verify()} />}
       {a.kind === 'predict' && <><pre>{a.code}</pre><textarea aria-label="Saída prevista" rows={3} disabled={passed} value={String(ans)} spellCheck={false} onChange={(e) => setAns(e.target.value)} /></>}
       {a.kind === 'py' && <><textarea aria-label="Seu código Python" rows={8} disabled={passed} value={String(ans) || a.starter || ''} spellCheck={false} onChange={(e) => setAns(e.target.value)} />
-        <button disabled={passed} onClick={() => { const code = String(ans) || a.starter || ''; const r = runPython(a.cases[0].setup + '\n' + code + '\n' + (a.cases[0].tail ?? '')); setOut(r.ok ? r.output || '(sem saída)' : `${r.error!.kind}${r.error!.line ? ` na linha ${r.error!.line}` : ''}: ${r.error!.message}`); }}>Rodar no simulador</button>{out && <pre aria-label="Saída">{out}</pre>}</>}
+        <button disabled={passed} onClick={() => { const code = String(ans) || a.starter || ''; const r = runPython(a.cases[0].setup + '\n' + code + '\n' + (a.cases[0].tail ?? ''), { trace: true }); setTrace(r.trace ?? []); setOut(r.ok ? r.output || '(sem saída)' : `${r.error!.kind}${r.error!.line ? ` na linha ${r.error!.line}` : ''}: ${r.error!.message}`); }}>Rodar no simulador</button>{out && <pre aria-label="Saída">{out}</pre>}{trace.length > 0 && <TraceTable rows={trace} />}</>}
       {a.kind === 'sql' && <><textarea aria-label="Sua consulta SQL" rows={6} disabled={passed} value={String(ans)} spellCheck={false} autoCapitalize="off" onChange={(e) => setAns(e.target.value)} />
         <button disabled={passed || busy} onClick={async () => { try { const unsafe = guardSql(String(ans)); if (unsafe) { setOut(unsafe); return; } const r = runQuery(await loadSql(), sqlSetup(a.schema, a.bases.main), String(ans)); setOut(r.ok ? [r.result.columns.join(' | '), ...r.result.rows.map((x) => x.map((v) => v ?? 'NULL').join(' | '))].join('\n') : r.error); } catch { setOut('Não consegui carregar o motor de SQL. Tente de novo.'); } }}>Executar</button>{out && <pre aria-label="Resultado">{out}</pre>}</>}
       {a.kind === 'excel' && <p>Esta atividade é jogada no <Link to="/excel">laboratório de Excel</Link>.</p>}
