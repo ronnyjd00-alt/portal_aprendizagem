@@ -1,0 +1,1 @@
+Trilha do Saber (nome provisório). Portal de prática guiada para iniciantes. Objetivo inicial: jogar sem cadastro, resolver um problema novo com autonomia e voltar. Priorizar celulares modestos, baixo custo, conteúdo verificável e aquisição sem depender da imagem do fundador.

@@ -1,0 +1,1 @@
+Registro inicial consolidado por Codex. claude/catalogo-pedagogico-v1 7b93ccd integrado em 9eecb07. Catálogo e exercícios em /aprender. Próxima base origin/main. Priorizar transferência e feedback. Ver memoria/ROADMAP.md.

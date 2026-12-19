@@ -1,0 +1,6 @@
+# Portal • protocolo de continuidade
+1. Faça git fetch origin. Leia memoria/ESTADO-ATUAL.md e handoffs/<agente>/atual.md. Compare git log e git diff --stat desde o SHA indicado. Para trabalhos simultâneos, consulte também o último registro da branch remota do outro agente com git show. Confira a data e o SHA antes de confiar num relato.
+2. Consulte memoria/RESPONSABILIDADES.md e apenas a seção necessária dos demais arquivos. A fonte da verdade é o código testado. Não releia conversas, refaça inventários ou recrie entregas aprovadas sem evidência de regressão.
+3. Nova rodada parte de origin/main atualizado em branch e worktree próprios. Retomada usa a própria branch. Preserve edições locais e progresso dos alunos. Sem segredos, dados pessoais ou arquivos de ambiente no Git.
+4. Em cada marco registre em handoffs/<agente>/atual.md (até 40 linhas) branch, SHA de código, concluído, em andamento, rotas, evidência, limitações e próximo passo. Commit de código antes do registro. Commit seletivo e push da própria branch. Não edite o registro alheio.
+5. Testes focados no desenvolvimento, suíte e build na entrega. Só repita com mudança ou diagnóstico. Diferencie implementado, integrado na main e publicado com verificação real. Codex consolida a memória após integração. Ver memoria/PUBLICACAO.md.

@@ -1,0 +1,3 @@
+Endereço principal https://ronnyjd00-alt.github.io/portal_aprendizagem/#/aprender
+Aquisição https://ronnyjd00-alt.github.io/portal_aprendizagem/#/experimentar
+GitHub Actions publica main com npm ci, testes e build. O nome do workflow Publicar no GitHub Pages determina a base Vite e HashRouter. Não renomear sem ajustar vite.config.ts. Em produção raiz usa BrowserRouter. Deploy 50548159089 do código 9eecb07 verificado em Chromium 360x800, seis mapas e 81 fases no catálogo. Atualizações posteriores consultar Actions e testar rota real. Cloudflare secundária ainda retornava Hello world, não divulgar sem validar.

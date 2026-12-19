@@ -1,0 +1,1 @@
+Verificar retomada unificada na home, retomada de fases SQL após recarregar, traduções e áudio de idiomas. Branch histórica claude/project-thread-mw8t8i contém protótipo 3D anterior à arquitetura atual. Não substituir o portal por ele. Comparar ativos individuais antes de reutilizar.

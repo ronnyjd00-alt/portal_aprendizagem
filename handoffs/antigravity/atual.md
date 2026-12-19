@@ -1,0 +1,1 @@
+Registro inicial consolidado por Codex. antigravity/experiencia-mundos-v1 6332f37 integrado em 9eecb07. Mapas /mundo/:trackId ligados ao catálogo por Codex. Próxima base origin/main. Priorizar jornada e cenas por mundo. Ver memoria/ROADMAP.md.

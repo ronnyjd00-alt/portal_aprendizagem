@@ -1,0 +1,1 @@
+1. Claude entrega casos inéditos que comprovem transferência, feedback e recuperação após erro. 2. Antigravity entrega jornada visual coerente da aquisição ao retorno e mundos com arte própria. 3. Codex testa o fluxo integrado e mede o funil da primeira missão antes de ampliar aquisição.

@@ -1,0 +1,1 @@
+Claude assume conteúdos, avaliadores, exercícios e testes pedagógicos. Antigravity assume interface, acessibilidade, mapas, tema e desempenho visual. Codex assume contratos compartilhados, rotas, integração, deploy e consolidação. Combine mudanças de tipos compartilhados por handoff. Não alterar simultaneamente App.tsx, catálogo ou dependências.

@@ -1,0 +1,1 @@
+main 9eecb07. Integração de mapas, catálogo, navegação, Excel e publicação. 565 testes locais passaram. Ver memoria/PUBLICACAO.md. Próximo passo após entregas: validar jornada completa em navegador novo e com progresso existente. Último código c51486b com links de fase e ajuste de localização. Build raiz e 565 testes passaram.

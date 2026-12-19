@@ -1,0 +1,1 @@
+Progresso local. Preservar IDs, migrações e acessibilidade. buildCatalog é a fonte de fases dos mapas leves. Manter mapa SQL 3D opcional e lista leve. Python e Power BI são simuladores. Preço, marca e domínio ainda não fechados. Não prometer assinatura ou certificado.
