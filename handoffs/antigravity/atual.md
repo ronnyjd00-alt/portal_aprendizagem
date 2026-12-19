@@ -1,31 +1,37 @@
-# Antigravity · Estado atual (`antigravity/jornada-visual-v3`)
+# Antigravity · Estado atual (`antigravity/retomada-e-pratica-v4`)
 
-- **Base:** `origin/main` @ `dee944e`
-- **Branch:** `antigravity/jornada-visual-v3`
-- **SHA de código:** `63cf054ce18156ddb08bbe87f3aca900869688b7`
-- **PR compare (para `main`):** https://github.com/ronnyjd00-alt/portal_aprendizagem/compare/main...antigravity/jornada-visual-v3
+- **Base:** `origin/main` @ `920775e`
+- **Branch:** `antigravity/retomada-e-pratica-v4`
+- **SHA de código:** `443deeddb2f5646414a954340998d51d5f669367`
+- **PR compare (para `main`):** https://github.com/ronnyjd00-alt/portal_aprendizagem/compare/main...antigravity/retomada-e-pratica-v4
 
 ## Concluído
-- **`/experimentar` (`src/Launch.tsx`, `src/launch.css`):** hero focado em `360×800`, CTA dominante para `/desafio`, acesso secundário a `/aprender`, prévia interativa `INNER JOIN` × `LEFT JOIN` (sem gravar progresso), 6 trilhas sem contagens fixas, Python/Power BI marcados como simulação, analytics com guarda `StrictMode`.
-- **`/aprender` (`src/features/learn/LearnHub.tsx`, `learn.css`):** galeria de 6 cenas ilustradas em SVG inline consumindo `buildCatalog()` (`0/81` real), progresso por trilha, CTA direto para próxima fase, `Abrir mapa`, divulgação progressiva (`Ver fases`, estimativa, `Fontes`) e avisos honestos de simulação.
-- **Mapas e arte (`src/features/worlds/WorldArtwork.tsx`, `TrackWorldPage.tsx`):** silhuetas distintas (ponte/lupa em SQL, caixas/grade em Excel, estufas/engrenagens/circuitos em Python, constelações/barras em Power BI, estação/livraria em Inglês, arcos/trilho em Espanhol), marco de início e fim, e pré-requisito `lockedBy` exibido em fases bloqueadas.
-- **Intacto:** `App.tsx`, `catalog.ts`, `store.ts`, `LearnPlayer`, missões, motores, `main`, workflows e `memoria/**`.
+- **Retomada (`src/features/journey/recommend.ts`, `tests/journey.test.ts`):** camada pura com marcador mínimo `portal.journey.choice.v1` (só `trackId`/`worldId`/`phaseId`/`ts`, nunca respostas/SQL/nomes). Prioriza escolha recente válida, avança à próxima fase da mesma trilha após conclusão, oferece revisão ao finalizar trilha, trata JSON quebrado/storage ausente/URL externa e diferencia `assisted` ("Praticar com mais autonomia") de dominada ("Revisar algo já dominado").
+- **`/desafio` (`src/Demo.tsx`):** guarda anti-duplicação (`inFlightRef` + `answeredRef`), síntese final ("O que você praticou", sem confundir `NULL` com zero), importação **lazy** de `buildCatalog()` apenas ao concluir a 2ª missão para apontar à fase real de SQL liberada + link secundário para `/aprender`.
+- **Mapas (`src/features/worlds/TrackWorldPage.tsx`):** adaptador mínimo chamando `saveLastChoice()` ao abrir fase real (2 linhas).
+- **`/inicio` (`src/features/home/Home.tsx`, `home.css`):** dois estados reais distintos — primeiro acesso com escolha por objetivo (4 cards sem questionário extra) e retorno priorizando a trilha real do aluno (com `WorldArtwork`, Rubi, progresso real, botão grande e chips de troca rápida para as 6 trilhas). Atualiza ao voltar/foco sem polling.
+- **`/praticar` (`src/features/home/PracticePage.tsx`):** até 3 cartões de revisão reais (`p.review`) diferenciando apoio × domínio ou retomada segura sem bloquear progresso.
+- **Intacto:** `App.tsx`, `src/features/learn/**`, `src/features/excel/**`, `src/content/**`, `src/engine/**`, `src/lab/**`, `map3d`, `package.json`, CI e `memoria/**`.
 
 ## Rotas verificadas
-- `/experimentar`, `/aprender`, `/mundo/sql?mundo=2`, `/mundo/python`, `/desafio` (fluxo preservado).
+- `/desafio`, `/inicio` (primeiro acesso + retorno Excel com fixture), `/praticar`, `/mundo/:trackId` (registro de escolha).
 
 ## Evidências
-- **Vitest:** `33/33` arquivos (`learn-player.test.tsx` `3/3` após ajustar `STATUS_TEXT` minúsculo; demais `562/562` verdes na rodada `npm test` anterior).
-- **Build & Bundle:** `tsc --noEmit && vite build` verde (`1252` módulos); `check-bundle.mjs` **`494.3 KB raw | 163.5 KB gzip`** (limite `200 KB`); build `--base=/portal_aprendizagem/` verde (`1.60s`).
-- **Chunks lazy:** `Launch` `5.93 kB` / `2.29 kB` gzip (`0` carga de `catalog`, `sql-wasm`, `SqlMap3DPage`, `.glb` ou `three`); `LearnHub` `3.89 kB` / `1.54 kB` gzip; `WorldArtwork` `7.56 kB` / `2.57 kB` gzip; `TrackWorldPage` `8.58 kB` / `3.38 kB` gzip.
-- **Chrome headless (emulação, não aparelho físico):** `/experimentar` frio em `12` reqs (`295.49 KB`, `heavyAssetCount: 0`, toggle `INNER`/`LEFT` validado); `0` erros console/JS, `0` overflow X, `0` botões `< 44px`, `0` `<canvas>` em `320×568`, `360×800`, `390×844`, `800×360` e `1366×768`.
-- **Capturas (4 PNGs):** `handoffs/antigravity/capturas/v3-{experimentar-360x800,aprender-390x844,aprender-1366x768,python-800x360}.png`.
+- **Vitest:** `34/34` arquivos, **`571/571` testes PASS** (incluindo `tests/journey.test.ts` `6/6`).
+- **Build & Bundle:** `tsc --noEmit && vite build` verde (`1253` módulos); `check-bundle.mjs` **`494.3 KB raw | 163.5 KB gzip`** (limite `200 KB`).
+- **Chunks:** `recommend` `4.87 kB` / `1.85 kB` gzip; `Demo` `10.65 kB` / `4.16 kB` gzip; `Home` `8.66 kB` / `3.20 kB` gzip; `PracticePage` `3.07 kB` / `1.28 kB` gzip.
+- **Chrome headless (emulação, não aparelho físico):**
+  - `/desafio` frio: `14` reqs, `315.76 KB`, **`0`** cargas pesadas (`catalog`, `sql-wasm`, `SqlMap3DPage`, `.glb`, `three`).
+  - Fluxo A (`/desafio` erro → acerto → biblioteca → conclusão): `hasSummary: true`, `ctaHref: "/trilha/sql/mapa?mundo=1&fase=sql-w1-p01"`, `hasCatalogLink: true`.
+  - Fluxo B (`/inicio` novo, fixture): `hasGoalHeading: true`, `4` cards de objetivo, `overflowX: 0`.
+  - Fluxo C (`/inicio` retorno Excel, fixture `x1-total`): `prioritizesExcel: true`, próxima fase `Média dos dias abertos`, `6` chips rápidos, `overflowX: 0`.
+  - `320×568`, `360×800`, `390×844`, `800×360`, `1366×768`: `0` overflow X, `0` erros console/JS.
+- **Capturas (4 PNGs):** `handoffs/antigravity/capturas/v4-{desafio-conclusao-390x844,home-objetivo-360x800,home-retomada-excel-390x844,home-retomada-1366x768}.png`.
 
 ## Limitações
-- Testes de tela apenas em Chrome headless emulado (não aparelho físico Android/iOS).
-- `Home.tsx`, `TrackGrid.tsx` e `Demo.tsx` não foram reescritos nesta rodada para economizar escopo e preservar o que já estava validado na `main`.
-- Em `LearnHub` desktop, os avisos longos `role="note"` das simulações aumentam a altura dos cards de Excel/Python em relação ao de SQL (preservado para transparência e teste).
-- Não publicado (apenas branch remota `antigravity/jornada-visual-v3`).
+- Testes em Chrome headless emulado (não aparelho físico Android/iOS).
+- Retorno de `/inicio` com Excel e perfil novo validados com fixtures locais de `localStorage` (sem alterar progresso real).
+- Não publicado (apenas branch remota `antigravity/retomada-e-pratica-v4`). Possível conflito mínimo só se Claude editar `TrackWorldPage.tsx` (2 linhas adicionadas).
 
 ## Próximo passo
-- Codex revisar e integrar `antigravity/jornada-visual-v3` na `main`; opcionalmente alinhar altura dos cards de simulação em `LearnHub` e testar em celular físico.
+- Codex revisar e integrar `antigravity/retomada-e-pratica-v4` na `main`.
