@@ -13,7 +13,7 @@ describe('catálogo', () => {
     const c = cat();
     expect(c.map((t) => t.id)).toEqual(['sql', 'excel', 'python', 'powerbi', 'english', 'spanish']);
     for (const t of c) expect(t.total, t.id).toBeGreaterThanOrEqual(8);
-    expect(c.find((t) => t.id === 'excel')!.total).toBe(16);
+    expect(c.find((t) => t.id === 'excel')!.total).toBe(19);
     expect(c.find((t) => t.id === 'python')!.total).toBe(12);
     expect(c.find((t) => t.id === 'sql')!.total).toBe(21 + 10);
   });
