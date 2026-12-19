@@ -14,3 +14,35 @@
 .ln-badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid #8886}.ln-locked{opacity:.65}
 @media (prefers-reduced-motion:reduce){.ln *{transition:none!important;animation:none!important}}
 .ln-task{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.ln-task div{border:1px solid #8886;border-radius:8px;padding:4px 10px}.ln-task dt{font-size:12px;opacity:.8}.ln-task dd{margin:0;font-weight:700}.ln-log{padding-left:18px}.ln blockquote{border-left:4px solid #3DD6C6;margin:8px 0;padding:4px 12px}.ln-choices{list-style:none;padding:0}.ln-choices li{margin:6px 0}.ln-choices button{width:100%;text-align:left}
+
+/* Galeria de 6 mundos em /aprender */
+.lnh-page{max-width:1180px;padding:20px 16px 40px}
+.lnh-header{margin-bottom:20px;display:grid;gap:8px}
+.lnh-header-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.lnh-back{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.lnh-overall{font-size:.82rem;font-weight:800;padding:4px 12px;border-radius:999px;background:rgba(12,143,131,.14);color:var(--accent,#0c8f83)}
+.lnh-header h1{margin:0;font-family:var(--font-title,'Outfit',system-ui,sans-serif);font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.08}
+.lnh-sub{margin:0;color:var(--text-2,#465d68);max-width:62ch}
+.lnh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.lnh-card{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--surface,#fff);border:1px solid var(--border,rgba(18,55,73,.14));box-shadow:0 8px 24px rgba(15,32,42,.08)}
+.lnh-scene{position:relative;display:block;height:148px;overflow:hidden;text-decoration:none}
+.lnh-scene-badge{position:absolute;left:10px;bottom:10px;padding:3px 10px;border-radius:999px;background:rgba(10,20,34,.82);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.02em}
+.lnh-scene-sim{position:absolute;right:10px;top:10px;padding:3px 9px;border-radius:999px;background:#ffb547;color:#1a2832;font-size:.68rem;font-weight:800}
+.lnh-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.lnh-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.lnh-title-row h2{margin:0;font-family:var(--font-title,'Outfit',system-ui,sans-serif);font-size:1.3rem}
+.lnh-count{font-size:.82rem;font-weight:800;color:var(--text-2,#465d68);white-space:nowrap}
+.lnh-goal{margin:0;font-size:.9rem;line-height:1.4;color:var(--text-2,#465d68)}
+.lnh-progress{height:8px;border-radius:999px;background:rgba(128,128,128,.2);overflow:hidden}
+.lnh-progress>span{display:block;height:100%;border-radius:999px}
+.lnh-sim-note{margin:0;font-size:.78rem;padding:6px 10px;border-radius:10px;border:1px dashed #d98a12;background:rgba(255,181,71,.12)}
+.lnh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.lnh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--border,rgba(18,55,73,.18));background:var(--surface,#fff);color:var(--text,#132934);font-weight:800;font-size:.86rem;text-decoration:none}
+.lnh-btn-primary{background:var(--primary,#ffbd54);color:#1a2832;border-color:transparent;flex:1}
+.lnh-details{border-top:1px solid var(--border,rgba(18,55,73,.12));padding-top:8px}
+.lnh-details>summary{cursor:pointer;font-weight:800;font-size:.84rem;min-height:36px;display:flex;align-items:center}
+.lnh-worlds{display:grid;gap:10px;margin-top:8px}
+.lnh-world-block ul{list-style:none;margin:6px 0 0;padding:0}
+.lnh-estimate{font-size:.78rem;color:var(--text-2,#465d68);margin:4px 0}
+.lnh-sources ul{margin:6px 0 0;padding-left:18px;font-size:.8rem}
+@media(max-width:360px){.lnh-actions .lnh-btn{width:100%}}
