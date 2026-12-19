@@ -101,8 +101,8 @@ describe('personas (fluxo adaptativo)', () => {
   it('SQL: sessão completa do caminho curto em ordem', () => {
     let st = emptyState();
     for (const { p } of learnPhases().filter((x) => x.t.id === 'sql')) st = play(st, p, {});
-    expect(Object.keys(st.phases)).toHaveLength(8);
-    expect(st.phases['sq-8'].level).toBe('transfer');
+    expect(Object.keys(st.phases)).toHaveLength(10);
+    expect(st.phases['sq-8'].level).toBe('transfer'); expect(st.phases['sq-10'].level).toBe('transfer');
   });
   it('trilhas de idioma, Power BI: sessão completa', () => {
     let st = emptyState();

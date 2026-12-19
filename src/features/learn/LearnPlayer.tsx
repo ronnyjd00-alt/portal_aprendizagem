@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { loadSql } from '../../engine/sql';
 import { runQuery } from '../../engine/sqlCore';
-import { gradeActivity, gradeSql, sqlSetup, type Answer, type Grade } from './grade';
+import { gradeActivity, gradeSql, guardSql, sqlSetup, type Answer, type Grade } from './grade';
 import { runPython } from './pyinterp';
 import { findPhase, buildCatalog } from './catalog';
 import { completePhase, loadState, masteryOf, recordAnswer, saveState, type LearnState } from './store';
@@ -113,7 +113,7 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
       {a.kind === 'py' && <><textarea aria-label="Seu código Python" rows={8} disabled={passed} value={String(ans) || a.starter || ''} spellCheck={false} onChange={(e) => setAns(e.target.value)} />
         <button disabled={passed} onClick={() => { const code = String(ans) || a.starter || ''; const r = runPython(a.cases[0].setup + '\n' + code + '\n' + (a.cases[0].tail ?? '')); setOut(r.ok ? r.output || '(sem saída)' : `${r.error!.kind}${r.error!.line ? ` na linha ${r.error!.line}` : ''}: ${r.error!.message}`); }}>Rodar no simulador</button>{out && <pre aria-label="Saída">{out}</pre>}</>}
       {a.kind === 'sql' && <><textarea aria-label="Sua consulta SQL" rows={6} disabled={passed} value={String(ans)} spellCheck={false} autoCapitalize="off" onChange={(e) => setAns(e.target.value)} />
-        <button disabled={passed || busy} onClick={async () => { try { const r = runQuery(await loadSql(), sqlSetup(a.schema, a.bases.main), String(ans)); setOut(r.ok ? [r.result.columns.join(' | '), ...r.result.rows.map((x) => x.map((v) => v ?? 'NULL').join(' | '))].join('\n') : r.error); } catch { setOut('Não consegui carregar o motor de SQL. Tente de novo.'); } }}>Executar</button>{out && <pre aria-label="Resultado">{out}</pre>}</>}
+        <button disabled={passed || busy} onClick={async () => { try { const unsafe = guardSql(String(ans)); if (unsafe) { setOut(unsafe); return; } const r = runQuery(await loadSql(), sqlSetup(a.schema, a.bases.main), String(ans)); setOut(r.ok ? [r.result.columns.join(' | '), ...r.result.rows.map((x) => x.map((v) => v ?? 'NULL').join(' | '))].join('\n') : r.error); } catch { setOut('Não consegui carregar o motor de SQL. Tente de novo.'); } }}>Executar</button>{out && <pre aria-label="Resultado">{out}</pre>}</>}
       {a.kind === 'excel' && <p>Esta atividade é jogada no <Link to="/excel">laboratório de Excel</Link>.</p>}
       <div className="ln-actions">
         {!passed && a.kind !== 'excel' && <button className="ln-primary" disabled={busy} onClick={verify}>Verificar</button>}

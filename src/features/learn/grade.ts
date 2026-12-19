@@ -75,9 +75,17 @@ export function sqlSetup(schema: string, data: SqlData, reversed = false): strin
   return s;
 }
 
+/** Limite de execução: o motor roda no navegador e não pode ser interrompido, então recusamos o que explode memória ou tempo. */
+const UNSAFE = /\b(recursive|zeroblob|randomblob|load_extension|pragma|attach)\b/i;
+export function guardSql(query: string): string | undefined {
+  if (UNSAFE.test(query.replace(/'(?:[^']|'')*'/g, "''"))) return 'Esta consulta usa um recurso que não é aceito aqui (WITH RECURSIVE, PRAGMA, ATTACH, ZEROBLOB, RANDOMBLOB) porque poderia travar o navegador. Escreva a consulta sem ele.';
+}
+
 /** Corrige SQL nas 3 bases (main visível, hidden e extra de teste). Para na primeira base que reprova. */
 export function gradeSql(SQL: SqlJsStatic, a: Extract<Activity, { kind: 'sql' }>, query: string): Grade & { basesPassed: string[]; rows?: DTable } {
   const concept = a.concept, passed: string[] = [];
+  const unsafe = guardSql(query);
+  if (unsafe) return { ok: false, message: unsafe, concept, basesPassed: passed };
   if (!/^\s*(select|with)\b/i.test(query) || query.trim().replace(/;\s*$/, '').includes(';')) return { ok: false, message: 'Escreva uma única consulta SELECT ou WITH.', concept, basesPassed: passed };
   for (const name of ['main', 'hidden', 'extra'] as const) {
     const setup = sqlSetup(a.schema, a.bases[name]);

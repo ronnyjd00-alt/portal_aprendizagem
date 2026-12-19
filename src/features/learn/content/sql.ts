@@ -1,5 +1,6 @@
 import type { Activity, PhaseDef, SqlData, TrackDef } from '../types';
 import { choice } from './h';
+import { sqlCases } from './sqlCases';
 
 const SQLITE = 'https://www.sqlite.org/lang_select.html';
 const SCHEMA = 'CREATE TABLE clientes (id INTEGER, nome TEXT, cidade TEXT);\nCREATE TABLE pedidos (id INTEGER, cliente_id INTEGER, valor REAL, status TEXT);';
@@ -122,5 +123,5 @@ export const sqlPath: TrackDef = {
     { title: 'PostgreSQL: consultas de tabelas (JOIN)', url: 'https://www.postgresql.org/docs/current/queries-table-expressions.html' },
   ],
   route: '/trilha/sql/mapa',
-  worlds: [{ id: 'sql-w3', title: 'Caminho curto · Consultas na prática', description: 'Do filtro ao desafio final, com tabelas visíveis e dados diferentes na correção.', phases }],
+  worlds: [{ id: 'sql-w3', title: 'Caminho curto · Consultas na prática', description: 'Do filtro ao desafio final e a dois casos de investigação, com tabelas visíveis e dados diferentes na correção.', phases: [...phases, ...sqlCases] }],
 };
