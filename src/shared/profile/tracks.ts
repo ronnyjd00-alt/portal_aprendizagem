@@ -20,7 +20,7 @@ export interface TrackInfo {
 export const TRACKS: TrackInfo[] = [
   { id: 'sql', kind: 'tech', code: 'SQL', color: 'var(--accent)', ready: true, world1Levels: 12 },
   { id: 'python', kind: 'tech', code: 'Py', color: 'var(--primary)', ready: false, world1Levels: 10 },
-  { id: 'excel', kind: 'tech', code: 'XL', color: 'var(--success)', ready: false, world1Levels: 10 },
+  { id: 'excel', kind: 'tech', code: 'XL', color: 'var(--success)', ready: true, world1Levels: 5 },
   { id: 'powerbi', kind: 'tech', code: 'BI', color: 'var(--xp)', ready: false, world1Levels: 8 },
   { id: 'english', kind: 'language', code: 'EN', color: 'var(--streak)', teaches: 'en', ready: false, world1Levels: 10 },
   { id: 'spanish', kind: 'language', code: 'ES', color: 'var(--error)', teaches: 'es', ready: false, world1Levels: 10 },

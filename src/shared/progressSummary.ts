@@ -1,3 +1,4 @@
+import { loadProgress as loadExcelProgress } from '../features/excel/progress';
 import { getWorld1, getWorld2 } from '../content/sql/w1';
 import type { ContentLang } from '../content/sql/w1/i18n';
 import { addDays, dueReviews, today, type Progress } from '../engine/progress';
@@ -15,6 +16,11 @@ export interface TrackProgress {
 
 export function trackProgress(id: TrackId, p: Progress, lang: ContentLang = 'pt'): TrackProgress {
   const info = trackById(id);
+  if (id === 'excel') {
+    const excelProgress = loadExcelProgress();
+    const ids = ['x1-total', 'x2-media', 'x3-se', 'x4-absoluta', 'x5-transferencia'];
+    return { id, ready: true, done: ids.filter(id => !!excelProgress[id]).length, total: ids.length };
+  }
   if (id !== 'sql') return { id, ready: info.ready, done: 0, total: info.world1Levels };
   const levels = [...getWorld1(lang).levels, ...getWorld2(lang).levels].filter((l) => l.lesson);
   const done = levels.filter((l) => (p.stars[l.lesson!.id] ?? 0) > 0).length;

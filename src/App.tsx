@@ -1,8 +1,9 @@
 import { lazy, Suspense, type ComponentType, type ReactElement } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useProfile } from './shared/profile';
 import { OnboardingPlaceholder } from './features/home/OnboardingPlaceholder';
 
+const ExcelLab = lazy(() => import('./features/excel/ExcelLab').then(m => ({ default: m.ExcelLab })));
 const Launch = lazy(() => import('./Launch'));
 const Lab = lazy(() => import('./lab/Lab'));
 const LabBiomeRoute = lazy(() => import('./features/biomas/LabBiomeRoute').then((m) => ({ default: m.LabBiomeRoute })));
@@ -36,6 +37,9 @@ export default function App() {
     <Suspense fallback={<div className="ui-root" />}>
       <Routes>
         <Route path="/experimentar" element={<Launch />} />
+        <Route path="/excel" element={<div><nav style={{maxWidth:720,margin:"0 auto",padding:"12px 16px"}}><Link to="/inicio">← Portal</Link> · <Link to="/experimentar">Página gratuita</Link></nav><ExcelLab /></div>} />
+        <Route path="/trilha/excel" element={<Navigate to="/excel" replace />} />
+        <Route path="/trilha/excel/mapa" element={<Navigate to="/excel" replace />} />
         <Route path="/laboratorio" element={<Lab />} />
         <Route path="/laboratorio/mapa" element={<LabBiomeRoute />} />
         <Route path="/desafio" element={<Demo />} />
