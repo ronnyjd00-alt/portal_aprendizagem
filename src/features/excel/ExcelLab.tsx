@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { colName, evaluateCell, type Sheet } from './engine';
 import { MISSIONS, applyFormula, checkFormula, show, type Check } from './missions';
 import { MISSIONS2 } from './missions2';
+import { MISSIONS3 } from './missions3';
 import { levelFor, loadProgress, record, saveProgress, type Level } from './progress';
 import './excel.css';
 
@@ -12,25 +13,27 @@ export const WORLD2_REQUIRES = 'x3-se';
 export const WORLDS = [
   { id: 1, name: 'Mundo 1 · Fórmulas básicas', missions: MISSIONS },
   { id: 2, name: 'Mundo 2 · Contar, somar e buscar', missions: MISSIONS2 },
+  { id: 3, name: 'Mundo 3 · Contas do dia a dia', missions: MISSIONS3 },
 ] as const;
 
-/** Laboratório de Excel (Mundos 1 e 2). Independente de rota: o Codex monta <ExcelLab /> onde quiser. */
+/** Laboratório de Excel (Mundos 1 a 3). Independente de rota: o Codex monta <ExcelLab /> onde quiser. */
 export function ExcelLab({ onComplete }: { onComplete?: (missionId: string, level: Level) => void }) {
   const [progress, setProgress] = useState(() => loadProgress());
   const world2Open = !!progress[WORLD2_REQUIRES];
+  const openIds: number[] = world2Open ? [1, 2, 3] : [1];
   const firstOpen = (w: (typeof WORLDS)[number]) => Math.max(0, w.missions.findIndex((x) => !progress[x.id]));
-  const [worldId, setWorldId] = useState<1 | 2>(() => (WORLDS[0].missions.every((x) => progress[x.id]) && loadProgress()[WORLD2_REQUIRES] ? 2 : 1));
+  const [worldId, setWorldId] = useState<1 | 2 | 3>(() => (WORLDS[0].missions.every((x) => progress[x.id]) && loadProgress()[WORLD2_REQUIRES] ? 2 : 1));
   const world = WORLDS[worldId - 1];
-  const [idxs, setIdxs] = useState<[number, number]>(() => [firstOpen(WORLDS[0]), firstOpen(WORLDS[1])]);
+  const [idxs, setIdxs] = useState<number[]>(() => WORLDS.map(firstOpen));
   const idx = idxs[worldId - 1];
-  const setIdx = (f: (i: number) => number) => setIdxs((p) => (worldId === 1 ? [f(p[0]), p[1]] : [p[0], f(p[1])]));
+  const setIdx = (f: (i: number) => number) => setIdxs((p) => p.map((v, k) => (k === worldId - 1 ? f(v) : v)));
   const m = world.missions[idx];
   const doneIn = (w: (typeof WORLDS)[number]) => w.missions.filter((x) => progress[x.id]).length;
   const unlocked = (i: number) => i === 0 || !!progress[world.missions[i - 1].id];
   return <main className="xl">
     <h1>Excel</h1>
     <div className="xl-worlds" role="tablist" aria-label="Mundos">{WORLDS.map((w) => {
-      const open = w.id === 1 || world2Open;
+      const open = openIds.includes(w.id);
       return <button key={w.id} role="tab" aria-selected={w.id === worldId} disabled={!open} onClick={() => setWorldId(w.id)}>
         {w.name}<small> · {doneIn(w)}/{w.missions.length}{open ? '' : ' · conclua a missão 3 do Mundo 1 para abrir'}</small></button>;
     })}</div>
@@ -41,11 +44,13 @@ export function ExcelLab({ onComplete }: { onComplete?: (missionId: string, leve
       onPass={(l) => { const p = record(progress, m.id, l); setProgress(p); saveProgress(p); onComplete?.(m.id, l); }}
       next={() => setIdx((i) => Math.min(i + 1, world.missions.length - 1))} />
     <details><summary>O que este laboratório aceita</summary>
-      <p>Mundo 1: SOMA (SUM), MÉDIA (AVERAGE) e SE (IF). Mundo 2: CONT.SE (COUNTIF), SOMASE (SUMIF), SOMASES (SUMIFS), PROCV (VLOOKUP) e SEERRO (IFERROR). Operadores: + − × ÷ % &amp;, e comparações = &lt;&gt; &lt; &gt; &lt;= &gt;=. Referências A1, $A$1 e intervalos A1:B5; texto entre aspas. Critérios aceitam operadores (&quot;&gt;=100&quot;) e coringas ? e *.</p>
+      <p>Mundo 1: SOMA (SUM), MÉDIA (AVERAGE) e SE (IF). Mundo 2: CONT.SE (COUNTIF), SOMASE (SUMIF), SOMASES (SUMIFS), PROCV (VLOOKUP) e SEERRO (IFERROR). Mundo 3: porcentagem, parênteses, divisão por zero e SE em contas. Operadores: + − × ÷ % &amp;, e comparações = &lt;&gt; &lt; &gt; &lt;= &gt;=. Referências A1, $A$1 e intervalos A1:B5; texto entre aspas. Critérios aceitam operadores (&quot;&gt;=100&quot;) e coringas ? e *.</p>
       <p>Em português o separador é “;” e a vírgula é decimal (<code>=SE(A1&gt;=1,5;"s";"n")</code>). Em inglês o separador é “,” e o decimal é “.”. Se a fórmula tiver “;”, valem as regras em português. Os nomes das funções aceitam os dois idiomas.</p>
       <p>Fora deste laboratório: outras funções, matrizes, formatação de célula e datas. O PROCV aproximado supõe a primeira coluna em ordem crescente. Isto não substitui o Excel.</p></details>
   </main>;
 }
+
+export function ExcelMissionTask(props: Parameters<typeof Task>[0]) { return <Task {...props} />; }
 
 function Task({ m, done, last, worldName, onPass, next }: { m: (typeof MISSIONS)[number]; done?: Level; last: boolean; worldName: string; onPass: (l: Level) => void; next: () => void }) {
   const [formula, setFormula] = useState('');
