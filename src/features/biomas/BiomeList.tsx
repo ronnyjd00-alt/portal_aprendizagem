@@ -1,74 +1,102 @@
 import { RubiMarkerSvg } from './BiomeArtwork';
-import { BIOME_META } from './layout';
-import type { BiomeId, BiomePhase } from './types';
+import { BIOMAS_COPY } from './i18n';
+import type { BiomeId, BiomeLocale, BiomePhase, BiomePhaseState } from './types';
 import styles from './BiomeMap.module.css';
 
 interface BiomeListProps {
   biome: BiomeId;
   phases: readonly BiomePhase[];
   currentId: string | null;
+  locale?: BiomeLocale;
+  cardRefs?: React.MutableRefObject<(HTMLButtonElement | null)[]>;
   onSelect: (phase: BiomePhase, index: number) => void;
 }
 
-export function BiomeList({ biome, phases, currentId, onSelect }: BiomeListProps) {
-  const meta = BIOME_META[biome];
+function resolveState(phase: BiomePhase, currentId: string | null): BiomePhaseState {
+  if (phase.state === 'locked') return 'locked';
+  if (phase.id === currentId || phase.state === 'current') return 'current';
+  return phase.state;
+}
+
+export function BiomeList({ biome, phases, currentId, locale = 'pt', cardRefs, onSelect }: BiomeListProps) {
+  const copy = BIOMAS_COPY[locale];
+  const meta = copy.biomes[biome];
 
   return (
-    <section className={styles.listView} aria-label={`Lista 2D acessível de ${meta.title}`}>
+    <section className={styles.listView} aria-label={`${meta.title} — ${copy.listSuffix}`}>
       <div className={styles.listInner}>
         <div className={styles.listHead}>
-          <RubiMarkerSvg size={52} />
+          <RubiMarkerSvg size={50} />
           <div>
-            <h2>{meta.title} — Lista 2D</h2>
-            <p>Mesma progressão do mapa, sem depender de WebGL ou arrastar.</p>
+            <h2>
+              {meta.title} — {copy.listSuffix}
+            </h2>
+            <p>{copy.listIntro}</p>
           </div>
         </div>
 
         {phases.length === 0 ? (
-          <div className={styles.emptyState}>Nenhuma etapa disponível neste bioma.</div>
+          <div className={styles.emptyState}>{copy.emptyList}</div>
         ) : (
           phases.map((phase, idx) => {
-            const isCurrent = phase.id === currentId || phase.state === 'current';
-            const effectiveState = isCurrent && phase.state !== 'locked' ? 'current' : phase.state;
+            const effectiveState = resolveState(phase, currentId);
             const discClass =
               effectiveState === 'done'
                 ? styles.stateDone
                 : effectiveState === 'current'
                   ? styles.stateCurrent
-                  : styles.stateLocked;
+                  : effectiveState === 'available'
+                    ? styles.stateAvailable
+                    : styles.stateLocked;
             const cardClass =
               effectiveState === 'done'
                 ? styles.cardDone
                 : effectiveState === 'current'
                   ? styles.cardCurrent
-                  : styles.cardLocked;
+                  : effectiveState === 'available'
+                    ? styles.cardAvailable
+                    : styles.cardLocked;
+            const statusText = copy.states[effectiveState];
+            const ctaLabel =
+              effectiveState === 'done'
+                ? copy.reviewBtn
+                : effectiveState === 'locked'
+                  ? copy.lockedBtn
+                  : copy.openBtn;
 
             return (
               <div key={phase.id} className={`${styles.card} ${cardClass}`}>
                 <span className={`${styles.disc} ${discClass}`} aria-hidden="true">
-                  {effectiveState === 'done' ? '★' : effectiveState === 'locked' ? '🔒' : idx + 1}
+                  {effectiveState === 'done'
+                    ? '★'
+                    : effectiveState === 'locked'
+                      ? '🔒'
+                      : idx + 1}
                 </span>
                 <div className={styles.cardInfo}>
                   <strong>
                     {phase.boss ? '🏁 ' : ''}
                     {idx + 1}. {phase.title}
                   </strong>
-                  {(phase.subtitle || phase.badge) && (
-                    <small>
-                      {phase.subtitle}
-                      {phase.subtitle && phase.badge ? ' · ' : ''}
-                      {phase.badge}
-                    </small>
-                  )}
+                  {phase.subtitle && <small>{phase.subtitle}</small>}
+                  <div className={styles.cardTags}>
+                    <span className={styles.tagState}>{statusText}</span>
+                    {phase.badge && <span className={styles.tagState}>{phase.badge}</span>}
+                    {phase.reviewSuggested && <span className={styles.chipReview}>{copy.reviewBadge}</span>}
+                  </div>
                 </div>
                 <button
+                  ref={(el) => {
+                    if (cardRefs) cardRefs.current[idx] = el;
+                  }}
                   type="button"
                   className={`${styles.btn} ${effectiveState === 'current' ? styles.btnPrimary : ''}`}
                   disabled={effectiveState === 'locked'}
-                  aria-label={`${effectiveState === 'done' ? 'Rever' : effectiveState === 'current' ? 'Abrir' : 'Bloqueada'} etapa ${idx + 1}: ${phase.title}`}
+                  aria-current={effectiveState === 'current' ? 'step' : undefined}
+                  aria-label={copy.stepAria(idx + 1, phase.title, statusText, Boolean(phase.reviewSuggested))}
                   onClick={() => onSelect(phase, idx)}
                 >
-                  {effectiveState === 'done' ? 'Rever' : effectiveState === 'current' ? 'Abrir' : 'Bloq.'}
+                  {ctaLabel}
                 </button>
               </div>
             );

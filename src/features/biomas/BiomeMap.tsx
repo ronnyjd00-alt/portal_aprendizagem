@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BiomeArtworkSvg, RubiMarkerSvg } from './BiomeArtwork';
 import { BiomeList } from './BiomeList';
+import { BIOMAS_COPY, normalizeBiomeLocale } from './i18n';
 import {
-  BIOME_META,
+  ALL_BIOMES,
   clampPhaseIndex,
   computeFrameHeight,
   computeLayoutMode,
   computeRouteCoords,
   findCurrentIndex,
 } from './layout';
-import type { BiomeId, BiomeMapProps, BiomePhase, BiomeViewMode } from './types';
+import type { BiomeId, BiomeLocale, BiomeMapProps, BiomePhase, BiomePhaseState, BiomeViewMode } from './types';
 import styles from './BiomeMap.module.css';
 
 function usePrefersReducedMotion(override?: boolean): boolean {
@@ -47,9 +48,33 @@ function useIsNightTheme(override?: 'day' | 'night'): boolean {
   return override ? override === 'night' : docNight;
 }
 
+function useDocumentLocale(override?: BiomeLocale): BiomeLocale {
+  const [docLang, setDocLang] = useState<BiomeLocale>(() => {
+    if (typeof document === 'undefined') return 'pt';
+    return normalizeBiomeLocale(document.documentElement.lang);
+  });
+
+  useEffect(() => {
+    if (override || typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => {
+      setDocLang(normalizeBiomeLocale(document.documentElement.lang));
+    });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    return () => obs.disconnect();
+  }, [override]);
+
+  return override ?? docLang;
+}
+
+function resolveEffectiveState(phase: BiomePhase, currentId: string | null): BiomePhaseState {
+  if (phase.state === 'locked') return 'locked';
+  if (phase.id === currentId || phase.state === 'current') return 'current';
+  return phase.state;
+}
+
 /**
- * Mapa leve e acessível de biomas (`Arquipélago nas Nuvens` / `Floresta dos Rios`) em React + SVG inline.
- * Não mantém fonte própria de XP ou progresso: recebe tudo via `phases` e `currentId`.
+ * Mapa leve e acessível de biomas (`cloud`, `river`, `observatory`) em React + SVG inline.
+ * Não mantém XP nem cópia permanente de progresso: consome `phases` e `currentId`.
  */
 export function BiomeMap({
   biome,
@@ -60,36 +85,83 @@ export function BiomeMap({
   reducedMotion,
   title,
   onBiomeChange,
+  availableBiomes = ALL_BIOMES,
   theme,
+  locale,
   initialView = 'map',
+  view: controlledView,
+  onViewChange,
+  initialFocusId,
+  onFocusChange,
+  initialScrollTop,
+  onScrollChange,
+  arrivalKey,
+  celebrateKey,
+  exitLabel,
+  topSlot,
   className,
 }: BiomeMapProps) {
-  const [view, setView] = useState<BiomeViewMode>(initialView);
-  const [notice, setNotice] = useState<string>('');
+  const [internalView, setInternalView] = useState<BiomeViewMode>(initialView);
+  const view = controlledView ?? internalView;
+
+  const [notice, setNotice] = useState<{ text: string; kind: 'info' | 'celebrate' } | null>(null);
   const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({
     w: typeof window !== 'undefined' ? window.innerWidth : 1280,
     h: typeof window !== 'undefined' ? window.innerHeight : 720,
   });
-  const [frameSize, setFrameSize] = useState<{ w: number; h: number }>({ w: 960, h: 640 });
+  const [frameSize, setFrameSize] = useState<{ w: number; h: number }>({ w: 960, h: 620 });
 
-  const rootRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const listCardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const restoredScrollRef = useRef(false);
 
   const isReduced = usePrefersReducedMotion(reducedMotion);
   const isNight = useIsNightTheme(theme);
-  const meta = BIOME_META[biome];
+  const activeLocale = useDocumentLocale(locale);
+  const copy = BIOMAS_COPY[activeLocale];
+  const meta = copy.biomes[biome];
 
   const currentIndex = useMemo(() => findCurrentIndex(phases, currentId), [phases, currentId]);
-  const [focusedIndex, setFocusedIndex] = useState<number>(() => currentIndex);
+  const [focusedIndex, setFocusedIndex] = useState<number>(() => {
+    if (initialFocusId) {
+      const idx = phases.findIndex((p) => p.id === initialFocusId);
+      if (idx >= 0) return idx;
+    }
+    return currentIndex;
+  });
 
+  // Sempre que a lista/missão/currentId mudar, reposiciona foco visual e scroll na etapa atual
   useEffect(() => {
-    setFocusedIndex((prev) => {
-      if (phases.length === 0) return -1;
-      if (currentIndex >= 0 && (prev < 0 || prev >= phases.length)) return currentIndex;
-      return clampPhaseIndex(prev, phases.length);
-    });
-  }, [currentIndex, phases.length]);
+    if (phases.length === 0) {
+      setFocusedIndex(-1);
+      return;
+    }
+    if (currentIndex >= 0) {
+      setFocusedIndex(currentIndex);
+    }
+  }, [currentId, biome, phases.length, currentIndex]);
+
+  // Microinteração breve e pulável de chegada (desativada com movimento reduzido)
+  useEffect(() => {
+    if (arrivalKey === undefined || isReduced) return;
+    setNotice({ text: copy.arrivalMessage(meta.title), kind: 'info' });
+    const id = window.setTimeout(() => {
+      setNotice((prev) => (prev?.kind === 'info' ? null : prev));
+    }, 2400);
+    return () => window.clearTimeout(id);
+  }, [arrivalKey, isReduced, copy, meta.title]);
+
+  // Microinteração breve e pulável de conquista
+  useEffect(() => {
+    if (celebrateKey === undefined || celebrateKey === 0 || isReduced) return;
+    setNotice({ text: copy.congratsMessage, kind: 'celebrate' });
+    const id = window.setTimeout(() => {
+      setNotice((prev) => (prev?.kind === 'celebrate' ? null : prev));
+    }, 3200);
+    return () => window.clearTimeout(id);
+  }, [celebrateKey, isReduced, copy]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -105,7 +177,7 @@ export function BiomeMap({
     [phases.length, biome, layoutMode],
   );
 
-  // Mantém o viewBox do SVG 1:1 com a caixa renderizada para evitar deslocamento em paisagem/portrait
+  // Mantém viewBox do SVG 1:1 com o container renderizado
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
@@ -126,42 +198,56 @@ export function BiomeMap({
   const scrollToIndex = useCallback(
     (idx: number, focusEl = false) => {
       if (idx < 0 || idx >= phases.length) return;
-      const el = nodeRefs.current[idx];
+      const el = view === 'list' ? listCardRefs.current[idx] : nodeRefs.current[idx];
       if (el) {
         el.scrollIntoView?.({
           behavior: isReduced ? 'auto' : 'smooth',
           block: 'center',
           inline: 'center',
         });
-        if (focusEl) el.focus();
+        if (focusEl && !(el as HTMLButtonElement).disabled) {
+          el.focus();
+        }
       }
     },
-    [isReduced, phases.length],
+    [isReduced, phases.length, view],
   );
 
-  // Garante a fase atual visível ao montar, trocar de bioma ou voltar do modo lista
+  // Restaura rolagem salva ao retornar do laboratório; senão garante etapa atual visível
   useEffect(() => {
-    if (view !== 'map' || currentIndex < 0) return;
-    const id = window.setTimeout(() => scrollToIndex(currentIndex, false), 40);
+    if (phases.length === 0) return;
+    if (!restoredScrollRef.current && initialScrollTop !== undefined && initialScrollTop > 0 && view === 'map' && viewportRef.current) {
+      viewportRef.current.scrollTop = initialScrollTop;
+      restoredScrollRef.current = true;
+      return;
+    }
+    restoredScrollRef.current = true;
+    if (currentIndex < 0) return;
+    const id = window.setTimeout(() => scrollToIndex(currentIndex, false), 50);
     return () => window.clearTimeout(id);
-  }, [view, biome, currentIndex, scrollToIndex]);
+  }, [view, biome, currentId, currentIndex, phases.length, initialScrollTop, scrollToIndex]);
+
+  const setViewMode = useCallback(
+    (next: BiomeViewMode) => {
+      if (controlledView === undefined) setInternalView(next);
+      onViewChange?.(next);
+    },
+    [controlledView, onViewChange],
+  );
 
   const handleActivatePhase = useCallback(
     (phase: BiomePhase, idx: number) => {
       setFocusedIndex(idx);
+      onFocusChange?.(phase.id);
       if (phase.state === 'locked') {
         const prev = phases[idx - 1];
-        setNotice(
-          prev
-            ? `Conclua "${prev.title}" primeiro para liberar "${phase.title}".`
-            : `A etapa "${phase.title}" está bloqueada.`,
-        );
+        setNotice({ text: copy.lockedNotice(prev?.title, phase.title), kind: 'info' });
         return;
       }
-      setNotice('');
+      setNotice(null);
       onSelect(phase.id);
     },
-    [onSelect, phases],
+    [copy, onFocusChange, onSelect, phases],
   );
 
   const moveFocus = useCallback(
@@ -170,11 +256,13 @@ export function BiomeMap({
       setFocusedIndex((prev) => {
         const base = prev < 0 ? (currentIndex >= 0 ? currentIndex : 0) : prev;
         const next = clampPhaseIndex(base + delta, phases.length);
-        window.requestAnimationFrame(() => scrollToIndex(next, view === 'map'));
+        const phase = phases[next];
+        if (phase) onFocusChange?.(phase.id);
+        window.requestAnimationFrame(() => scrollToIndex(next, true));
         return next;
       });
     },
-    [currentIndex, phases.length, scrollToIndex, view],
+    [currentIndex, onFocusChange, phases, scrollToIndex],
   );
 
   const handleKeyDown = useCallback(
@@ -182,13 +270,13 @@ export function BiomeMap({
       if (e.key === 'Escape') {
         if (notice) {
           e.stopPropagation();
-          setNotice('');
+          setNotice(null);
           return;
         }
         onExit?.();
         return;
       }
-      if (view !== 'map' || phases.length === 0) return;
+      if (phases.length === 0) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         moveFocus(1);
@@ -197,7 +285,7 @@ export function BiomeMap({
         moveFocus(-1);
       }
     },
-    [moveFocus, notice, onExit, phases.length, view],
+    [moveFocus, notice, onExit, phases.length],
   );
 
   const currentPhase = currentIndex >= 0 ? phases[currentIndex] : undefined;
@@ -220,16 +308,22 @@ export function BiomeMap({
 
   const switchBiome = (next: BiomeId) => {
     if (next === biome) return;
-    setNotice('');
+    setNotice(null);
     onBiomeChange?.(next);
   };
 
   return (
-    <div ref={rootRef} className={rootClasses} onKeyDown={handleKeyDown}>
+    <div className={rootClasses} data-biome={biome} onKeyDown={handleKeyDown}>
       <header className={styles.header}>
         <div className={styles.brand}>
           {onExit && (
-            <button type="button" className={`${styles.btn} ${styles.btnIcon}`} onClick={onExit} aria-label="Voltar">
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnIcon}`}
+              onClick={onExit}
+              aria-label={exitLabel ?? copy.back}
+              title={exitLabel ?? copy.back}
+            >
               ←
             </button>
           )}
@@ -239,24 +333,23 @@ export function BiomeMap({
           </div>
         </div>
 
-        {onBiomeChange && (
-          <div className={styles.biomeSwitch} role="group" aria-label="Escolher bioma">
-            <button
-              type="button"
-              className={`${styles.biomeBtn} ${biome === 'cloud' ? styles.biomeBtnActive : ''}`}
-              aria-pressed={biome === 'cloud'}
-              onClick={() => switchBiome('cloud')}
-            >
-              {BIOME_META.cloud.shortLabel}
-            </button>
-            <button
-              type="button"
-              className={`${styles.biomeBtn} ${biome === 'river' ? styles.biomeBtnActive : ''}`}
-              aria-pressed={biome === 'river'}
-              onClick={() => switchBiome('river')}
-            >
-              {BIOME_META.river.shortLabel}
-            </button>
+        {onBiomeChange && availableBiomes.length > 1 && (
+          <div
+            className={`${styles.biomeSwitch} ${availableBiomes.length === 2 ? styles.biomeSwitchTwo : ''}`}
+            role="group"
+            aria-label={copy.chooseBiome}
+          >
+            {availableBiomes.map((bId) => (
+              <button
+                key={bId}
+                type="button"
+                className={`${styles.biomeBtn} ${biome === bId ? styles.biomeBtnActive : ''}`}
+                aria-pressed={biome === bId}
+                onClick={() => switchBiome(bId)}
+              >
+                {copy.biomes[bId].shortLabel}
+              </button>
+            ))}
           </div>
         )}
 
@@ -265,13 +358,15 @@ export function BiomeMap({
             type="button"
             className={`${styles.btn} ${styles.btnIcon}`}
             aria-pressed={view === 'list'}
-            aria-label={view === 'map' ? 'Abrir modo Lista 2D' : 'Voltar ao mapa'}
-            title={view === 'map' ? 'Lista 2D' : 'Mapa'}
-            onClick={() => setView((v) => (v === 'map' ? 'list' : 'map'))}
+            aria-label={view === 'map' ? copy.openList : copy.openMap}
+            title={view === 'map' ? copy.openList : copy.openMap}
+            onClick={() => setViewMode(view === 'map' ? 'list' : 'map')}
           >
             {view === 'map' ? '☰' : '🗺'}
           </button>
         </div>
+
+        {topSlot && <div className={styles.topSlot}>{topSlot}</div>}
       </header>
 
       <main className={styles.stage}>
@@ -280,17 +375,28 @@ export function BiomeMap({
             biome={biome}
             phases={phases}
             currentId={currentId}
+            locale={activeLocale}
+            cardRefs={listCardRefs}
             onSelect={handleActivatePhase}
           />
         ) : (
-          <section className={viewportClass} aria-label={`Mapa ${meta.title} com ${phases.length} etapas`}>
+          <section
+            ref={viewportRef}
+            className={viewportClass}
+            aria-label={`${meta.title} — ${phases.length}`}
+            onScroll={(e) => onScrollChange?.(Math.round(e.currentTarget.scrollTop))}
+          >
             {phases.length === 0 ? (
-              <div className={styles.emptyState}>Nenhuma etapa cadastrada para este mapa.</div>
+              <div className={styles.emptyState}>{copy.emptyMap}</div>
             ) : (
               <div
                 ref={frameRef}
                 className={styles.frame}
-                style={{ height: `${frameHeight}px` }}
+                style={
+                  layoutMode === 'portrait'
+                    ? { height: `${(frameHeight / 16).toFixed(2)}rem`, minHeight: `${frameHeight}px` }
+                    : { height: `${frameHeight}px` }
+                }
               >
                 <BiomeArtworkSvg
                   biome={biome}
@@ -304,14 +410,15 @@ export function BiomeMap({
                 <div className={styles.nodesLayer}>
                   {phases.map((phase, idx) => {
                     const [px, py] = coords[idx];
-                    const isCurrent = phase.id === currentId || phase.state === 'current';
-                    const effectiveState = isCurrent && phase.state !== 'locked' ? 'current' : phase.state;
+                    const effectiveState = resolveEffectiveState(phase, currentId);
                     const discClass =
                       effectiveState === 'done'
                         ? styles.stateDone
                         : effectiveState === 'current'
                           ? styles.stateCurrent
-                          : styles.stateLocked;
+                          : effectiveState === 'available'
+                            ? styles.stateAvailable
+                            : styles.stateLocked;
                     const nodeClass = [
                       styles.phaseNode,
                       effectiveState === 'current' ? styles.phaseNodeCurrent : '',
@@ -320,12 +427,7 @@ export function BiomeMap({
                     ]
                       .filter(Boolean)
                       .join(' ');
-                    const statusLabel =
-                      effectiveState === 'done'
-                        ? 'concluída'
-                        : effectiveState === 'current'
-                          ? 'etapa atual'
-                          : 'bloqueada';
+                    const statusText = copy.states[effectiveState];
 
                     return (
                       <button
@@ -337,7 +439,7 @@ export function BiomeMap({
                         className={nodeClass}
                         style={{ left: `${px}%`, top: `${py}%` }}
                         aria-current={effectiveState === 'current' ? 'step' : undefined}
-                        aria-label={`Etapa ${idx + 1}: ${phase.title} (${statusLabel})`}
+                        aria-label={copy.stepAria(idx + 1, phase.title, statusText, Boolean(phase.reviewSuggested))}
                         onClick={() => handleActivatePhase(phase, idx)}
                       >
                         {effectiveState === 'current' && (
@@ -346,11 +448,17 @@ export function BiomeMap({
                           </span>
                         )}
                         <span className={`${styles.disc} ${discClass}`} aria-hidden="true">
-                          {effectiveState === 'done' ? '★' : effectiveState === 'locked' ? '🔒' : idx + 1}
+                          {effectiveState === 'done'
+                            ? '★'
+                            : effectiveState === 'locked'
+                              ? '🔒'
+                              : idx + 1}
                         </span>
                         <span className={styles.chip}>
                           {phase.boss ? '🏁 ' : ''}
                           {phase.title}
+                          <span className={styles.chipState}>{statusText}</span>
+                          {phase.reviewSuggested && <span className={styles.chipReview}>{copy.reviewBadge}</span>}
                         </span>
                       </button>
                     );
@@ -363,26 +471,31 @@ export function BiomeMap({
       </main>
 
       {notice && (
-        <div className={styles.noticeBar} role="status" aria-live="polite" aria-atomic="true">
-          <span>{notice}</span>
+        <div
+          className={`${styles.noticeBar} ${notice.kind === 'celebrate' ? styles.celebrateBar : ''}`}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <span>{notice.text}</span>
           <button
             type="button"
             className={styles.noticeDismiss}
-            onClick={() => setNotice('')}
-            aria-label="Dispensar aviso"
+            onClick={() => setNotice(null)}
+            aria-label={copy.dismissNotice}
           >
-            OK
+            {notice.kind === 'celebrate' ? copy.skipAnimation : copy.dismissNotice}
           </button>
         </div>
       )}
 
       <footer className={styles.footer}>
-        <div className={styles.dockGroup} role="group" aria-label="Navegação sem arrastar">
+        <div className={styles.dockGroup} role="group" aria-label={copy.navNoDrag}>
           <button
             type="button"
             className={`${styles.btn} ${styles.btnIcon}`}
             disabled={phases.length === 0 || focusedIndex <= 0}
-            aria-label="Focar etapa anterior"
+            aria-label={copy.prevStep}
             onClick={() => moveFocus(-1)}
           >
             ◀
@@ -391,10 +504,11 @@ export function BiomeMap({
             type="button"
             className={`${styles.btn} ${styles.btnIcon}`}
             disabled={currentIndex < 0}
-            aria-label="Ir até a etapa atual"
+            aria-label={copy.goCurrent}
             onClick={() => {
               setFocusedIndex(currentIndex);
-              if (view === 'map') scrollToIndex(currentIndex, true);
+              if (currentPhase) onFocusChange?.(currentPhase.id);
+              scrollToIndex(currentIndex, true);
             }}
           >
             🦊
@@ -403,7 +517,7 @@ export function BiomeMap({
             type="button"
             className={`${styles.btn} ${styles.btnIcon}`}
             disabled={phases.length === 0 || focusedIndex >= phases.length - 1}
-            aria-label="Focar próxima etapa"
+            aria-label={copy.nextStep}
             onClick={() => moveFocus(1)}
           >
             ▶
@@ -415,10 +529,10 @@ export function BiomeMap({
             type="button"
             className={`${styles.btn} ${styles.btnPrimary} ${styles.playCurrent}`}
             disabled={!currentPhase || currentPhase.state === 'locked'}
-            aria-label={currentPhase ? `Abrir etapa atual: ${currentPhase.title}` : 'Nenhuma etapa ativa'}
+            aria-label={currentPhase ? copy.openCurrentLabel(currentIndex + 1, currentPhase.title) : copy.noSteps}
             onClick={() => currentPhase && handleActivatePhase(currentPhase, currentIndex)}
           >
-            {currentPhase ? `▶ Etapa ${currentIndex + 1}` : 'Sem etapas'}
+            {currentPhase ? `▶ ${copy.stepWord} ${currentIndex + 1}` : copy.noSteps}
           </button>
         </div>
       </footer>
