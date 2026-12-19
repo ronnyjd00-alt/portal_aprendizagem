@@ -100,3 +100,10 @@ export function matchedCells(sheet: Sheet, range: string, crit: string): string[
   const num = Number(t.replace(',', '.')), m = matcher(t !== '' && Number.isFinite(num) && !/^[<>=]/.test(t) ? num : t);
   return rangeCells(range).filter((c) => { const raw = sheet[c]; if (raw === undefined || raw.trim() === '') return false; const n = Number(raw.replace(',', '.')); return m((Number.isFinite(n) && raw.trim() !== '' ? n : raw) as Value); });
 }
+
+/** Regra de conclusão: decisão obrigatória só conclui com a opção certa; fórmula sozinha não registra. */
+export type Step = 'registrar' | 'aguardar-decisao' | 'tentar-de-novo';
+export const afterFormula = (mustDecide: boolean, ok: boolean): Step => (!ok ? 'tentar-de-novo' : mustDecide ? 'aguardar-decisao' : 'registrar');
+export const afterDecision = (correct: boolean): Step => (correct ? 'registrar' : 'tentar-de-novo');
+/** Garante um único aviso de conclusão por missão (StrictMode, gesto repetido, volta à tela). */
+export function once<T extends unknown[]>(fn: (...a: T) => void) { let fired = false; return (...a: T) => { if (fired) return false; fired = true; fn(...a); return true; }; }

@@ -26,7 +26,7 @@ export const PLAY: Record<string, PlayConfig> = {
     question: 'Quanto a loja vendeu de segunda a sexta?',
     cue: 'Toque na primeira e na última venda.',
     variant: {
-      label: 'Outro caixa', question: 'Agora o caixa de outra loja: some só as vendas dos três últimos dias (Qua a Sex).', target: 'C8',
+      label: 'Outro caixa', question: 'Agora o caixa de outra loja: some só as vendas de quarta a sábado (sábado vendeu zero).', target: 'C8',
       sheet: g([['Dia', 'Loja', 'Vendas (R$)'], ['Seg', 'Norte', 310], ['Ter', 'Norte', 275], ['Qua', 'Norte', 420], ['Qui', 'Norte', 180], ['Sex', 'Norte', 390], ['Sáb', 'Norte', 0], ['Total', null, null]]),
       expected: 420 + 180 + 390 + 0,
     },

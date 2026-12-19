@@ -4,7 +4,7 @@ import { applyFormula, checkFormula, show, type Check, type Mission } from '../m
 import { levelFor, type Level } from '../progress';
 import { gridSize, type GridMarks } from './PlayGrid';
 import { CopyBuilder, CriteriaBuilder, FreeBuilder, IfBuilder, RangeBuilder, type BuilderProps } from './Builders';
-import { classifyRun } from './compose';
+import { afterDecision, afterFormula, classifyRun } from './compose';
 import { PLAY, type PlayConfig } from './config';
 
 type Decision = NonNullable<Mission['decision']>;
@@ -64,13 +64,14 @@ export function Task({ m, done, last, worldName, onPass, next }: { m: Mission; d
     if (!record) { setRes(null); return; }
     const r = checkFormula(m, formula);
     setRes(r);
-    if (r.ok) { if (mustDecide) { setAccepted(true); setPick(null); } else complete(0); } else setFails((n) => n + 1);
+    const step = afterFormula(mustDecide, r.ok);
+    if (step === 'aguardar-decisao') { setAccepted(true); setPick(null); } else if (step === 'registrar') complete(0); else setFails((n) => n + 1);
     queueMicrotask(() => feedback.current?.focus());
   }
   function choose(i: number) {
     if (pick !== null && m.decision!.options[pick].correct) return;
     setPick(i);
-    if (m.decision!.options[i].correct) complete(badPicks); else setBadPicks((n) => n + 1);
+    if (afterDecision(!!m.decision!.options[i].correct) === 'registrar') complete(badPicks); else setBadPicks((n) => n + 1);
   }
   function insert(t: string) {
     const el = input.current, at = el?.selectionStart ?? formula.length, f = formula.startsWith('=') ? formula : '=' + formula.replace(/^=?/, '');
