@@ -41,7 +41,7 @@ describe('separadores e localidade', () => {
 describe('erros claros, nunca valor', () => {
   it.each([
     ['=SOMA(', '#ERRO!'], ['=', '#ERRO!'], ['=SE(1>0)', '#ERRO!'], ['=1+', '#ERRO!'], ['=SOMA(A1:A2))', '#ERRO!'], ['="aberto', '#ERRO!'],
-    ['=ABC', '#NOME?'], ['=PROCV(1;A1:A2)', '#NOME?'], ['=Bateu', '#NOME?'], ['=1/0', '#DIV/0!'], ['="a"+1', '#VALOR!'], ['=A1:A2', '#VALOR!'], ['=SE("a";1;2)', '#VALOR!'], ['=A4+1', '#VALOR!'],
+    ['=ABC', '#NOME?'], ['=XPTO(1;A1:A2)', '#NOME?'], ['=Bateu', '#NOME?'], ['=1/0', '#DIV/0!'], ['="a"+1', '#VALOR!'], ['=A1:A2', '#VALOR!'], ['=SE("a";1;2)', '#VALOR!'], ['=A4+1', '#VALOR!'],
   ])('%s → %s', (f, code) => { expect(v(f, S)).toBe(code); });
   it('referência circular', () => { expect(v('=A1', { A1: '=B1', B1: '=A1' })).toBe('#REF!'); expect(evaluateCell({ A1: '=A1' }, 'A1')).toMatchObject({ ok: false, code: '#REF!' }); });
   it('erro em célula referenciada se propaga', () => { expect(v('=A1+1', { A1: '=1/0' })).toBe('#DIV/0!'); });

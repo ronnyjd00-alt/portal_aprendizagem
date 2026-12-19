@@ -1,33 +1,53 @@
 import { useMemo, useRef, useState } from 'react';
 import { colName, evaluateCell, type Sheet } from './engine';
 import { MISSIONS, applyFormula, checkFormula, show, type Check } from './missions';
+import { MISSIONS2 } from './missions2';
 import { levelFor, loadProgress, record, saveProgress, type Level } from './progress';
 import './excel.css';
 
 const LABEL: Record<Level, string> = { assistida: 'com apoio', independente: 'sozinho', transferencia: 'sozinho em outro assunto' };
 
-/** Laboratório de Excel (Mundo 1). Independente de rota: o Codex monta <ExcelLab /> onde quiser. */
+/** Mundo 2 abre depois da missão 3 do Mundo 1 (SE). Troque aqui para mudar a regra. */
+export const WORLD2_REQUIRES = 'x3-se';
+export const WORLDS = [
+  { id: 1, name: 'Mundo 1 · Fórmulas básicas', missions: MISSIONS },
+  { id: 2, name: 'Mundo 2 · Contar, somar e buscar', missions: MISSIONS2 },
+] as const;
+
+/** Laboratório de Excel (Mundos 1 e 2). Independente de rota: o Codex monta <ExcelLab /> onde quiser. */
 export function ExcelLab({ onComplete }: { onComplete?: (missionId: string, level: Level) => void }) {
   const [progress, setProgress] = useState(() => loadProgress());
-  const first = MISSIONS.findIndex((m) => !progress[m.id]);
-  const [idx, setIdx] = useState(first < 0 ? 0 : first);
-  const m = MISSIONS[idx];
-  const unlocked = (i: number) => i === 0 || !!progress[MISSIONS[i - 1].id];
+  const world2Open = !!progress[WORLD2_REQUIRES];
+  const firstOpen = (w: (typeof WORLDS)[number]) => Math.max(0, w.missions.findIndex((x) => !progress[x.id]));
+  const [worldId, setWorldId] = useState<1 | 2>(() => (WORLDS[0].missions.every((x) => progress[x.id]) && loadProgress()[WORLD2_REQUIRES] ? 2 : 1));
+  const world = WORLDS[worldId - 1];
+  const [idxs, setIdxs] = useState<[number, number]>(() => [firstOpen(WORLDS[0]), firstOpen(WORLDS[1])]);
+  const idx = idxs[worldId - 1];
+  const setIdx = (f: (i: number) => number) => setIdxs((p) => (worldId === 1 ? [f(p[0]), p[1]] : [p[0], f(p[1])]));
+  const m = world.missions[idx];
+  const doneIn = (w: (typeof WORLDS)[number]) => w.missions.filter((x) => progress[x.id]).length;
+  const unlocked = (i: number) => i === 0 || !!progress[world.missions[i - 1].id];
   return <main className="xl">
-    <h1>Excel · Mundo 1</h1>
-    <nav aria-label="Missões">{MISSIONS.map((x, i) => <button key={x.id} disabled={!unlocked(i)} aria-current={i === idx ? 'step' : undefined} onClick={() => setIdx(i)}>
-      {i + 1}. {x.title}{progress[x.id] ? ` ✓ ${LABEL[progress[x.id]]}` : ''}</button>)}</nav>
-    <Task key={m.id} m={m} done={progress[m.id]} last={idx === MISSIONS.length - 1}
+    <h1>Excel</h1>
+    <div className="xl-worlds" role="tablist" aria-label="Mundos">{WORLDS.map((w) => {
+      const open = w.id === 1 || world2Open;
+      return <button key={w.id} role="tab" aria-selected={w.id === worldId} disabled={!open} onClick={() => setWorldId(w.id)}>
+        {w.name}<small> · {doneIn(w)}/{w.missions.length}{open ? '' : ' · conclua a missão 3 do Mundo 1 para abrir'}</small></button>;
+    })}</div>
+    <p className="xl-count" aria-live="polite">Progresso: {doneIn(world)} de {world.missions.length} missões do {world.name.split(' · ')[0]}.</p>
+    <nav aria-label="Missões">{world.missions.map((x, i) => <button key={x.id} disabled={!unlocked(i)} aria-current={i === idx ? 'step' : undefined} onClick={() => setIdx(() => i)}>
+      {i + 1}. {x.title}{progress[x.id] ? ` ✓ ${LABEL[progress[x.id]]}` : unlocked(i) ? '' : ' 🔒 termine a anterior'}</button>)}</nav>
+    <Task key={m.id} m={m} done={progress[m.id]} last={idx === world.missions.length - 1} worldName={world.name.split(' · ')[0]}
       onPass={(l) => { const p = record(progress, m.id, l); setProgress(p); saveProgress(p); onComplete?.(m.id, l); }}
-      next={() => setIdx((i) => Math.min(i + 1, MISSIONS.length - 1))} />
+      next={() => setIdx((i) => Math.min(i + 1, world.missions.length - 1))} />
     <details><summary>O que este laboratório aceita</summary>
-      <p>Funções: SOMA (SUM), MÉDIA (AVERAGE) e SE (IF). Operadores: + − × ÷ %, e comparações = &lt;&gt; &lt; &gt; &lt;= &gt;=. Referências A1, $A$1 e intervalos A1:B5; texto entre aspas.</p>
+      <p>Mundo 1: SOMA (SUM), MÉDIA (AVERAGE) e SE (IF). Mundo 2: CONT.SE (COUNTIF), SOMASE (SUMIF), SOMASES (SUMIFS), PROCV (VLOOKUP) e SEERRO (IFERROR). Operadores: + − × ÷ % &amp;, e comparações = &lt;&gt; &lt; &gt; &lt;= &gt;=. Referências A1, $A$1 e intervalos A1:B5; texto entre aspas. Critérios aceitam operadores (&quot;&gt;=100&quot;) e coringas ? e *.</p>
       <p>Em português o separador é “;” e a vírgula é decimal (<code>=SE(A1&gt;=1,5;"s";"n")</code>). Em inglês o separador é “,” e o decimal é “.”. Se a fórmula tiver “;”, valem as regras em português. Os nomes das funções aceitam os dois idiomas.</p>
-      <p>Fora deste laboratório: outras funções, matrizes, formatação de célula e datas. Isto não substitui o Excel.</p></details>
+      <p>Fora deste laboratório: outras funções, matrizes, formatação de célula e datas. O PROCV aproximado supõe a primeira coluna em ordem crescente. Isto não substitui o Excel.</p></details>
   </main>;
 }
 
-function Task({ m, done, last, onPass, next }: { m: (typeof MISSIONS)[number]; done?: Level; last: boolean; onPass: (l: Level) => void; next: () => void }) {
+function Task({ m, done, last, worldName, onPass, next }: { m: (typeof MISSIONS)[number]; done?: Level; last: boolean; worldName: string; onPass: (l: Level) => void; next: () => void }) {
   const [formula, setFormula] = useState('');
   const [res, setRes] = useState<Check | null>(null);
   const [fails, setFails] = useState(0);
@@ -53,6 +73,7 @@ function Task({ m, done, last, onPass, next }: { m: (typeof MISSIONS)[number]; d
   const target = preview.cells.length ? preview.cells : [m.target];
   return <section>
     <h2>{m.title}</h2><p>{m.goal}</p>
+    {m.sources && <p className="xl-src">Documentação oficial: {m.sources.map((u, i) => <span key={u}>{i ? ' · ' : ''}<a href={u} target="_blank" rel="noreferrer noopener">Microsoft</a></span>)}</p>}
     <div className="xl-scroll"><table className="xl-grid" aria-label="Planilha"><thead><tr><th />{Array.from({ length: cols }, (_, c) => <th key={c}>{colName(c + 1)}</th>)}</tr></thead>
       <tbody>{Array.from({ length: rows }, (_, r) => <tr key={r}><th>{r + 1}</th>{Array.from({ length: cols }, (_, c) => {
         const ref = colName(c + 1) + (r + 1), isT = target.includes(ref) || ref === m.target;
@@ -69,6 +90,6 @@ function Task({ m, done, last, onPass, next }: { m: (typeof MISSIONS)[number]; d
     {!passed && fails >= 2 && m.example && <p className="xl-hint">Exemplo resolvido, em outros dados: {m.example}</p>}
     {!passed && fails >= 2 && !m.example && <p className="xl-hint">Revise as missões anteriores: a resposta usa o que você já praticou. Dá para voltar a elas pelo menu.</p>}
     <p role="status" aria-live="polite" tabIndex={-1} ref={feedback} className={res ? (res.ok ? 'xl-ok' : 'xl-bad') : ''}>{res?.message ?? ''}</p>
-    {passed && <button className="xl-primary" onClick={next}>{last ? 'Fim do Mundo 1 ✓' : 'Próxima missão →'}</button>}
+    {passed && <button className="xl-primary" onClick={next}>{last ? `Fim do ${worldName} ✓` : 'Próxima missão →'}</button>}
   </section>;
 }

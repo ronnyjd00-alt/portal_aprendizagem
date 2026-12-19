@@ -13,3 +13,8 @@
 .xl-hint{border-left:4px solid #FFB547;padding-left:10px}
 .xl-ok{color:#2a9d6f}.xl-bad{color:#d9534f}
 .xl [role=status]:focus{outline:2px solid #3DD6C6;outline-offset:2px}
+.xl-worlds{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.xl-worlds [aria-selected=true]{outline:2px solid #3DD6C6}
+.xl-worlds small{display:block}
+.xl-src{font-size:14px}
+.xl-count{margin:4px 0}

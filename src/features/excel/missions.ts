@@ -19,6 +19,8 @@ export interface Mission {
   /** Exemplo resolvido em outros dados, mostrado depois de 2 erros. */
   example?: string;
   transfer?: boolean;
+  /** Páginas oficiais da Microsoft sobre as funções usadas. */
+  sources?: string[];
   /** Explicação causal extra a partir do texto da fórmula. */
   diagnose?: (formula: string) => string | undefined;
 }
@@ -29,9 +31,9 @@ export function grid(rows: (string | number | null)[][]): Sheet {
   rows.forEach((r, i) => r.forEach((v, j) => { if (v !== null) s[colName(j + 1) + (i + 1)] = String(v); }));
   return s;
 }
-const n = (s: Sheet, ref: string) => { const v = Number(s[ref]); return Number.isFinite(v) && (s[ref] ?? '').trim() !== '' ? v : null; };
-const col = (s: Sheet, c: string, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => n(s, c + (from + i)));
-const has = (f: string, re: RegExp) => re.test(f.replace(/\s/g, ''));
+export const n = (s: Sheet, ref: string) => { const v = Number(s[ref]); return Number.isFinite(v) && (s[ref] ?? '').trim() !== '' ? v : null; };
+export const col = (s: Sheet, c: string, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => n(s, c + (from + i)));
+export const has = (f: string, re: RegExp) => re.test(f.replace(/\s/g, ''));
 
 const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
 const week = (v: (number | null)[]) => grid([['Dia', 'Vendas (R$)'], ...days.map((d, i) => [d, v[i]]), ['Total', null]]);
@@ -112,7 +114,7 @@ export function checkFormula(m: Mission, input: string): Check {
     const got: Value[] = [];
     for (let i = 0; i < cells.length; i++) {
       const r = evaluateCell(sheet, cells[i]);
-      if (!r.ok) return { ok: false, message: `${r.code} em ${cells[i]}: ${r.message}`, shown: sc.name === 'visivel' ? got : shown, cells: sc.name === 'visivel' ? cells : shownCells, scenario: sc.name };
+      if (!r.ok) return { ok: false, message: `${r.code} em ${cells[i]}: ${r.message}${m.diagnose?.(formula) ? ' ' + m.diagnose(formula) : ''}`, shown: sc.name === 'visivel' ? got : shown, cells: sc.name === 'visivel' ? cells : shownCells, scenario: sc.name };
       got.push(r.value);
     }
     if (sc.name === 'visivel') { shown = got; shownCells = cells; }
