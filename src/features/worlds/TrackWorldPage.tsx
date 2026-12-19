@@ -23,7 +23,7 @@ export function TrackWorldPage({ forcedTrack }: { forcedTrack?: WorldTrackId }) 
     onOpenPhase={phaseId => {
       const phase = world.phases.find(p => p.id === phaseId);
       if (!phase || phase.status === 'locked' || phase.status === 'in_development') return;
-      navigate(id === 'excel' ? '/excel?missao=' + encodeURIComponent(phaseId) : id === 'sql' && number <= 2 ? map : phase.open);
+      navigate(phase.open);
     }}
     onExit={() => navigate('/aprender')}
     map3dHref={id === 'sql' && number <= 2 ? map : undefined}

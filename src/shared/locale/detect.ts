@@ -42,6 +42,7 @@ export function countryFromTimeZone(tz?: string): string {
 /** Lê o país do Cloudflare (/cdn-cgi/trace → loc=BR). Fora do Cloudflare devolve ''. */
 export async function countryFromTrace(fetchFn: typeof fetch = fetch): Promise<string> {
   try {
+    if (import.meta.env.BASE_URL !== '/') return '';
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 1500);
     const r = await fetchFn('/cdn-cgi/trace', { signal: ctrl.signal });

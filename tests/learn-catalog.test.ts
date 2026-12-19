@@ -52,8 +52,8 @@ describe('catálogo', () => {
     expect(findPhase('nao-existe')).toBeUndefined();
     const c = cat();
     expect(c.find((t) => t.id === 'python')!.worlds[0].phases[0].open).toBe('/aprender/py-1');
-    expect(c.find((t) => t.id === 'excel')!.worlds[0].phases[0].open).toBe('/excel');
-    expect(c.find((t) => t.id === 'sql')!.worlds[0].phases[0].open).toBe('/trilha/sql/mapa');
+    expect(c.find((t) => t.id === 'excel')!.worlds[0].phases[0].open).toBe('/excel?missao=x1-total');
+    expect(c.find((t) => t.id === 'sql')!.worlds[0].phases[0].open).toContain('/trilha/sql/mapa?mundo=1&fase=');
   });
   it('fase em desenvolvimento aparece como tal e não vira disponível', () => {
     const t = allTracks().find((x) => x.id === 'python')!;

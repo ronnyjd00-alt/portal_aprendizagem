@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, MapControls, PerformanceMonitor, Stars, useProgress } from '@react-three/drei';
@@ -495,8 +496,9 @@ function NoWebGLFallback({
 export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
   const { t, i18n } = useTranslation('map3d');
   const lang = toContentLang(i18n.language);
+  const [params] = useSearchParams();
   const [activeWorld, setActiveWorld] = useState<1 | 2>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mundo') === '2' ? 2 : 1,
+    params.get('mundo') === '2' ? 2 : 1,
   );
   const world = useMemo(
     () => (activeWorld === 2 ? getWorld2(lang) : getWorld1(lang)),
@@ -610,6 +612,12 @@ export function SqlMap3DPage({ onHome }: { onHome: () => void }) {
     },
     [phaseStates, t],
   );
+
+  const [requested] = useState(() => params.get('fase'));
+  useEffect(() => {
+    const phase = phases.find(p => p.level.id === requested);
+    if (phase && phaseStates[phase.index] !== 'locked') setBriefIndex(phase.index);
+  }, [requested]);
 
   // Tela de Lição / Revisão (reutilizando LessonPlayer intacto)
   if (screen.name === 'lesson' || screen.name === 'review') {

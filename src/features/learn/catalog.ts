@@ -50,7 +50,9 @@ export function buildCatalog(st: LearnState = loadState(), ext: External = loadE
         if (status === 'available' && !current) { current = p.id; status = 'current'; }
         const stat = p.activities.map((a) => st.concepts[a.concept]).filter(Boolean);
         const review = !!level && (level === 'assisted' || stat.some((c) => c.bad > c.ok));
-        return { id: p.id, trackId: t.id, worldId: w.id, index, title: p.title, goal: p.goal, status, level, minutes: p.minutes, assessment: !!p.assessment, activityCount: p.activities.length, lockedBy: lockedBy.length ? lockedBy : undefined, open: openPath(t, p), review };
+        return { id: p.id, trackId: t.id, worldId: w.id, index, title: p.title, goal: p.goal, status, level, minutes: p.minutes, assessment: !!p.assessment, activityCount: p.activities.length, lockedBy: lockedBy.length ? lockedBy : undefined, open: p.source === 'excel' ? '/excel?missao=' + encodeURIComponent(p.id)
+          : p.source === 'sql-legacy' ? '/trilha/sql/mapa?mundo=' + (t.worlds.indexOf(w)+1) + '&fase=' + encodeURIComponent(p.id)
+          : openPath(t, p), review };
       });
       const n = phases.filter((p) => p.status === 'completed').length;
       const status: Status = n === phases.length && n > 0 ? 'completed' : phases.every((p) => p.status === 'in_development') ? 'in_development' : phases.every((p) => p.status === 'locked') ? 'locked' : phases.some((p) => p.status === 'current') ? 'current' : 'available';
