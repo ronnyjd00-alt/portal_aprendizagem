@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  BIOME_META,
+  ALL_BIOMES,
+  BIOMAS_COPY,
   BiomeList,
   BiomeMap,
   clampPhaseIndex,
@@ -24,14 +25,13 @@ function makePhases(count: number, currentIdx = Math.min(1, Math.max(0, count - 
   }));
 }
 
-describe('biomas — geometria e navegação para comprimentos variáveis', () => {
-  it('gera coordenadas válidas para 4, 5, 6 e 10 fases em todos os modos', () => {
+describe('biomas — geometria e navegação (3 biomas × comprimentos variáveis)', () => {
+  it('gera coordenadas válidas e distintas para cloud, river e observatory em 4, 5, 6 e 10 fases', () => {
     const counts = [4, 5, 6, 10] as const;
-    const biomes = ['cloud', 'river'] as const;
     const modes = ['desktop', 'portrait', 'landscape-short'] as const;
 
     for (const count of counts) {
-      for (const biome of biomes) {
+      for (const biome of ALL_BIOMES) {
         for (const mode of modes) {
           const coords = computeRouteCoords(count, biome, mode);
           expect(coords).toHaveLength(count);
@@ -41,16 +41,21 @@ describe('biomas — geometria e navegação para comprimentos variáveis', () =
             expect(y).toBeGreaterThanOrEqual(8);
             expect(y).toBeLessThanOrEqual(94);
           }
-          // Sem pontos sobrepostos idênticos
-          const unique = new Set(coords.map(([x, y]) => `${x},${y}`));
-          expect(unique.size).toBe(count);
+          expect(new Set(coords.map(([x, y]) => `${x},${y}`)).size).toBe(count);
         }
       }
+      // Topologia do observatório deve diferir da nuvem e do rio (não apenas troca de cor)
+      expect(computeRouteCoords(count, 'observatory', 'desktop')).not.toEqual(
+        computeRouteCoords(count, 'cloud', 'desktop'),
+      );
+      expect(computeRouteCoords(count, 'observatory', 'desktop')).not.toEqual(
+        computeRouteCoords(count, 'river', 'desktop'),
+      );
     }
   });
 
   it('trata listas vazias e de 1 item com segurança', () => {
-    expect(computeRouteCoords(0, 'cloud', 'desktop')).toEqual([]);
+    expect(computeRouteCoords(0, 'observatory', 'desktop')).toEqual([]);
     expect(computeRouteCoords(1, 'river', 'portrait')).toHaveLength(1);
     expect(findCurrentIndex([], null)).toBe(-1);
     expect(clampPhaseIndex(2, 0)).toBe(-1);
@@ -68,77 +73,81 @@ describe('biomas — geometria e navegação para comprimentos variáveis', () =
     expect(computeFrameHeight(4, 'portrait')).toBe(520);
     expect(computeFrameHeight(6, 'portrait')).toBe(612);
     expect(computeFrameHeight(10, 'portrait')).toBe(1020);
-    expect(computeFrameHeight(10, 'landscape-short')).toBe(320);
+    expect(computeFrameHeight(10, 'landscape-short')).toBe(330);
   });
 
-  it('encontra índice atual pelo currentId ou pelo state === "current"', () => {
-    const phases = makePhases(6, 2);
-    expect(findCurrentIndex(phases, 'p4')).toBe(3);
-    expect(findCurrentIndex(phases, 'inexistente')).toBe(2);
-    expect(findCurrentIndex(phases, null)).toBe(2);
+  it('encontra índice atual pelo currentId, current ou primeiro available', () => {
+    const phases: BiomePhase[] = [
+      { id: 's1', title: 'Um', state: 'done' },
+      { id: 's2', title: 'Dois', state: 'available' },
+      { id: 's3', title: 'Três', state: 'available' },
+    ];
+    expect(findCurrentIndex(phases, 's3')).toBe(2);
+    expect(findCurrentIndex(phases, null)).toBe(1);
+    expect(findCurrentIndex(makePhases(6, 2), 'inexistente')).toBe(2);
   });
 });
 
-describe('biomas — renderização React sem XP ou progresso paralelo', () => {
-  it('renderiza BiomeMap (cloud) com 6 etapas (IDs reais Missão A) e sem simular XP', () => {
+describe('biomas — estados available/reviewSuggested, 3º bioma e PT/EN/ES', () => {
+  it('renderiza estados done, current, available e reviewSuggested sem simular XP', () => {
     const phases: BiomePhase[] = [
-      { id: 'a1', title: 'Prever resultado', state: 'done', badge: 'De primeira' },
-      { id: 'a2', title: 'Montar LEFT JOIN', state: 'done', badge: 'Com apoio' },
-      { id: 'a3', title: 'Depurar consulta', state: 'current' },
-      { id: 'a4', title: 'Executar filtro NULL', state: 'locked' },
-      { id: 'a5', title: 'Caso novo 1', state: 'locked' },
-      { id: 'a6', title: 'Caso novo 2', state: 'locked', boss: true },
+      { id: 'a1', title: 'Prever linhas do JOIN', state: 'done', badge: 'De primeira', reviewSuggested: true },
+      { id: 'a2', title: 'Montar LEFT JOIN', state: 'current' },
+      { id: 'a3', title: 'Corrigir contagem zerada', state: 'available' },
+      { id: 'a4', title: 'Contar pedidos entregues', state: 'available', boss: true },
     ];
     const html = renderToStaticMarkup(
       createElement(BiomeMap, {
-        biome: 'cloud',
+        biome: 'observatory',
         phases,
-        currentId: 'a3',
+        currentId: 'a2',
         onSelect: vi.fn(),
         onExit: vi.fn(),
         onBiomeChange: vi.fn(),
         reducedMotion: true,
-        theme: 'day',
+        theme: 'night',
+        locale: 'pt',
       }),
     );
 
-    expect(html).toContain(BIOME_META.cloud.title);
-    expect(html).toContain('Depurar consulta');
-    expect(html).toContain('Caso novo 2');
+    expect(html).toContain(BIOMAS_COPY.pt.biomes.observatory.title);
+    expect(html).toContain('Concluída');
+    expect(html).toContain('Atual');
+    expect(html).toContain('Disponível');
+    expect(html).toContain('Revisão sugerida');
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain('▶ Etapa 3');
-    expect(html).toContain('aria-label="Voltar"');
-    expect(html).toContain('aria-label="Escolher bioma"');
-    // Não deve inventar XP nem ofensiva dentro do componente
+    expect(html).toContain('▶ Etapa 2');
     expect(html).not.toMatch(/\b\d+\s*XP\b/i);
   });
 
-  it('renderiza Floresta dos Rios com 4 e 5 etapas (Missões B e C) e alterna para Lista 2D', () => {
-    const m4 = makePhases(4, 1);
-    const mapHtml = renderToStaticMarkup(
+  it('renderiza labels completos em EN e ES e mantém compatibilidade com locked na Lista 2D', () => {
+    const enHtml = renderToStaticMarkup(
       createElement(BiomeMap, {
-        biome: 'river',
-        phases: m4,
+        biome: 'cloud',
+        phases: makePhases(4, 1),
         currentId: 'p2',
         onSelect: vi.fn(),
-        theme: 'night',
+        locale: 'en',
       }),
     );
-    expect(mapHtml).toContain(BIOME_META.river.title);
-    expect(mapHtml).toContain('Missão Final 4');
+    expect(enHtml).toContain('Cloud Archipelago');
+    expect(enHtml).toContain('Completed');
+    expect(enHtml).toContain('Current');
+    expect(enHtml).toContain('Locked');
 
-    const listHtml = renderToStaticMarkup(
+    const esList = renderToStaticMarkup(
       createElement(BiomeList, {
         biome: 'river',
         phases: makePhases(5, 2),
         currentId: 'p3',
+        locale: 'es',
         onSelect: vi.fn(),
       }),
     );
-    expect(listHtml).toContain('Lista 2D');
-    expect(listHtml).toContain('Missão Final 5');
-    expect(listHtml).toContain('De primeira');
-    expect(listHtml).toContain('disabled=""');
+    expect(esList).toContain('Lista 2D');
+    expect(esList).toContain('Bosque de los Ríos');
+    expect(esList).toContain('Bloqueada');
+    expect(esList).toContain('disabled=""');
   });
 
   it('renderiza estado vazio com segurança sem quebrar', () => {

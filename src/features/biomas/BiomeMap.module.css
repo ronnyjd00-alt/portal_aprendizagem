@@ -5,19 +5,21 @@
   --bm-accent-glow: var(--accent-glow, #2cd4c4);
   --bm-primary: var(--primary, #e89412);
   --bm-primary-ink: var(--on-primary, #101624);
+  --bm-avail: #2f6fde;
+  --bm-review: #b83280;
   --bm-bg-0: var(--bg-0, #edf3f9);
   --bm-bg-1: var(--bg-1, #ffffff);
-  --bm-surface: var(--surface, rgba(255, 255, 255, 0.96));
+  --bm-surface: var(--surface, rgba(255, 255, 255, 0.97));
   --bm-surface-strong: var(--surface-strong, #e2eaf3);
-  --bm-border: var(--border, rgba(15, 28, 48, 0.16));
+  --bm-border: var(--border, rgba(15, 28, 48, 0.18));
   --bm-text: var(--text, #101d2f);
-  --bm-text-2: var(--text-2, #3d5068);
+  --bm-text-2: var(--text-2, #374a62);
   --bm-shadow: var(--shadow, 0 10px 26px rgba(14, 24, 42, 0.15));
 
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 360px;
+  min-height: 320px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -38,28 +40,32 @@
   --bm-accent-glow: #3dd6c6;
   --bm-primary: #ffb547;
   --bm-primary-ink: #0e1424;
+  --bm-avail: #74a9ff;
+  --bm-review: #ff85c0;
   --bm-bg-0: #0b1120;
   --bm-bg-1: #131c31;
-  --bm-surface: rgba(16, 24, 42, 0.96);
+  --bm-surface: rgba(16, 24, 42, 0.97);
   --bm-surface-strong: #1e2c49;
-  --bm-border: rgba(182, 206, 245, 0.22);
+  --bm-border: rgba(182, 206, 245, 0.24);
   --bm-text: #f3f7ff;
-  --bm-text-2: #b4c6e2;
+  --bm-text-2: #bdcee8;
   --bm-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
 }
 
 .themeDay {
-  --bm-accent: #0c8f83;
-  --bm-accent-glow: #2cd4c4;
+  --bm-accent: #0b7e73;
+  --bm-accent-glow: #18b8a8;
   --bm-primary: #e89412;
   --bm-primary-ink: #101624;
+  --bm-avail: #245ec7;
+  --bm-review: #a82068;
   --bm-bg-0: #edf3f9;
   --bm-bg-1: #ffffff;
-  --bm-surface: rgba(255, 255, 255, 0.96);
+  --bm-surface: rgba(255, 255, 255, 0.97);
   --bm-surface-strong: #e2eaf3;
-  --bm-border: rgba(15, 28, 48, 0.16);
+  --bm-border: rgba(15, 28, 48, 0.18);
   --bm-text: #101d2f;
-  --bm-text-2: #3d5068;
+  --bm-text-2: #374a62;
   --bm-shadow: 0 10px 26px rgba(14, 24, 42, 0.15);
 }
 
@@ -74,8 +80,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 10px;
   background: var(--bm-surface);
   border-bottom: 1px solid var(--bm-border);
   z-index: 10;
@@ -86,7 +93,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 160px;
 }
 
 .titleStack {
@@ -96,7 +103,7 @@
 }
 
 .eyebrow {
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -107,18 +114,18 @@
 .title {
   margin: 0;
   font-family: var(--font-title, 'Outfit', system-ui, sans-serif);
-  font-size: 16.5px;
+  font-size: clamp(0.92rem, 1.8vw, 1.08rem);
   font-weight: 800;
   line-height: 1.15;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .biomeSwitch {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
   padding: 3px;
   border-radius: 13px;
   background: var(--bm-surface-strong);
@@ -126,16 +133,20 @@
   flex-shrink: 0;
 }
 
+.biomeSwitchTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .biomeBtn {
   min-height: 44px;
   min-width: 44px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--bm-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 0.76rem;
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
@@ -160,6 +171,45 @@
   flex-shrink: 0;
 }
 
+.topSlot {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: thin;
+}
+
+.missionPill {
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 11px;
+  border: 1.5px solid var(--bm-border);
+  background: var(--bm-bg-1);
+  color: var(--bm-text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+
+.missionPillActive {
+  border-color: var(--bm-accent);
+  background: color-mix(in srgb, var(--bm-accent) 16%, var(--bm-bg-1));
+}
+
+.missionCount {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--bm-text-2);
+}
+
 /* Botões >= 44×44px */
 .btn {
   min-height: 44px;
@@ -170,7 +220,7 @@
   background: var(--bm-bg-1);
   color: var(--bm-text);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.82rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -193,7 +243,7 @@
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
@@ -305,7 +355,7 @@
   place-items: center;
   font-family: var(--font-title, 'Outfit', system-ui, sans-serif);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 0.94rem;
   border: 3px solid #ffffff;
   box-shadow: 0 7px 16px rgba(8, 16, 30, 0.34);
   flex-shrink: 0;
@@ -324,7 +374,7 @@
 .phaseNodeBoss .disc {
   width: 52px;
   height: 52px;
-  font-size: 16px;
+  font-size: 1rem;
   border-color: #ffd175;
 }
 
@@ -338,13 +388,9 @@
   color: #08181f;
 }
 
-.phaseNodeCurrent .disc::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 3px solid var(--bm-accent-glow);
-  animation: bmv3Pulse 2.2s ease-in-out infinite;
+.stateAvailable {
+  background: linear-gradient(145deg, #74a9ff, #245ec7);
+  color: #ffffff;
 }
 
 .stateLocked {
@@ -353,20 +399,51 @@
   border-color: rgba(255, 255, 255, 0.72);
 }
 
+.phaseNodeCurrent .disc::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px solid var(--bm-accent-glow);
+  animation: bmv4Pulse 2.2s ease-in-out infinite;
+}
+
 .chip {
-  max-width: 148px;
+  max-width: 152px;
   padding: 3px 8px;
   border-radius: 10px;
   background: var(--bm-surface);
   color: var(--bm-text);
   border: 1.5px solid var(--bm-border);
-  font-size: 11px;
+  font-size: 0.7rem;
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
   white-space: normal;
   overflow-wrap: break-word;
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
+}
+
+.chipState {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--bm-text-2);
+}
+
+.chipReview {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bm-review) 16%, var(--bm-bg-1));
+  color: var(--bm-review);
+  border: 1px solid color-mix(in srgb, var(--bm-review) 40%, transparent);
+  font-size: 0.62rem;
+  font-weight: 800;
 }
 
 .phaseNodeCurrent .chip {
@@ -393,7 +470,7 @@
   padding: 24px;
   text-align: center;
   color: var(--bm-text-2);
-  font-size: 14px;
+  font-size: 0.9rem;
 }
 
 /* ---------- Lista 2D ---------- */
@@ -401,7 +478,7 @@
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  padding: 14px 12px 24px;
+  padding: 12px 10px 24px;
   background: var(--bm-bg-0);
 }
 
@@ -416,7 +493,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px;
+  padding: 12px;
   border-radius: 16px;
   background: var(--bm-bg-1);
   border: 1px solid var(--bm-border);
@@ -425,21 +502,21 @@
 .listHead h2 {
   margin: 0 0 2px;
   font-family: var(--font-title, 'Outfit', system-ui, sans-serif);
-  font-size: 17px;
+  font-size: 1.05rem;
 }
 
 .listHead p {
   margin: 0;
   color: var(--bm-text-2);
-  font-size: 13px;
+  font-size: 0.8rem;
   line-height: 1.35;
 }
 
 .card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 14px;
   background: var(--bm-bg-1);
   border: 1.5px solid var(--bm-border);
@@ -454,6 +531,10 @@
   border-color: color-mix(in srgb, var(--bm-primary) 55%, var(--bm-border));
 }
 
+.cardAvailable {
+  border-color: color-mix(in srgb, var(--bm-avail) 45%, var(--bm-border));
+}
+
 .cardLocked {
   opacity: 0.84;
 }
@@ -465,7 +546,7 @@
 
 .cardInfo strong {
   display: block;
-  font-size: 14px;
+  font-size: 0.88rem;
   margin-bottom: 2px;
   line-height: 1.25;
 }
@@ -473,23 +554,47 @@
 .cardInfo small {
   display: block;
   color: var(--bm-text-2);
-  font-size: 12px;
+  font-size: 0.76rem;
   line-height: 1.3;
 }
 
-/* ---------- Faixa de aviso dedicada (fora da rota e do topo) ---------- */
+.cardTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tagState {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bm-surface-strong);
+  color: var(--bm-text);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+/* ---------- Faixas dedicadas (FORA da rota e dos botões) ---------- */
 .noticeBar {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   background: #10192b;
   color: #f4f8ff;
-  font-size: 12.5px;
+  font-size: 0.78rem;
   font-weight: 600;
   border-top: 1px solid rgba(61, 214, 198, 0.45);
+  animation: bmv4SlideIn 0.24s ease-out;
+}
+
+.celebrateBar {
+  background: #1c2c20;
+  border-top-color: #ffb547;
+  color: #fff6de;
 }
 
 .noticeDismiss {
@@ -497,24 +602,24 @@
   min-height: 44px;
   padding: 0 10px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   background: transparent;
-  color: #f4f8ff;
+  color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-/* ---------- Rodapé compacto (sem arrastar + fase atual) ---------- */
+/* ---------- Rodapé compacto ---------- */
 .footer {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  gap: 6px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
   background: var(--bm-surface);
   border-top: 1px solid var(--bm-border);
   z-index: 10;
@@ -534,42 +639,47 @@
 }
 
 /* ---------- Animações ---------- */
-@keyframes bmv3Drift {
+@keyframes bmv4Drift {
   0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(16px); }
+  50% { transform: translateX(14px); }
 }
 
-@keyframes bmv3Bob {
+@keyframes bmv4Bob {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-4px); }
 }
 
-@keyframes bmv3Pulse {
+@keyframes bmv4Pulse {
   0%, 100% { transform: scale(1); opacity: 0.95; }
-  50% { transform: scale(1.16); opacity: 0.42; }
+  50% { transform: scale(1.14); opacity: 0.4; }
 }
 
-@keyframes bmv3Beam {
-  0%, 100% { transform: rotate(-16deg); opacity: 0.46; }
-  50% { transform: rotate(16deg); opacity: 0.22; }
+@keyframes bmv4Beam {
+  0%, 100% { transform: rotate(-14deg); opacity: 0.4; }
+  50% { transform: rotate(14deg); opacity: 0.18; }
 }
 
-@keyframes bmv3Water {
+@keyframes bmv4Water {
   from { stroke-dashoffset: 48; }
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes bmv3Firefly {
+@keyframes bmv4Firefly {
   0%, 100% { opacity: 0.28; transform: translateY(0); }
-  50% { opacity: 1; transform: translateY(-7px); }
+  50% { opacity: 1; transform: translateY(-6px); }
 }
 
-.animCloud { animation: bmv3Drift 18s ease-in-out infinite; }
-.animCloudSlow { animation: bmv3Drift 24s ease-in-out infinite reverse; }
-.animBob { animation: bmv3Bob 3.4s ease-in-out infinite; }
-.animBeam { transform-origin: center left; animation: bmv3Beam 8s ease-in-out infinite; }
-.animWater { animation: bmv3Water 4.2s linear infinite; }
-.animFirefly { animation: bmv3Firefly 4.4s ease-in-out infinite; }
+@keyframes bmv4SlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animCloud { animation: bmv4Drift 18s ease-in-out infinite; }
+.animCloudSlow { animation: bmv4Drift 24s ease-in-out infinite reverse; }
+.animBob { animation: bmv4Bob 3.4s ease-in-out infinite; }
+.animBeam { transform-origin: center left; animation: bmv4Beam 8s ease-in-out infinite; }
+.animWater { animation: bmv4Water 4.2s linear infinite; }
+.animFirefly { animation: bmv4Firefly 4.4s ease-in-out infinite; }
 
 .reduced *,
 .reduced *::before,
@@ -590,17 +700,8 @@
 /* ---------- Mobile portrait ---------- */
 @media (max-width: 680px) {
   .header {
-    flex-wrap: wrap;
-    padding: 6px 8px;
-    gap: 6px;
-  }
-
-  .brand {
-    flex: 1 1 auto;
-  }
-
-  .title {
-    font-size: 14.5px;
+    padding: 5px 8px;
+    gap: 5px;
   }
 
   .biomeSwitch {
@@ -609,18 +710,22 @@
   }
 
   .biomeBtn {
-    font-size: 12px;
-    padding: 4px 8px;
+    font-size: 0.72rem;
+    padding: 4px 5px;
+  }
+
+  .topSlot {
+    order: 4;
   }
 
   .chip {
-    max-width: 124px;
-    font-size: 10.5px;
+    max-width: 120px;
+    font-size: 0.66rem;
     padding: 3px 6px;
   }
 
   .footer {
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
     gap: 4px;
   }
 
@@ -629,21 +734,21 @@
   }
 
   .playCurrent {
-    max-width: 158px;
+    max-width: 152px;
     padding: 0 10px;
-    font-size: 12.5px;
+    font-size: 0.78rem;
   }
 }
 
 @media (max-width: 345px) {
-  .chip {
-    max-width: 108px;
-    font-size: 10px;
+  .biomeBtn {
+    font-size: 0.68rem;
+    padding: 3px 3px;
   }
 
-  .biomeBtn {
-    font-size: 11.5px;
-    padding: 4px 6px;
+  .chip {
+    max-width: 108px;
+    font-size: 0.63rem;
   }
 }
 
@@ -659,8 +764,16 @@
     display: none;
   }
 
-  .title {
-    font-size: 14px;
+  .topSlot {
+    flex: 0 1 auto;
+    order: 0;
+    padding: 0;
+    max-width: 210px;
+  }
+
+  .missionPill {
+    font-size: 0.68rem;
+    padding: 2px 8px;
   }
 
   .biomeSwitch {
@@ -669,8 +782,8 @@
   }
 
   .biomeBtn {
-    font-size: 11.5px;
-    padding: 4px 10px;
+    font-size: 0.7rem;
+    padding: 3px 8px;
   }
 
   .footer {
@@ -680,11 +793,11 @@
   .disc {
     width: 44px;
     height: 44px;
-    font-size: 13.5px;
+    font-size: 0.86rem;
   }
 
   .chip {
-    max-width: 116px;
-    font-size: 10px;
+    max-width: 118px;
+    font-size: 0.63rem;
   }
 }

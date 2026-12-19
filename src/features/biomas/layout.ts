@@ -1,3 +1,4 @@
+import { BIOMAS_COPY } from './i18n';
 import type { BiomeId, BiomeLayoutMode, BiomePhase } from './types';
 
 export interface BiomeMeta {
@@ -9,21 +10,12 @@ export interface BiomeMeta {
 }
 
 export const BIOME_META: Record<BiomeId, BiomeMeta> = {
-  cloud: {
-    id: 'cloud',
-    badge: 'Arquipélago',
-    title: 'Arquipélago nas Nuvens',
-    shortLabel: 'Arquipélago',
-    landmark: 'Observatório Celeste',
-  },
-  river: {
-    id: 'river',
-    badge: 'Floresta',
-    title: 'Floresta dos Rios',
-    shortLabel: 'Floresta dos Rios',
-    landmark: 'Farol das Águas',
-  },
+  cloud: { id: 'cloud', ...BIOMAS_COPY.pt.biomes.cloud },
+  river: { id: 'river', ...BIOMAS_COPY.pt.biomes.river },
+  observatory: { id: 'observatory', ...BIOMAS_COPY.pt.biomes.observatory },
 };
+
+export const ALL_BIOMES: readonly BiomeId[] = ['cloud', 'river', 'observatory'];
 
 export function clampPhaseIndex(index: number, count: number): number {
   if (count <= 0) return -1;
@@ -40,6 +32,8 @@ export function findCurrentIndex(phases: readonly BiomePhase[], currentId: strin
   }
   const flagged = phases.findIndex((p) => p.state === 'current');
   if (flagged >= 0) return flagged;
+  const firstAvailable = phases.findIndex((p) => p.state === 'available');
+  if (firstAvailable >= 0) return firstAvailable;
   const firstOpen = phases.findIndex((p) => p.state !== 'locked');
   return firstOpen >= 0 ? firstOpen : 0;
 }
@@ -57,12 +51,12 @@ export function computeFrameHeight(count: number, mode: BiomeLayoutMode): number
     return Math.min(1160, Math.max(540, safeCount * 102));
   }
   if (mode === 'landscape-short') {
-    return 320;
+    return 330;
   }
-  return 640;
+  return 620;
 }
 
-/** Coordenadas canônicas preservando as silhuetas de biomas-v2 para 10 fases em desktop. */
+/** Coordenadas canônicas preservando silhuetas distintas para 10 fases em desktop. */
 const CANONICAL_DESKTOP_10: Record<BiomeId, readonly [number, number][]> = {
   cloud: [
     [10, 79], [21, 65], [32, 76], [42, 57], [31, 41],
@@ -72,11 +66,15 @@ const CANONICAL_DESKTOP_10: Record<BiomeId, readonly [number, number][]> = {
     [11, 80], [24, 67], [20, 48], [38, 59], [50, 44],
     [38, 28], [55, 22], [68, 42], [75, 26], [86, 21],
   ],
+  observatory: [
+    [14, 78], [26, 82], [41, 78], [56, 70], [68, 59],
+    [76, 46], [71, 32], [58, 24], [43, 21], [27, 25],
+  ],
 };
 
 /**
  * Calcula posições percentuais `[x, y]` (0..100) para qualquer número de fases (`4`, `5`, `6`, `10`, ...).
- * Garante espaçamento legível em portrait (`320–390px`), paisagem curta (`800×360`) e desktop.
+ * Cada bioma mantém topologia própria: subida diagonal (`cloud`), confluência (`river`) e arco costeiro (`observatory`).
  */
 export function computeRouteCoords(
   count: number,
@@ -84,9 +82,7 @@ export function computeRouteCoords(
   mode: BiomeLayoutMode,
 ): [number, number][] {
   if (count <= 0) return [];
-  if (count === 1) {
-    return mode === 'portrait' ? [[50, 52]] : [[50, 52]];
-  }
+  if (count === 1) return [[50, 52]];
 
   if (mode === 'desktop' && count === 10) {
     return CANONICAL_DESKTOP_10[biome].map(([x, y]) => [x, y]);
@@ -94,32 +90,56 @@ export function computeRouteCoords(
 
   if (mode === 'portrait') {
     const startY = count <= 4 ? 82 : 90;
-    const endY = count <= 4 ? 22 : 13;
+    const endY = count <= 4 ? 22 : 14;
     const coords: [number, number][] = [];
     for (let i = 0; i < count; i++) {
       const t = i / (count - 1);
       const y = Number((startY + (endY - startY) * t).toFixed(2));
       const isLast = i === count - 1;
-      const x = isLast ? 60 : i % 2 === 0 ? 27 : 73;
-      coords.push([x, y]);
+      if (biome === 'observatory') {
+        // Arco amplo em C ao longo da enseada costeira
+        const x = Number((28 + Math.sin(t * Math.PI) * 45).toFixed(2));
+        coords.push([isLast ? 38 : x, y]);
+      } else {
+        const x = isLast ? 60 : i % 2 === 0 ? 27 : 73;
+        coords.push([x, y]);
+      }
     }
     return coords;
   }
 
   if (mode === 'landscape-short') {
-    const startX = count <= 4 ? 14 : 8;
-    const endX = count <= 4 ? 86 : 92;
+    const startX = count <= 4 ? 14 : 9;
+    const endX = count <= 4 ? 86 : 91;
     const coords: [number, number][] = [];
     for (let i = 0; i < count; i++) {
       const t = i / (count - 1);
       const x = Number((startX + (endX - startX) * t).toFixed(2));
-      const y = i % 2 === 0 ? 66 : 33;
-      coords.push([x, y]);
+      if (biome === 'observatory') {
+        // Passarela arqueada sobre a baía em paisagem curta
+        const y = Number((68 - Math.sin(t * Math.PI) * 38).toFixed(2));
+        coords.push([x, y]);
+      } else {
+        const y = i % 2 === 0 ? 64 : 33;
+        coords.push([x, y]);
+      }
     }
     return coords;
   }
 
   // Desktop para comprimentos variáveis (ex.: 4, 5, 6, 7, 8, 9, 11+)
+  if (biome === 'observatory') {
+    const coords: [number, number][] = [];
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const angle = Math.PI * 0.85 - t * Math.PI * 1.15;
+      const x = Number((46 + Math.cos(angle) * 33).toFixed(2));
+      const y = Number((50 + Math.sin(angle) * 31).toFixed(2));
+      coords.push([Math.max(12, Math.min(88, x)), Math.max(18, Math.min(82, y))]);
+    }
+    return coords;
+  }
+
   const startX = 11;
   const endX = 85;
   const baseStartY = biome === 'cloud' ? 79 : 80;

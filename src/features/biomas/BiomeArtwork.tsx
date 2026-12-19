@@ -43,6 +43,115 @@ interface SceneProps {
 export function BiomeArtworkSvg({ biome, coords, currentIndex, width, height, isNight }: SceneProps) {
   const gradId = useId().replace(/:/g, '');
   const pts = coords.map(([px, py]) => [(px * width) / 100, (py * height) / 100] as const);
+  const last = pts[pts.length - 1];
+
+  if (biome === 'observatory') {
+    const seaTop = isNight ? '#0b1630' : '#1b5f8c';
+    const seaBot = isNight ? '#152d52' : '#40a2c7';
+    const cliff = isNight ? '#28324b' : '#7a7570';
+    const cliffCap = isNight ? '#29575c' : '#6cb574';
+    const pierWood = isNight ? '#584c66' : '#c4a47c';
+    const pierRim = isNight ? '#8c7ca1' : '#e6d3b3';
+
+    const stars: [number, number][] = [
+      [0.12, 0.14], [0.22, 0.08], [0.36, 0.12], [0.51, 0.07],
+      [0.64, 0.15], [0.78, 0.09], [0.89, 0.18], [0.46, 0.24],
+    ];
+
+    return (
+      <svg className={styles.svg} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id={`obs-${gradId}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={seaTop} />
+            <stop offset="100%" stopColor={seaBot} />
+          </linearGradient>
+        </defs>
+        <rect width={width} height={height} fill={`url(#obs-${gradId})`} />
+
+        {/* Constelação conectada no arco superior */}
+        <g opacity={isNight ? 0.92 : 0.34}>
+          <polyline
+            points={stars.slice(0, 6).map(([sx, sy]) => `${sx * width},${sy * height}`).join(' ')}
+            fill="none"
+            stroke="#c7ecff"
+            strokeWidth={1.6}
+            strokeDasharray="4 6"
+          />
+          {stars.map(([sx, sy], i) => (
+            <circle
+              key={`st-${i}`}
+              cx={sx * width}
+              cy={sy * height}
+              r={i % 2 === 0 ? 3 : 2.1}
+              fill={i % 3 === 0 ? '#ffd97a' : '#eaf6ff'}
+            />
+          ))}
+        </g>
+
+        {/* Ondas costeiras suaves */}
+        <g opacity={0.3} fill="none" stroke="#c8f0ff" strokeWidth={2.5} strokeLinecap="round">
+          <path d={`M ${width * 0.06} ${height * 0.56} Q ${width * 0.22} ${height * 0.52} ${width * 0.38} ${height * 0.56}`} />
+          <path d={`M ${width * 0.56} ${height * 0.88} Q ${width * 0.72} ${height * 0.84} ${width * 0.9} ${height * 0.88}`} />
+          <path d={`M ${width * 0.26} ${height * 0.9} Q ${width * 0.38} ${height * 0.86} ${width * 0.5} ${height * 0.9}`} />
+        </g>
+
+        {/* Enseada rochosa principal onde repousa o Observatório Costeiro */}
+        {last && (
+          <g>
+            <ellipse cx={last[0]} cy={last[1] + 12} rx={78} ry={34} fill={cliff} />
+            <ellipse cx={last[0]} cy={last[1] + 2} rx={68} ry={26} fill={cliffCap} />
+          </g>
+        )}
+
+        {/* Passarelas costeiras curvas conectando as plataformas */}
+        {pts.slice(0, -1).map(([x1, y1], i) => {
+          const [x2, y2] = pts[i + 1];
+          const cx = (x1 + x2) / 2;
+          const cy = (y1 + y2) / 2 + (i % 2 === 0 ? 10 : -8);
+          const done = i < currentIndex;
+          return (
+            <g key={`pier-${i}`}>
+              <path d={`M${x1} ${y1 + 5} Q${cx} ${cy} ${x2} ${y2 + 5}`} fill="none" stroke="rgba(10,16,30,0.34)" strokeWidth={15} strokeLinecap="round" />
+              <path d={`M${x1} ${y1 + 2} Q${cx} ${cy - 2} ${x2} ${y2 + 2}`} fill="none" stroke={done ? '#ffb547' : pierWood} strokeWidth={10} strokeLinecap="round" />
+              <path d={`M${x1} ${y1 + 2} Q${cx} ${cy - 2} ${x2} ${y2 + 2}`} fill="none" stroke={done ? '#fff2cc' : pierRim} strokeWidth={2.5} strokeDasharray="8 10" strokeLinecap="round" />
+            </g>
+          );
+        })}
+
+        {/* Decks circulares sobre a água em cada etapa */}
+        {pts.slice(0, -1).map(([x, y], idx) => (
+          <g key={`deck-${idx}`}>
+            <ellipse cx={x} cy={y + 8} rx={36} ry={17} fill={cliff} opacity={0.85} />
+            <ellipse cx={x} cy={y + 2} rx={34} ry={15} fill={pierWood} stroke={pierRim} strokeWidth={2.5} />
+          </g>
+        ))}
+
+        {/* Farol das Constelações + cúpula astronômica na etapa final */}
+        {last && (
+          <g transform={`translate(${last[0]}, ${last[1] - 26})`}>
+            {isNight && (
+              <polygon
+                className={styles.animBeam}
+                points="14,-50 155,-96 155,-8"
+                fill="#ffe599"
+                opacity={0.3}
+              />
+            )}
+            {/* Farol */}
+            <path d="M-24,6 L-18,-44 L-2,-44 L4,6 Z" fill="#f7f4ec" stroke="#1b2638" strokeWidth={2.4} />
+            <rect x={-22} y={-20} width={24} height={7} fill="#d64a40" />
+            <rect x={-19} y={-36} width={18} height={7} fill="#d64a40" />
+            <rect x={-18} y={-53} width={16} height={9} rx={2} fill="#ffe17a" stroke="#1b2638" strokeWidth={2} />
+            <polygon points="-20,-53 -10,-65 0,-53" fill="#d64a40" stroke="#1b2638" strokeWidth={2} />
+            {/* Cúpula do Observatório */}
+            <rect x={6} y={-22} width={30} height={28} rx={5} fill="#e9eef7" stroke="#1b2638" strokeWidth={2.2} />
+            <path d="M4 -20 A17 17 0 0 1 38 -20 Z" fill={isNight ? '#4472ad' : '#2d7fb8'} stroke="#1b2638" strokeWidth={2.2} />
+            <rect x={24} y={-38} width={16} height={5.5} rx={3} transform="rotate(-32 24 -38)" fill="#ffb547" stroke="#1b2638" strokeWidth={1.8} />
+          </g>
+        )}
+      </svg>
+    );
+  }
 
   if (biome === 'cloud') {
     const skyTop = isNight ? '#0a1026' : '#4a98dc';
@@ -53,7 +162,6 @@ export function BiomeArtworkSvg({ biome, coords, currentIndex, width, height, is
     const islandSide = isNight ? '#443c5e' : '#9c785c';
     const islandDeep = isNight ? '#2a2640' : '#6e523d';
     const bridgeCol = isNight ? '#8f724d' : '#c99357';
-    const last = pts[pts.length - 1];
 
     return (
       <svg className={styles.svg} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -147,7 +255,6 @@ export function BiomeArtworkSvg({ biome, coords, currentIndex, width, height, is
   const forkA = `M ${width * 0.05} ${height * 0.06} C ${width * 0.28} ${height * 0.22}, ${width * 0.38} ${height * 0.38}, ${width * 0.5} ${height * 0.5}`;
   const forkB = `M ${width * 0.74} ${height * 0.04} C ${width * 0.62} ${height * 0.24}, ${width * 0.56} ${height * 0.38}, ${width * 0.5} ${height * 0.5}`;
   const mainRiver = `M ${width * 0.5} ${height * 0.5} C ${width * 0.44} ${height * 0.68}, ${width * 0.6} ${height * 0.82}, ${width * 0.52} ${height * 1.02}`;
-  const last = pts[pts.length - 1];
 
   const trees: [number, number][] = [
     [0.08, 0.34], [0.12, 0.48], [0.22, 0.16], [0.88, 0.56], [0.9, 0.72], [0.14, 0.88], [0.91, 0.36],
