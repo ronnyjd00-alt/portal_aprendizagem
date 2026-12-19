@@ -274,7 +274,7 @@ export function WorldView({
                     disabled={locked}
                     onClick={() => activatePhase(phase, idx)}
                   >
-                    {phase.state === 'done' ? 'Rever' : locked ? 'Em breve' : 'Abrir'}
+                    {phase.state === 'done' ? 'Rever' : locked ? STATE_LABEL[phase.state] : 'Abrir'}
                   </button>
                 </li>
               );

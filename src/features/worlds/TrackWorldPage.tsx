@@ -12,6 +12,7 @@ export function TrackWorldPage({ forcedTrack }: { forcedTrack?: WorldTrackId }) 
   const id = forcedTrack ?? params.trackId;
   const track = buildCatalog().find(t => t.id === id);
   if (!isWorldTrackId(id) || !track) return <Navigate to="/aprender" replace />;
+  const titles = new Map(track.worlds.flatMap(w => w.phases.map(p => [p.id, p.title] as const)));
   const index = Number(query.get('mundo')) - 1;
   const world = track.worlds[index] ?? track.worlds.find(w => w.status === 'current') ?? track.worlds[0];
   const number = track.worlds.indexOf(world) + 1;
@@ -22,7 +23,7 @@ export function TrackWorldPage({ forcedTrack }: { forcedTrack?: WorldTrackId }) 
       id: p.id,
       title: p.title,
       description: p.status === 'locked' && p.lockedBy?.length
-        ? `${p.goal} Pré-requisito: ${p.lockedBy.join(', ')}.`
+        ? `${p.goal} Pré-requisito: ${p.lockedBy.map(key => titles.get(key) ?? 'fase anterior').join(', ')}.`
         : p.goal,
       state: states[p.status],
       boss: p.assessment,
