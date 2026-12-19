@@ -88,7 +88,7 @@ export default function Lab(){
  {missions.map(item=><section key={item.id}><h2>{item.titulo.pt}</h2>
  {item.decisoes.map((d,i)=><button key={d.id} onClick={()=>{set({missao:item.id,etapa:d.id});document.querySelector('.lab')?.scrollTo(0,0)}}>
  {i+1} · {d.fase.replace('_',' ')} {done[d.id]?'✓ '+done[d.id]:''}{p.pending.includes(d.id)?' · revisão pendente':''}</button>)}</section>)}
- <Link to="?mapas=1">Conhecer dois mapas experimentais →</Link>
+ <Link to="/laboratorio/mapa">Explorar os mundos do laboratório →</Link>
  </>}
  </article></main>
 }
