@@ -1,5 +1,6 @@
 import type { TrackDef } from '../types';
 import { choice, fill, match, order } from './h';
+import { englishCases } from './englishCases';
 
 export const english: TrackDef = {
   id: 'english', title: 'Inglês', instructionLang: 'pt',
@@ -99,3 +100,6 @@ export const english: TrackDef = {
     ],
   }],
 };
+/* Conversas ramificadas (aditivas): entram no fim do Mundo 1. */
+english.worlds[0].phases.push(...englishCases);
+english.sources.push({ title: 'Conselho da Europa · CEFR: escala global (descritor A1)', url: 'https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale' });

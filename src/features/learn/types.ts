@@ -24,10 +24,25 @@ export type Activity =
   | (Base & { kind: 'py'; starter?: string; /** gabarito de referência: usado nos testes e como exemplo depois de erros */ solution: string; cases: { setup: string; /** código chamado depois do seu (ex.: print(dobro(4))) */ tail?: string; expected: string }[]; wrong?: { code: string; why: string }[] })
   /** Escrever SQL. Três bases de dados; `wrong` explica erros comuns. */
   | (Base & { kind: 'sql'; schema: string; bases: { main: SqlData; hidden: SqlData; extra: SqlData }; solution: string; ordered?: boolean; equivalents?: string[]; wrong?: { sql: string; why: string }[] })
+  /** Conversa ramificada: cada escolha certa leva a uma próxima fala ou muda um dado da tarefa. */
+  | (Base & { kind: 'dialogue'; lang: 'en' | 'es'; task: Record<string, string>; start: string; nodes: DNode[] })
+  /** Escrita curta avaliada por intenção. */
+  | (Base & { kind: 'write'; lang: 'en' | 'es'; produce: Produce })
   /** Missão do simulador de Excel já existente (src/features/excel). */
   | { kind: 'excel'; id: string; concept: string; missionId: string; prompt: string; hints?: string[]; why?: string }
   /** Ler um painel (Power BI): pergunta sobre dados mostrados. É um `choice` com tabelas e gráfico textual. */
   | (Base & { kind: 'dashboard'; chart?: { type: 'bar' | 'line' | 'card' | 'table'; title: string; data: [string, number][] }; options: { text: string; correct?: boolean; why: string }[] });
+/** Resposta escrita avaliada por intenção (sem exigir uma frase pronta). Os testes provam `examples` e as recusas. */
+export interface Produce {
+  /** Cada grupo exige pelo menos uma das expressões (regex, sem acento e minúsculas); `miss` explica, em português, o que faltou. */
+  must: { any: string[]; miss: string }[];
+  /** Erros que mudam a intenção (negação, horário, registro). Regex sobre o texto sem acento, exceto `strict` (mantém acentos e ñ). */
+  forbid?: { re: string; why: string; strict?: boolean }[];
+  /** Respostas de referência aceitas (provadas nos testes). */
+  examples: string[];
+}
+export interface DChoice { text: string; ok: boolean; /** em português: o que o interlocutor entendeu ou por que serve */ why: string; next?: string; /** muda um dado da tarefa */ effect?: Record<string, string> }
+export interface DNode { id: string; /** fala do interlocutor (idioma estudado) */ say?: string; ask: string; choices?: DChoice[]; write?: Produce; next?: string; effect?: Record<string, string> }
 export type SqlData = Record<string, (string | number | null)[][]>;
 
 export interface PhaseDef {

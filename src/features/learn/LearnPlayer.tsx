@@ -2,11 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { loadSql } from '../../engine/sql';
 import { runQuery } from '../../engine/sqlCore';
-import { gradeActivity, gradeSql, guardSql, sqlSetup, type Answer, type Grade } from './grade';
+import { gradeActivity, gradeDialogueChoice, gradeProduce, gradeSql, guardSql, sqlSetup, type Answer, type Grade } from './grade';
 import { runPython, type TraceRow } from './pyinterp';
 import { findPhase, buildCatalog } from './catalog';
 import { completePhase, loadState, masteryOf, recordAnswer, saveState, type LearnState } from './store';
-import type { Activity, Table } from './types';
+import type { Activity, DNode, Table } from './types';
 import './learn.css';
 
 const LEVEL_TEXT = { completed: 'concluída', assisted: 'concluída com apoio', independent: 'concluída sozinho', transfer: 'concluída sozinho em outro assunto' } as const;
@@ -31,6 +31,35 @@ function TraceTable({ rows }: { rows: TraceRow[] }) {
     <tbody>{shown.map((r, i) => <tr key={i}><td>{r.iteration}</td>{names.map((n) => <td key={n}>{r.vars[n] ?? ''}</td>)}</tr>)}</tbody></table></div>;
 }
 
+/** Conversa ramificada: cada escolha certa leva à próxima fala e muda a "ficha" da tarefa. Erros explicam o que o interlocutor entendeu. */
+function DialogueView({ a, onStep, onDone }: { a: Extract<Activity, { kind: 'dialogue' }>; onStep: (ok: boolean) => void; onDone: () => void }) {
+  const byId = useMemo(() => new Map(a.nodes.map((n) => [n.id, n])), [a]);
+  const [id, setId] = useState(a.start);
+  const [task, setTask] = useState(a.task);
+  const [log, setLog] = useState<{ say?: string; me: string }[]>([]);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [text, setText] = useState('');
+  const [end, setEnd] = useState(false);
+  const n: DNode | undefined = byId.get(id);
+  if (!n) return <p role="alert">Conversa inválida.</p>;
+  const advance = (next: string | undefined, effect: Record<string, string> | undefined, me: string) => {
+    setLog((l) => [...l, { say: n.say, me }]); if (effect) setTask((t) => ({ ...t, ...effect })); setText('');
+    if (next) setId(next); else { setEnd(true); onDone(); }
+  };
+  return <div className="ln-dialog">
+    <dl className="ln-task" aria-label="Dados da tarefa">{Object.entries(task).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <ol className="ln-log" aria-label="Conversa até agora">{log.map((l, i) => <li key={i}>{l.say && <p lang={a.lang}>{l.say}</p>}<p lang={a.lang}><b>Você:</b> {l.me}</p></li>)}</ol>
+    {end ? <p role="status" className="ln-ok">Conversa concluída.</p> : <>
+      {n.say && <blockquote lang={a.lang}>{n.say}</blockquote>}
+      <p className="ln-prompt">{n.ask}</p>
+      {n.choices && <ul className="ln-choices">{n.choices.map((c, i) => <li key={i}><button lang={a.lang} onClick={() => { const g = gradeDialogueChoice(n, i); onStep(g.ok); setMsg({ ok: g.ok, text: g.message }); if (g.ok) advance(g.next, g.effect, c.text); }}>{c.text}</button></li>)}</ul>}
+      {n.write && <div><textarea lang={a.lang} aria-label="Sua resposta" rows={2} value={text} spellCheck={false} onChange={(e) => setText(e.target.value)} />
+        <button className="ln-primary" onClick={() => { const g = gradeProduce(n.write!, text, a.concept); onStep(g.ok); setMsg({ ok: g.ok, text: g.message }); if (g.ok) advance(n.next, n.effect, text); }}>Enviar</button></div>}
+    </>}
+    <p role="status" aria-live="polite" className={msg ? (msg.ok ? 'ln-ok' : 'ln-bad') : ''}>{msg?.text ?? ''}</p>
+  </div>;
+}
+
 /** Reproduz a ordem das peças embaralhada de forma estável (sem aleatoriedade, para o teste e a leitura de tela). */
 export const shuffled = (p: string[]) => p.length < 2 ? p : [...p.slice(1), p[0]].reverse();
 
@@ -50,6 +79,7 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
   const [saveFailed, setSaveFailed] = useState(false);
   const lastWrong = useRef<string>('');
   const fbRef = useRef<HTMLParagraphElement>(null);
+  const stRef = useRef(st); stRef.current = st;
   if (!found) return <main className="ln"><p role="alert">Fase não encontrada: {phaseId}.</p><Link to="/trilhas">Voltar às trilhas</Link></main>;
   const { track, phase } = found;
   if (phase.inDevelopment || !phase.activities.length) return <main className="ln"><h1>{phase.title}</h1><p>Esta fase está em desenvolvimento e ainda não pode ser jogada.</p><Link to="/trilhas">Voltar às trilhas</Link></main>;
@@ -123,10 +153,12 @@ export function LearnPlayer({ phaseId, onExit, onDone }: { phaseId: string; onEx
         <button disabled={passed} onClick={() => { const code = String(ans) || a.starter || ''; const r = runPython(a.cases[0].setup + '\n' + code + '\n' + (a.cases[0].tail ?? ''), { trace: true }); setTrace(r.trace ?? []); setOut(r.ok ? r.output || '(sem saída)' : `${r.error!.kind}${r.error!.line ? ` na linha ${r.error!.line}` : ''}: ${r.error!.message}`); }}>Rodar no simulador</button>{out && <pre aria-label="Saída">{out}</pre>}{trace.length > 0 && <TraceTable rows={trace} />}</>}
       {a.kind === 'sql' && <><textarea aria-label="Sua consulta SQL" rows={6} disabled={passed} value={String(ans)} spellCheck={false} autoCapitalize="off" onChange={(e) => setAns(e.target.value)} />
         <button disabled={passed || busy} onClick={async () => { try { const unsafe = guardSql(String(ans)); if (unsafe) { setOut(unsafe); return; } const r = runQuery(await loadSql(), sqlSetup(a.schema, a.bases.main), String(ans)); setOut(r.ok ? [r.result.columns.join(' | '), ...r.result.rows.map((x) => x.map((v) => v ?? 'NULL').join(' | '))].join('\n') : r.error); } catch { setOut('Não consegui carregar o motor de SQL. Tente de novo.'); } }}>Executar</button>{out && <pre aria-label="Resultado">{out}</pre>}</>}
+      {a.kind === 'dialogue' && <DialogueView key={a.id} a={a} onStep={(ok) => { persist(recordAnswer(stRef.current, a.concept, ok, hintsUsed > 0, new Date())); setRun((r) => [...r, { concept: a.concept, ok }]); if (!ok) setStumbles((x) => x + 1); }} onDone={() => { setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Conversa concluída.' }); }} />}
+      {a.kind === 'write' && <textarea lang={a.lang} aria-label="Sua resposta" rows={3} disabled={passed} value={String(ans)} spellCheck={false} onChange={(e) => setAns(e.target.value)} />}
       {a.kind === 'excel' && <p>Esta atividade é jogada no <Link to="/excel">laboratório de Excel</Link>.</p>}
       <div className="ln-actions">
-        {!passed && a.kind !== 'excel' && <button className="ln-primary" disabled={busy} onClick={verify}>Verificar</button>}
-        {!passed && a.kind !== 'excel' && (a.hints?.length ?? 0) > shown && <button onClick={askHint}>Pedir dica</button>}
+        {!passed && a.kind !== 'excel' && a.kind !== 'dialogue' && <button className="ln-primary" disabled={busy} onClick={verify}>Verificar</button>}
+        {!passed && a.kind !== 'excel' && a.kind !== 'dialogue' && (a.hints?.length ?? 0) > shown && <button onClick={askHint}>Pedir dica</button>}
         {!passed && fails >= 3 && !revealed && (a.kind === 'py' || a.kind === 'sql') && <button onClick={reveal}>Ver solução de referência</button>}
         {passed && <button className="ln-primary" onClick={next}>{i + 1 < phase.activities.length ? 'Continuar' : 'Concluir fase'}</button>}
         {!passed && revealed && <button onClick={() => { setPassed(true); setFb({ ok: true, concept: a.concept, message: 'Seguindo com apoio: esta atividade não conta como feita sozinho.' }); }}>Entendi, continuar</button>}

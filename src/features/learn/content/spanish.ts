@@ -1,5 +1,6 @@
 import type { TrackDef } from '../types';
 import { choice, fill, match, order } from './h';
+import { spanishCases } from './spanishCases';
 
 export const spanish: TrackDef = {
   id: 'spanish', title: 'Espanhol', instructionLang: 'pt',
@@ -8,8 +9,8 @@ export const spanish: TrackDef = {
   estimateNote: 'Tempos são estimativas. Este módulo é introdutório e não promete fluência nem equivale a certificação de nível.',
   engine: { kind: 'static', simulated: false, note: 'Atividades corrigidas por comparação com variações aceitas (sem acento, caixa e pontuação final; ¿ e ¡ são ignorados). Áudio ainda pendente: tudo funciona sem som.' },
   sources: [
-    { title: 'Instituto Cervantes · Plan curricular (referência de nível e temas)', url: 'https://cvc.cervantes.es/ensenanza/biblioteca_Ele/plan_curricular/indice.htm' },
-    { title: 'Instituto Cervantes · Plan curricular: presentaciones', url: 'https://cvc.cervantes.es/ensenanza/biblioteca_Ele/plan_curricular/presentaciones.htm' },
+    { title: 'Instituto Cervantes · Plan curricular (referência de nível e temas)', url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/indice.htm' },
+    { title: 'Instituto Cervantes · Plan curricular: presentaciones', url: 'https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/presentaciones.htm' },
   ],
   worlds: [{
     id: 'es-w1', title: 'Mundo 1 · Primeros contactos', description: 'Saludar, presentarse y conversar en el trabajo.',
@@ -99,3 +100,6 @@ export const spanish: TrackDef = {
     ],
   }],
 };
+/* Conversas ramificadas (aditivas): entram no fim do Mundo 1. */
+spanish.worlds[0].phases.push(...spanishCases);
+spanish.sources.push({ title: 'Conselho da Europa · CEFR: escala global (descritor A1)', url: 'https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale' });
