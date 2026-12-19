@@ -1,0 +1,4 @@
+export { ExcelLab } from './ExcelLab';
+export { MISSIONS, checkFormula } from './missions';
+export { evaluateFormula, evaluateCell, shiftFormula } from './engine';
+export { EXCEL_KEY, loadProgress } from './progress';
