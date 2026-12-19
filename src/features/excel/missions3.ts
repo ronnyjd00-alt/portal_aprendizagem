@@ -86,6 +86,11 @@ export const MISSIONS3: Mission[] = [
     hints: ['Olhe o quadro "Fórmula atual": na segunda linha a conta usa H3, que está vazia. Ao copiar para baixo, toda referência comum desce junto.', 'Qual célula deve ficar parada quando a fórmula é copiada? Trave só essa com $.', 'O pedido cancelado precisa dar 0 mesmo com quantidade e preço preenchidos.'],
     example: 'Se o desconto estivesse em E1 e o preço em B2: =B2-$E$1. O $ trava E1; B2 desce normalmente.',
     diagnose: (f) => has(f, /H\d/i) && !has(f, /\$H\$2/i) ? 'H2 sem cifrão vira H3, H4… ao copiar; essas células estão vazias, então o desconto some depois da primeira linha. Trave com $H$2.' : !has(f, /(SE|IF)\(/i) ? 'Sem decidir pelo status, o pedido cancelado entra na soma. Use SE para devolver 0 quando o status é "cancelado".' : undefined,
+    decision: { question: 'Com os totais corretos na coluna F, qual pedido ativo rendeu mais para a papelaria?', options: [
+      { text: 'A Mochila (#4): R$ 78 com uma só unidade', correct: true, why: 'Certo: 1 × (80 − 2) = 78, o maior total entre os pedidos ativos.' },
+      { text: 'A Caneta (#1): é o pedido com mais unidades (10)', why: 'Muitas unidades não garantem o maior total: 10 × (5 − 2) = 30, bem abaixo da Mochila.' },
+      { text: 'A Caneta cancelada (#3): 4 × (5 − 2) = 12 conta como venda', why: 'Pedido cancelado vale 0 na coluna F, então não rendeu nada à loja.' },
+    ] },
   },
   {
     id: 'w3-6-categorias', title: 'Papelaria: qual categoria vale mais?', concept: 'SOMASES por categoria e situação, com categoria sem vendas', sources: [SRC.iff, SRC.prec],

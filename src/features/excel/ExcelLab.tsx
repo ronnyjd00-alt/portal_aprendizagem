@@ -38,7 +38,8 @@ export function ExcelLab({ onComplete, target }: { target?: string | null; onCom
   const doneIn = (w: (typeof WORLDS)[number]) => w.missions.filter((x) => progress[x.id]).length;
   const unlocked = (i: number) => i === 0 || !!progress[world.missions[i - 1].id];
   return <main className="xl">
-    <h1>Excel</h1>
+    <h1 className="xl-h1">Excel</h1>
+    <details className="xl-menu"><summary>{world.name} · missão {idx + 1} de {world.missions.length} · trocar</summary>
     <div className="xl-worlds" role="tablist" aria-label="Mundos">{WORLDS.map((w) => {
       const open = openIds.includes(w.id);
       return <button key={w.id} role="tab" aria-selected={w.id === worldId} disabled={!open} onClick={() => setWorldId(w.id)}>
@@ -47,6 +48,7 @@ export function ExcelLab({ onComplete, target }: { target?: string | null; onCom
     <p className="xl-count" aria-live="polite">Progresso: {doneIn(world)} de {world.missions.length} missões do {world.name.split(' · ')[0]}.</p>
     <nav aria-label="Missões">{world.missions.map((x, i) => <button key={x.id} disabled={!unlocked(i)} aria-current={i === idx ? 'step' : undefined} onClick={() => setIdx(() => i)}>
       {i + 1}. {x.title}{progress[x.id] ? ` ✓ ${LABEL[progress[x.id]]}` : unlocked(i) ? '' : ' 🔒 termine a anterior'}</button>)}</nav>
+    </details>
     <Task key={m.id} m={m} done={progress[m.id]} last={idx === world.missions.length - 1} worldName={world.name.split(' · ')[0]}
       onPass={(l) => { const p = record(progress, m.id, l); setProgress(p); saveProgress(p); if (!fired.current.has(m.id)) { fired.current.add(m.id); onComplete?.(m.id, l); } }}
       next={() => setIdx((i) => Math.min(i + 1, world.missions.length - 1))} />

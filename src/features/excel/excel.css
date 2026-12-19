@@ -54,3 +54,6 @@
 @media (prefers-reduced-motion:no-preference){.xl-target{animation:xl-pulse .6s ease-out 1}}
 @keyframes xl-pulse{from{background:#FFB54766}to{background:transparent}}
 @media (max-width:480px){.xl{padding:10px}.xl-grid{font-size:13px}}
+.xl-h1{margin:4px 0;font-size:1.3rem}
+.xl-menu{margin:4px 0}.xl-menu>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.xl-cellbtn,.xl-play td>span{white-space:nowrap}

@@ -121,12 +121,22 @@ describe('critérios', () => {
 });
 
 describe('decisão e conclusão', () => {
-  it('só a w3-6 tem decisão e ela é obrigatória; nenhuma outra missão mudou', () => {
+  it('w3-6 tem decisão obrigatória; w3-5 tem reflexão opcional; nenhuma outra missão tem decisão', () => {
     const withDecision = all.filter((x) => x.decision);
-    expect(withDecision.map((x) => x.id)).toEqual(['w3-6-categorias']);
-    expect(withDecision[0].decision!.required).toBe(true);
-    expect(withDecision[0].decision!.options.filter((o) => o.correct).length).toBe(1);
-    expect(withDecision[0].decision!.options.every((o) => o.why.length > 20)).toBe(true);
+    expect(withDecision.map((x) => x.id)).toEqual(['w3-5-papelaria', 'w3-6-categorias']);
+    expect(m('w3-6-categorias').decision!.required).toBe(true);
+    expect(m('w3-5-papelaria').decision!.required).toBeUndefined();
+    for (const d of withDecision) {
+      expect(d.decision!.options.filter((o) => o.correct).length).toBe(1);
+      expect(d.decision!.options.every((o) => o.why.length > 20)).toBe(true);
+    }
+  });
+  it('a resposta da decisão da w3-5 sai dos totais calculados pelas fórmulas corretas', () => {
+    const x = m('w3-5-papelaria'), f = '=SE(E2="cancelado";0;C2*(D2-$H$2))';
+    const { sheet, cells } = applyFormula(x, x.sheet, f);
+    const v = cells.map((c) => { const r = evaluateCell(sheet, c); return r.ok ? Number(r.value) : NaN; });
+    expect(v).toEqual([30, 54, 0, 78, 0, 6]);
+    expect(Math.max(...v)).toBe(78);
   });
   it('fórmula certa sozinha não registra quando a decisão é obrigatória', () => {
     expect(afterFormula(true, true)).toBe('aguardar-decisao');
