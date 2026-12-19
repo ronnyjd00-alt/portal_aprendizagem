@@ -82,3 +82,29 @@ Peso dos novos chunks lazy (somente baixados ao abrir `/mundo/*` ou `/trilha/exc
   1. Os mundos de `src/features/worlds/` usam **SVG inline leve** (para modo sem WebGL e carregamento rápido); o **mapa 3D real** com modelos `.glb` segue disponível em `/trilha/sql/mapa` (Mundos 1 e 2). Uma versão 3D dedicada para Excel e demais trilhas é o próximo passo natural se priorizada.
   2. `ExcelLab.tsx` ainda não lê `?missao=<id>` automaticamente (a conectar pelo Codex/Claude quando desejado).
   3. Validação executada em Chrome headless emulado, não em aparelho físico Android/iOS.
+
+---
+
+## 7. Revisão de continuidade — Aquisição, Prática, Perfil e Cloudflare
+
+### Melhorias implementadas
+- **`src/Launch.tsx` (página de aquisição):** card **Excel na prática** agora abre diretamente `/trilha/excel/mapa` (*Distrito das Planilhas*); card **Trilha de SQL** identifica o **3D** (`/trilha/sql/mapa`); card **Mapas interativos** cita também o distrito de Excel e a Lista 2D.
+- **`src/features/home/PracticePage.tsx` (prática e revisão):** ampliada de 1 botão único para atalhos claros a **SQL 3D**, **Laboratório SQL**, **Mundo Excel** e **Missão grátis (`/desafio`)**, sem exigir conhecer URLs.
+- **`src/features/profile/ProfilePage.tsx` (perfil e progresso):** exibe agora o progresso real de **Missões Excel (`X/5`)** lido de `portal.excel.mundo1.v1` ao lado das lições de SQL.
+
+### Auditoria da publicação na Cloudflare
+- `public/_redirects` já contém `/*  /index.html  200` (SPA fallback correto para **Cloudflare Pages**).
+- `public/_headers` já define `Cache-Control: public, max-age=31536000, immutable` para `/assets/*`, `/models/*` e `/mascot/*`.
+- `.github/workflows/pages.yml` faz build em **Node 22** (`npm ci`, `npm test`, `npm run build`) e publica `dist` no **GitHub Pages** (não na Cloudflare).
+- **Causa provável de falha após build na Cloudflare:** o repositório **não possui `wrangler.toml`/`wrangler.jsonc`**. Se o projeto na Cloudflare tiver sido criado como **Workers Builds** (em vez de **Cloudflare Pages** com output `dist`), a etapa pós-build falha ao tentar executar `wrangler deploy`.
+- **Recomendação sem alterar outros projetos da conta:**
+  1. Confirmar no painel da Cloudflare se o projeto é **Pages** (Build command: `npm run build`, Output directory: `dist`).
+  2. Se estiver em **Workers Static Assets**, adicionar `wrangler.jsonc` com `"assets": { "directory": "./dist", "not_found_handling": "single-page-application" }`.
+  3. Não foi adicionado `wrangler.jsonc` automaticamente para não conflitar com um projeto Cloudflare Pages já existente.
+
+### Verificação completa final
+- `npm test`: **24/24 arquivos, 477/477 testes PASS**.
+- `npm run build` (`tsc --noEmit && vite build`): **PASS** (`1234` módulos).
+- `node scripts/check-bundle.mjs`: **PASS** (`493.7 KB raw | 163.3 KB gzip`, limite `200 KB`).
+- `git diff --check`: **PASS**.
+- **Limitação honesta:** o log remoto exato da falha pós-build na Cloudflare e os testes em aparelho físico Android/iOS não estão acessíveis neste ambiente local.

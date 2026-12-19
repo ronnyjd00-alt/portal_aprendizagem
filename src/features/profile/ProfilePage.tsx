@@ -7,6 +7,8 @@ import { Mascot } from '../../shared/mascot/Mascot';
 import { LangSwitch, ThemeSwitch } from '../../shared/LangThemeSwitch';
 import { clearProfile, updateProfile, useProfile, type DailyMinutes, type MapQualityPref } from '../../shared/profile';
 import { PROGRESS_KEY } from '../../engine/progress';
+import { MISSIONS as EXCEL_MISSIONS } from '../excel/missions';
+import { readExcelProgressSafe } from '../worlds/contract';
 import '../home/home.css';
 
 export function ProfilePage() {
@@ -18,6 +20,8 @@ export function ProfilePage() {
   if (!profile) return null;
   const save = (patch: Parameters<typeof updateProfile>[0]) => { updateProfile(patch); setSaved(true); };
   const lessons = Object.values(progress.stars).filter((s) => s > 0).length;
+  const excelProgress = readExcelProgressSafe();
+  const excelDone = EXCEL_MISSIONS.filter((m) => Boolean(excelProgress[m.id])).length;
   const active = Object.values(progress.xpByDay).filter((x) => x > 0).length;
   return (
     <Shell>
@@ -69,6 +73,7 @@ export function ProfilePage() {
               <div><dt>{tc('stats.streak')}</dt><dd>{progress.streak}</dd></div>
               <div><dt>{t('profile.bestStreak')}</dt><dd>{progress.bestStreak}</dd></div>
               <div><dt>{t('profile.lessons')}</dt><dd>{lessons}</dd></div>
+              <div><dt>Missões Excel</dt><dd>{excelDone}/{EXCEL_MISSIONS.length}</dd></div>
               <div><dt>{t('profile.activeDays')}</dt><dd>{active}</dd></div>
             </dl>
             <Button variant="ghost" onClick={() => { if (confirm(t('profile.resetConfirm'))) { clearProfile(); localStorage.removeItem(PROGRESS_KEY); location.href = '/'; } }}>
