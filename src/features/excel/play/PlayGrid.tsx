@@ -5,7 +5,7 @@ import { show } from '../missions';
 export interface GridMarks {
   /** Início e fim marcados (texto "início"/"fim", não só cor). */
   start?: string | null; end?: string | null;
-  inRange?: Set<string>; target?: Set<string>; wrong?: Set<string>; match?: Set<string>; anchored?: Set<string>;
+  inRange?: Set<string>; pending?: Set<string>; cue?: Set<string>; target?: Set<string>; wrong?: Set<string>; match?: Set<string>; anchored?: Set<string>;
 }
 /** Grade de toque/teclado. Cada célula é um botão com endereço e valor lidos juntos. */
 export function PlayGrid({ sheet, cols, rows, marks, onCell, label = 'Planilha' }: { sheet: Sheet; cols: number; rows: number; marks: GridMarks; onCell?: (ref: string) => void; label?: string }) {
@@ -20,9 +20,9 @@ export function PlayGrid({ sheet, cols, rows, marks, onCell, label = 'Planilha' 
     <tbody>{Array.from({ length: rows }, (_, r) => <tr key={r}><th scope="row">{r + 1}</th>{Array.from({ length: cols }, (_, c) => {
       const ref = colName(c + 1) + (r + 1), raw = sheet[ref];
       const out = raw === undefined ? null : evaluateCell(sheet, ref);
-      const txt = out === null ? '' : out.ok ? show(out.value) : out.code;
+      const txt = marks.pending?.has(ref) ? '?' : out === null ? '' : out.ok ? show(out.value) : out.code;
       const isNum = out?.ok && typeof out.value === 'number';
-      const cls = ['xl-cell', isNum ? 'xl-num' : '', marks.inRange?.has(ref) ? 'xl-in' : '', marks.target?.has(ref) ? 'xl-target' : '', marks.wrong?.has(ref) ? 'xl-wrong' : '', marks.match?.has(ref) ? 'xl-match' : '', marks.anchored?.has(ref) ? 'xl-fixed' : '', marks.start === ref || marks.end === ref ? 'xl-edge' : ''].filter(Boolean).join(' ');
+      const cls = ['xl-cell', isNum ? 'xl-num' : '', marks.inRange?.has(ref) ? 'xl-in' : '', marks.target?.has(ref) ? 'xl-target' : '', marks.wrong?.has(ref) ? 'xl-wrong' : '', marks.match?.has(ref) ? 'xl-match' : '', marks.anchored?.has(ref) ? 'xl-fixed' : '', marks.cue?.has(ref) ? 'xl-cue-cell' : '', marks.start === ref || marks.end === ref ? 'xl-edge' : ''].filter(Boolean).join(' ');
       const tag = marks.start === ref && marks.end === ref ? 'início e fim' : marks.start === ref ? 'início' : marks.end === ref ? 'fim' : '';
       const state = [tag, marks.inRange?.has(ref) && !tag ? 'selecionada' : '', marks.wrong?.has(ref) ? 'diferente do esperado' : '', marks.match?.has(ref) ? 'atende ao critério' : ''].filter(Boolean).join(', ');
       return <td key={ref} className={cls}>{onCell

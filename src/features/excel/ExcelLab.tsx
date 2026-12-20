@@ -18,7 +18,15 @@ export const WORLDS = [
 ] as const;
 
 /** Laboratório de Excel (Mundos 1 a 3). Independente de rota: o Codex monta <ExcelLab /> onde quiser. */
-export function ExcelLab({ onComplete, target }: { target?: string | null; onComplete?: (missionId: string, level: Level) => void }) {
+/** Variante visual opcional pedida na URL (?variante=p1a). Só lê; sem rota nova. */
+function variantFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const q = (window.location.search || '') + '&' + (window.location.hash.split('?')[1] ?? '');
+  return new URLSearchParams(q).get('variante');
+}
+
+export function ExcelLab({ onComplete, target, variant }: { target?: string | null; variant?: string | null; onComplete?: (missionId: string, level: Level) => void }) {
+  const variantName = variant ?? variantFromUrl();
   const [progress, setProgress] = useState(() => loadProgress());
   /** Cada missão avisa o Codex uma vez só, mesmo com StrictMode, repetição de gesto ou volta à missão. */
   const fired = useRef(new Set<string>());
@@ -37,8 +45,8 @@ export function ExcelLab({ onComplete, target }: { target?: string | null; onCom
   const m = world.missions[idx];
   const doneIn = (w: (typeof WORLDS)[number]) => w.missions.filter((x) => progress[x.id]).length;
   const unlocked = (i: number) => i === 0 || !!progress[world.missions[i - 1].id];
-  return <main className="xl">
-    <h1 className="xl-h1">Excel</h1>
+  return <main className={variantName === 'p1a' ? 'xl xl-wide' : 'xl'}>
+    <h1 className={variantName === 'p1a' ? 'xl-sr' : 'xl-h1'}>Excel</h1>
     <details className="xl-menu"><summary>{world.name} · missão {idx + 1} de {world.missions.length} · trocar</summary>
     <div className="xl-worlds" role="tablist" aria-label="Mundos">{WORLDS.map((w) => {
       const open = openIds.includes(w.id);
@@ -49,7 +57,7 @@ export function ExcelLab({ onComplete, target }: { target?: string | null; onCom
     <nav aria-label="Missões">{world.missions.map((x, i) => <button key={x.id} disabled={!unlocked(i)} aria-current={i === idx ? 'step' : undefined} onClick={() => setIdx(() => i)}>
       {i + 1}. {x.title}{progress[x.id] ? ` ✓ ${LABEL[progress[x.id]]}` : unlocked(i) ? '' : ' 🔒 termine a anterior'}</button>)}</nav>
     </details>
-    <Task key={m.id} m={m} done={progress[m.id]} last={idx === world.missions.length - 1} worldName={world.name.split(' · ')[0]}
+    <Task key={m.id} variant={variantName} m={m} done={progress[m.id]} last={idx === world.missions.length - 1} worldName={world.name.split(' · ')[0]}
       onPass={(l) => { const p = record(progress, m.id, l); setProgress(p); saveProgress(p); if (!fired.current.has(m.id)) { fired.current.add(m.id); onComplete?.(m.id, l); } }}
       next={() => setIdx((i) => Math.min(i + 1, world.missions.length - 1))} />
     <details><summary>O que este laboratório aceita</summary>

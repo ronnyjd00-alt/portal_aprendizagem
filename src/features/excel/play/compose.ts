@@ -107,3 +107,17 @@ export const afterFormula = (mustDecide: boolean, ok: boolean): Step => (!ok ? '
 export const afterDecision = (correct: boolean): Step => (correct ? 'registrar' : 'tentar-de-novo');
 /** Garante um único aviso de conclusão por missão (StrictMode, gesto repetido, volta à tela). */
 export function once<T extends unknown[]>(fn: (...a: T) => void) { let fired = false; return (...a: T) => { if (fired) return false; fired = true; fn(...a); return true; }; }
+
+/** Consequência observada de uma faixa errada, só com fatos da planilha e do motor (nada de causa inventada). */
+export function consequenceFor(ranFormula: string, base: Sheet, target: string, got: { ok: true; value: Value } | { ok: false; code: string }): string | undefined {
+  const m = /^=(SOMA|SUM|MÉDIA|MEDIA|AVERAGE)\(\s*\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?\s*\)$/i.exec(ranFormula.trim());
+  if (!m) return undefined;
+  const avg = /^(M[ÉE]DIA|AVERAGE)$/i.test(m[1]);
+  const range = normRange(m[2].toUpperCase() + m[3], m[4] ? m[4].toUpperCase() + m[5] : null);
+  const f = rangeFacts(base, range, target);
+  const label = (c: string) => { const l = base['A' + c.replace(/\D/g, '')]; return l ? `${c}, ${l}` : c; };
+  if (f.covers) return `A faixa inclui ${target}, a própria célula do resultado. ${got.ok ? '' : `A planilha mostra ${got.code}.`}`.trim();
+  if (avg) return `MÉDIA divide a soma pela quantidade de números (${f.numbers.length}): dá o valor típico de uma linha, não o total.${f.leftOut.length ? ` Também ficou fora ${f.leftOut.map(label).join(' e ')}.` : ''}`;
+  if (f.leftOut.length) return `Ficou fora ${f.leftOut.map((c) => `${label(c)}, ${base[c]}`).join(' e ')}. Sem ${f.leftOut.length > 1 ? 'esses valores' : 'esse valor'}, o total fica menor do que o real.`;
+  return undefined;
+}

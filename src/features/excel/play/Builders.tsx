@@ -16,6 +16,8 @@ export interface BuilderProps {
   check: () => void; preview: () => void;
   /** Para a grade livre: insere texto onde está o cursor. */
   insert: (t: string) => void;
+  /** Variante visual opcional (P1A) e ajuda guiada; sem eles, a montagem original. */
+  layout?: 'p1a'; guide?: boolean; consequence?: string;
 }
 const hdr = (s: Sheet, ref: string) => { const col = ref.replace(/\d/g, ''); return s[col + '1'] ?? col; };
 
@@ -24,35 +26,41 @@ function Bar({ parts }: { parts: { text: string; slot: string; filled: boolean }
   return <p className="xl-bar" aria-label="Fórmula em montagem"><code>=</code>{parts.map((p, i) => <span key={i} className={p.filled ? 'xl-tok' : 'xl-tok xl-empty'}>{p.filled ? p.text : p.slot}</span>)}</p>;
 }
 
-export function RangeBuilder(p: BuilderProps) {
-  const [op, setOp] = useState<RangeOp | null>(null);
-  const [a, setA] = useState<string | null>(null);
-  const [b, setB] = useState<string | null>(null);
-  const [hist, setHist] = useState<{ op: RangeOp | null; a: string | null; b: string | null }[]>([]);
-  const range = a ? normRange(a, b) : null;
-  function commit(n: { op: RangeOp | null; a: string | null; b: string | null }) {
-    setHist((h) => [...h, { op, a, b }]); setOp(n.op); setA(n.a); setB(n.b);
-    p.setFormula(rangeFormula(n.op, n.a ? normRange(n.a, n.b) : null));
-  }
-  function tap(ref: string) {
-    if (p.disabled) return;
-    if (!a || b) commit({ op, a: ref, b: null }); else commit({ op, a, b: ref });
-  }
-  const undo = () => { const h = hist[hist.length - 1]; if (!h) return; setHist(hist.slice(0, -1)); setOp(h.op); setA(h.a); setB(h.b); p.setFormula(rangeFormula(h.op, h.a ? normRange(h.a, h.b) : null)); };
-  const marks: GridMarks = { ...p.marks, start: a, end: b ?? (a ? null : null), inRange: new Set(range ? rangeCells(range) : []) };
-  if (a && !b) marks.end = null;
+export interface RangeState { op: RangeOp | null; a: string | null; b: string | null }
+/** Um único estado para operação, início, fim, faixa e fórmula: grade, blocos e digitação só o refletem. */
+function useRange(p: BuilderProps) {
+  const [st, setSt] = useState<RangeState>({ op: null, a: null, b: null });
+  const [hist, setHist] = useState<RangeState[]>([]);
+  const range = st.a ? normRange(st.a, st.b) : null;
+  const apply = (n: RangeState) => p.setFormula(rangeFormula(n.op, n.a ? normRange(n.a, n.b) : null));
+  function commit(n: RangeState) { setHist((h) => [...h, st]); setSt(n); apply(n); }
+  const tap = (ref: string) => { if (p.disabled) return; commit(!st.a || st.b ? { ...st, a: ref, b: null } : { ...st, b: ref }); };
+  const setOp = (o: RangeOp) => commit({ ...st, op: st.op === o ? null : o });
+  const undo = () => { const h = hist[hist.length - 1]; if (!h) return; setHist(hist.slice(0, -1)); setSt(h); apply(h); };
+  const clear = () => commit({ ...st, a: null, b: null });
+  /** Tira o último bloco colocado: fim, depois início, depois operação. */
+  const pop = () => commit(st.b ? { ...st, b: null } : st.a ? { ...st, a: null } : { ...st, op: null });
+  return { ...st, range, hist, commit, tap, setOp, undo, clear, pop };
+}
+const typedNow = (p: BuilderProps, op: RangeOp | null, range: string | null) => !!p.formula && p.formula !== rangeFormula(op, range);
+
+export function RangeBuilder(p: BuilderProps) { return p.layout === 'p1a' ? <RangeP1A {...p} /> : <RangeClassic {...p} />; }
+function RangeClassic(p: BuilderProps) {
+  const r = useRange(p);
+  const { op, a, b, range } = r;
+  const marks: GridMarks = { ...p.marks, start: a, end: b, inRange: new Set(range ? rangeCells(range) : []) };
   const facts = range && p.ran && p.ran === rangeFormula(op, range) ? rangeFacts(p.base, range, p.mission.target) : null;
-  const typed = p.formula && p.formula !== rangeFormula(op, range);
+  const typed = typedNow(p, op, range);
   return <div className="xl-play-body">
     {p.cfg.cue && <p className="xl-cue">{p.cfg.cue}</p>}
     <div role="group" aria-label="Função" className="xl-ops">{(p.cfg.ops ?? ['SOMA', 'MÉDIA']).map((o) =>
-      <button key={o} type="button" aria-pressed={op === o} disabled={p.disabled} onClick={() => commit({ op: op === o ? null : o, a, b })}>{o}</button>)}</div>
-    <PlayGrid sheet={p.shown} cols={p.cols} rows={p.rows} marks={marks} onCell={tap} />
+      <button key={o} type="button" aria-pressed={op === o} disabled={p.disabled} onClick={() => r.setOp(o)}>{o}</button>)}</div>
+    <PlayGrid sheet={p.shown} cols={p.cols} rows={p.rows} marks={marks} onCell={r.tap} />
     <Bar parts={[{ text: op ? `${op}(` : '', slot: 'função(', filled: !!op }, { text: range ?? '', slot: 'intervalo', filled: !!range }, { text: ')', slot: ')', filled: true }]} />
     <p className="xl-sel" aria-live="polite">{typed ? 'Você está usando a fórmula digitada. Tocar na grade volta à montagem.' : !a ? 'Toque na primeira célula do intervalo.' : !b ? `Início em ${a}. Toque na última célula (ou na mesma, para uma só).` : `Intervalo ${range}: ${rangeCells(range!).length} células.`}</p>
     <div className="xl-actions">
-      <button type="button" onClick={undo} disabled={!hist.length || p.disabled}>Desfazer</button>
-      <button type="button" onClick={() => commit({ op, a: null, b: null })} disabled={!a || p.disabled}>Limpar seleção</button>
+      <button type="button" onClick={r.undo} disabled={!r.hist.length || p.disabled}>Desfazer</button>
+      <button type="button" onClick={r.clear} disabled={!a || p.disabled}>Limpar seleção</button>
       <button type="button" className="xl-primary" disabled={!p.formula.trim() || p.disabled} onClick={p.check}>Calcular em {p.mission.target}</button>
     </div>
     {facts && <ul className="xl-facts" aria-label="O que a seleção contém">
@@ -60,6 +68,46 @@ export function RangeBuilder(p: BuilderProps) {
       {facts.text.length > 0 && <li>Texto na seleção ({facts.text.map((c) => `${c}: "${p.base[c]}"`).join(', ')}): a função ignora texto.</li>}
       {facts.leftOut.length > 0 && <li>Fora do intervalo, na mesma coluna: {facts.leftOut.map((c) => `${c} (${p.base[c]})`).join(', ')}.</li>}
       {facts.covers && <li>O intervalo inclui {p.mission.target}, a própria célula do resultado.</li>}
+    </ul>}
+  </div>;
+}
+
+/** P1A (grade viva, toque início/fim) com a variante opcional "Montar com blocos" (linha de expressão do P3A). */
+function RangeP1A(p: BuilderProps) {
+  const r = useRange(p);
+  const { op, a, b, range } = r;
+  const [blocks, setBlocks] = useState(false);
+  const col = p.mission.target.replace(/\d/g, '');
+  const dataRows = Object.keys(p.base).filter((k) => k.startsWith(col) && /^\d+$/.test(k.slice(col.length)) && k !== p.mission.target && Number(k.slice(col.length)) > 1);
+  const nums = dataRows.filter((k) => Number.isFinite(Number(p.base[k])) && p.base[k] !== '').sort((x, y) => Number(x.slice(col.length)) - Number(y.slice(col.length)));
+  const cue = p.guide && !p.disabled ? (!a || (!b && a !== nums[nums.length - 1]) ? (!a ? { cell: nums[0], op: false, t: `Toque em ${nums[0]}, a primeira venda.` } : { cell: nums[nums.length - 1], op: false, t: `Agora toque em ${nums[nums.length - 1]}, a última.` }) : !op ? { cell: null, op: true, t: 'Escolha a operação que junta os valores num total.' } : { cell: null, op: false, t: `Confirme em ${p.mission.target}.` }) : null;
+  const marks: GridMarks = { ...p.marks, start: a, end: b, inRange: new Set(range ? rangeCells(range) : []), pending: !p.ran ? new Set([p.mission.target]) : undefined, cue: cue?.cell ? new Set([cue.cell]) : undefined };
+  const facts = range && p.ran && p.ran === rangeFormula(op, range) ? rangeFacts(p.base, range, p.mission.target) : null;
+  const typed = typedNow(p, op, range);
+  const cells = [...nums, p.mission.target];
+  return <div className="xl-play-body xl-p1a">
+    <div className="xl-sheet">
+      <p className="xl-fx" aria-label="Barra de fórmula"><b>fx</b> <span>{p.mission.target}</span> <code>{p.formula || (op || range ? `=${op ?? '…'}(${range ?? '…'})` : 'selecione células')}</code></p>
+      <PlayGrid sheet={p.shown} cols={p.cols} rows={p.rows} marks={marks} onCell={r.tap} />
+    </div>
+    <p className="xl-sel" aria-live="polite">{cue ? `Guia: ${cue.t}` : typed ? 'Fórmula digitada em uso.' : !a ? 'Toque no início e no fim da faixa.' : !b ? `Início em ${a}. Toque no fim.` : `Faixa ${range}: ${rangeCells(range!).length} células.`}</p>
+    <div className="xl-toolrow">
+      <div role="group" aria-label="Operação" className="xl-seg">{(p.cfg.ops ?? ['SOMA', 'MÉDIA']).map((o) => <button key={o} type="button" aria-pressed={op === o} className={cue?.op ? 'xl-cuebtn' : ''} disabled={p.disabled} onClick={() => r.setOp(o)}>{o}</button>)}</div>
+      <button type="button" onClick={r.undo} disabled={!r.hist.length || p.disabled}>Desfazer</button>
+      <button type="button" onClick={r.clear} disabled={!a || p.disabled}>Limpar seleção</button>
+    </div>
+    <button type="button" className="xl-link" aria-expanded={blocks} onClick={() => setBlocks((v) => !v)}>{blocks ? 'Esconder os blocos' : 'Montar com blocos'}</button>
+    {blocks && <div className="xl-blocks" role="group" aria-label="Montar com blocos">
+      <p className="xl-expr" aria-live="polite">=<span className="xl-slot">{op ?? 'operação'}</span>(<span className="xl-slot">{a ?? 'início'}</span>:<span className="xl-slot">{b ?? 'fim'}</span>)</p>
+      <div className="xl-ops">{(p.cfg.ops ?? ['SOMA', 'MÉDIA']).map((o) => <button key={o} type="button" disabled={p.disabled} aria-pressed={op === o} onClick={() => r.setOp(o)}>{o}</button>)}
+        {cells.map((c) => <button key={c} type="button" disabled={p.disabled} aria-pressed={c === a || c === b} onClick={() => r.tap(c)}>{c}</button>)}</div>
+      <button type="button" disabled={(!op && !a && !b) || p.disabled} onClick={r.pop}>Tirar último bloco</button>
+      <p className="xl-sel">Ordem: operação, início, fim. A grade acima mostra a mesma escolha.</p>
+    </div>}
+    <button type="button" className={`xl-primary xl-confirm${cue && !cue.cell && !cue.op ? ' xl-cuebtn' : ''}`} disabled={!p.formula.trim() || p.disabled} onClick={p.check}>Confirmar em {p.mission.target}</button>
+    {facts && <ul className="xl-facts" aria-label="O que a seleção contém">
+      {p.consequence && <li>{p.consequence}</li>}
+      {facts.text.length > 0 && <li>Texto na seleção ({facts.text.map((c) => `${c}: "${p.base[c]}"`).join(', ')}): a função ignora texto.</li>}
     </ul>}
   </div>;
 }

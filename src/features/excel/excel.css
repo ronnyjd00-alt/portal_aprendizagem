@@ -57,3 +57,27 @@
 .xl-h1{margin:4px 0;font-size:1.3rem}
 .xl-menu{margin:4px 0}.xl-menu>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .xl-cellbtn,.xl-play td>span{white-space:nowrap}
+/* Prévia P1A (?variante=p1a): planilha ao centro, pergunta curta, confirmar sempre alcançável */
+.xl-p1a-task{display:flex;flex-direction:column;gap:8px}
+.xl-tagline{margin:0}.xl-tag2{font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:99px;background:#8882}
+.xl-p1a-task h2.xl-q{margin:0;font-size:1.25rem;line-height:1.2}.xl-goalshort{font-weight:400;font-size:.95rem;opacity:.85}
+.xl-rubi2{display:flex;gap:8px;align-items:center}.xl-rubi2 p{margin:0;background:#8882;border-radius:4px 14px 14px 14px;padding:6px 12px;font-size:.95rem}
+.xl-sheet{border:1px solid #8886;border-radius:14px;overflow:hidden}
+.xl-sheet .xl-scroll{margin:0}
+.xl-fx{display:flex;gap:8px;align-items:center;margin:0;padding:6px 10px;border-bottom:1px solid #8886;background:#8881;font-size:.9rem;min-height:40px}
+.xl-fx b{font-style:italic;color:#217346}.xl-fx code{flex:1;overflow-x:auto;white-space:nowrap}
+.xl-p1a .xl-play td{height:44px}
+.xl-toolrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.xl-seg{display:inline-flex;border:1px solid #8886;border-radius:12px;overflow:hidden}
+.xl-seg button{border:0;border-radius:0}.xl-seg button[aria-pressed=true]{background:#217346;color:#fff;font-weight:700}
+.xl-link{background:none;border:0;color:inherit;text-decoration:underline;min-height:44px;justify-self:start;text-align:left}
+.xl-confirm{width:100%;min-height:52px;border-radius:14px;font-size:1.05rem}
+.xl-blocks{border:1px solid #8886;border-radius:12px;padding:8px}
+.xl-expr{font:600 1.05rem ui-monospace,Menlo,monospace;margin:0 0 6px;overflow-wrap:anywhere}
+.xl-slot{display:inline-block;min-width:48px;padding:2px 8px;border:2px dashed #8888;border-radius:8px;text-align:center}
+.xl-cue-cell{outline:3px dashed #C4541B;outline-offset:-4px}
+.xl-cuebtn{outline:3px dashed #C4541B;outline-offset:2px}
+.xl-typed summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+.xl-helpbox{margin:0}
+.xl-p1a-task .xl-sel{margin:0}
+@media (min-width:900px){.xl-wide{max-width:1040px}.xl-wide .xl-p1a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 28px;align-items:start}.xl-wide .xl-p1a .xl-sheet{grid-row:1/9}}
