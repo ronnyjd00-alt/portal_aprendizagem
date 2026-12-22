@@ -18,7 +18,7 @@ export const WORLDS = [
 ] as const;
 
 /** Laboratório de Excel (Mundos 1 a 3). Independente de rota: o Codex monta <ExcelLab /> onde quiser. */
-export function ExcelLab({ onComplete, target }: { target?: string | null; onComplete?: (missionId: string, level: Level) => void }) {
+export function ExcelLab({ onComplete, target, onSelectMission }: { target?: string | null; onComplete?: (missionId: string, level: Level) => void; onSelectMission?: (missionId: string) => void }) {
   const [progress, setProgress] = useState(() => loadProgress());
   /** Cada missão avisa o Codex uma vez só, mesmo com StrictMode, repetição de gesto ou volta à missão. */
   const fired = useRef(new Set<string>());
@@ -42,16 +42,16 @@ export function ExcelLab({ onComplete, target }: { target?: string | null; onCom
     <details className="xl-menu"><summary>{world.name} · missão {idx + 1} de {world.missions.length} · trocar</summary>
     <div className="xl-worlds" role="tablist" aria-label="Mundos">{WORLDS.map((w) => {
       const open = openIds.includes(w.id);
-      return <button key={w.id} role="tab" aria-selected={w.id === worldId} disabled={!open} onClick={() => setWorldId(w.id)}>
+      return <button key={w.id} role="tab" aria-selected={w.id === worldId} disabled={!open} onClick={() => { setWorldId(w.id); onSelectMission?.(w.missions[idxs[w.id - 1]].id); }}>
         {w.name}<small> · {doneIn(w)}/{w.missions.length}{open ? '' : ' · conclua a missão 3 do Mundo 1 para abrir'}</small></button>;
     })}</div>
     <p className="xl-count" aria-live="polite">Progresso: {doneIn(world)} de {world.missions.length} missões do {world.name.split(' · ')[0]}.</p>
-    <nav aria-label="Missões">{world.missions.map((x, i) => <button key={x.id} disabled={!unlocked(i)} aria-current={i === idx ? 'step' : undefined} onClick={() => setIdx(() => i)}>
+    <nav aria-label="Missões">{world.missions.map((x, i) => <button key={x.id} disabled={!unlocked(i)} aria-current={i === idx ? 'step' : undefined} onClick={() => { setIdx(() => i); onSelectMission?.(x.id); }}>
       {i + 1}. {x.title}{progress[x.id] ? ` ✓ ${LABEL[progress[x.id]]}` : unlocked(i) ? '' : ' 🔒 termine a anterior'}</button>)}</nav>
     </details>
     <Task key={m.id} m={m} done={progress[m.id]} last={idx === world.missions.length - 1} worldName={world.name.split(' · ')[0]}
       onPass={(l) => { const p = record(progress, m.id, l); setProgress(p); saveProgress(p); if (!fired.current.has(m.id)) { fired.current.add(m.id); onComplete?.(m.id, l); } }}
-      next={() => setIdx((i) => Math.min(i + 1, world.missions.length - 1))} />
+      next={() => { const nextIdx = Math.min(idx + 1, world.missions.length - 1); setIdx(() => nextIdx); onSelectMission?.(world.missions[nextIdx].id); }} />
     <details><summary>O que este laboratório aceita</summary>
       <p>Mundo 1: SOMA (SUM), MÉDIA (AVERAGE) e SE (IF). Mundo 2: CONT.SE (COUNTIF), SOMASE (SUMIF), SOMASES (SUMIFS), PROCV (VLOOKUP) e SEERRO (IFERROR). Mundo 3: porcentagem, parênteses, divisão por zero e SE em contas. Operadores: + − × ÷ % &amp;, e comparações = &lt;&gt; &lt; &gt; &lt;= &gt;=. Referências A1, $A$1 e intervalos A1:B5; texto entre aspas. Critérios aceitam operadores (&quot;&gt;=100&quot;) e coringas ? e *.</p>
       <p>Em português o separador é “;” e a vírgula é decimal (<code>=SE(A1&gt;=1,5;"s";"n")</code>). Em inglês o separador é “,” e o decimal é “.”. Se a fórmula tiver “;”, valem as regras em português. Os nomes das funções aceitam os dois idiomas.</p>

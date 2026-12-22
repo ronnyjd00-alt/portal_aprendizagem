@@ -41,7 +41,7 @@ export default function App() {
     <Suspense fallback={<div className="ui-root" />}>
       <Routes>
         <Route path="/experimentar" element={<Launch />} />
-        <Route path="/excel" element={<div><nav style={{maxWidth:720,margin:"0 auto",padding:"12px 16px"}}><Link to="/inicio">← Portal</Link> · <Link to="/experimentar">Página gratuita</Link></nav><ExcelLab key={query.get('missao')} target={query.get('missao')} /></div>} />
+        <Route path="/excel" element={<div><nav style={{maxWidth:720,margin:"0 auto",padding:"12px 16px"}}><Link to="/inicio">← Portal</Link> · <Link to="/experimentar">Página gratuita</Link></nav><ExcelLab key={query.get('missao')} target={query.get('missao')} onSelectMission={(id) => navigate(`/excel?missao=${encodeURIComponent(id)}`, { replace: true })} /></div>} />
         <Route path="/trilha/excel" element={<Navigate to="/excel" replace />} />
         <Route path="/aprender" element={<LearnHub />} />
         <Route path="/aprender/:phaseId" element={<LearnPlayerRoute />} />
