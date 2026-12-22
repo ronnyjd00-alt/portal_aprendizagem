@@ -197,8 +197,10 @@ function roundHalfEven(x: number, nd: number): number {
   return (Math.abs(y % 1) === 0.5 ? 2 * Math.round(y / 2) : r) / f;
 }
 
-export interface RunOptions { maxSteps?: number; maxOutput?: number; maxDepth?: number; inputs?: string[] }
-export interface RunResult { ok: boolean; output: string; error?: { kind: string; message: string; line: number }; steps: number }
+export interface RunOptions { maxSteps?: number; maxOutput?: number; maxDepth?: number; inputs?: string[]; /** registra as variáveis ao fim de cada volta de laço (derivado da execução real) */ trace?: boolean }
+/** Uma volta de laço: o número da volta e o valor de cada variável simples logo depois dela. */
+export interface TraceRow { loop: number; iteration: number; vars: Record<string, string> }
+export interface RunResult { ok: boolean; output: string; error?: { kind: string; message: string; line: number }; steps: number; trace?: TraceRow[] }
 
 /** Executa `code`. Devolve o que o programa imprimiu (print) ou o erro, no estilo do Python. */
 export function runPython(code: string, opts: RunOptions = {}): RunResult {
@@ -208,6 +210,8 @@ export function runPython(code: string, opts: RunOptions = {}): RunResult {
   const err = (kind: string, m: string): never => { throw new PyError(kind, m, cur); };
   const tick = () => { if (++steps > maxSteps) err('TimeoutError', 'O programa passou do limite de passos do simulador (talvez um laço que nunca termina).'); };
   const globals = new Map<string, V>();
+  const trace: TraceRow[] = []; let loops = 0;
+  const snap = (env: Map<string, V>, loop: number, iteration: number) => { if (!opts.trace || trace.length >= 200) return; const vars: Record<string, string> = {}; for (const [k, v] of env) if (!(v && typeof v === 'object' && !Array.isArray(v) && 'fn' in v)) vars[k] = pyRepr(v); trace.push({ loop, iteration, vars }); };
   const write = (s: string) => { out += s; if (out.length > maxOut) err('OutputLimit', 'O programa imprimiu texto demais.'); };
 
   const builtins: Record<string, (args: V[], kw: Record<string, V>) => V> = {
@@ -317,8 +321,8 @@ export function runPython(code: string, opts: RunOptions = {}): RunResult {
         case 'expr': evalE(st.e, env); break;
         case 'assign': { let v = evalE(st.e, env); if (st.op) v = arith(st.op, evalE(st.target, env), v); assign(st.target, v, env, inFn); break; }
         case 'if': { let done = false; for (const [c, b] of st.arms) if (truthy(evalE(c, env))) { exec(b, env, inFn); done = true; break; } if (!done) exec(st.other, env, inFn); break; }
-        case 'while': while (truthy(evalE(st.c, env))) { try { exec(st.body, env, inFn); } catch (x) { if (x instanceof Break) break; if (x instanceof Continue) continue; throw x; } tick(); } break;
-        case 'for': { const it = evalE(st.it, env); const list = typeof it === 'string' ? [...it] : Array.isArray(it) ? [...it] : err('TypeError', 'O for precisa percorrer uma lista, um texto ou um range().'); for (const x of list) { assign({ k: 'name', n: st.v }, x, env, inFn); try { exec(st.body, env, inFn); } catch (y) { if (y instanceof Break) break; if (y instanceof Continue) continue; throw y; } tick(); } break; }
+        case 'while': { const lid = ++loops; let it2 = 0; while (truthy(evalE(st.c, env))) { it2++; try { exec(st.body, env, inFn); } catch (x) { if (x instanceof Break) break; if (x instanceof Continue) { snap(env, lid, it2); tick(); continue; } throw x; } snap(env, lid, it2); tick(); } break; }
+        case 'for': { const it = evalE(st.it, env); const list = typeof it === 'string' ? [...it] : Array.isArray(it) ? [...it] : err('TypeError', 'O for precisa percorrer uma lista, um texto ou um range().'); const lid = ++loops; let it2 = 0; for (const x of list) { assign({ k: 'name', n: st.v }, x, env, inFn); it2++; try { exec(st.body, env, inFn); } catch (y) { if (y instanceof Break) break; if (y instanceof Continue) { snap(env, lid, it2); continue; } throw y; } snap(env, lid, it2); tick(); } break; }
         case 'def': { const fn: Fn = { fn: true, name: st.name, params: st.params, body: st.body }; globals.set(st.name, fn); env.set(st.name, fn); break; }
         case 'ret': if (!inFn) err('SyntaxError', '"return" só vale dentro de uma função.'); throw new Return(st.e ? evalE(st.e, env) : null);
         case 'break': throw new Break(); case 'continue': throw new Continue(); case 'pass': break;
@@ -328,9 +332,9 @@ export function runPython(code: string, opts: RunOptions = {}): RunResult {
   try {
     const prog = parse(code);
     exec(prog, globals, false);
-    return { ok: true, output: out, steps };
+    return { ok: true, output: out, steps, trace: opts.trace ? trace : undefined };
   } catch (e) {
-    if (e instanceof PyError) return { ok: false, output: out, error: { kind: e.kind, message: e.message, line: e.line || cur }, steps };
+    if (e instanceof PyError) return { ok: false, output: out, error: { kind: e.kind, message: e.message, line: e.line || cur }, steps, trace: opts.trace ? trace : undefined };
     if (e instanceof Break || e instanceof Continue) return { ok: false, output: out, error: { kind: 'SyntaxError', message: '"break"/"continue" só valem dentro de um laço.', line: cur }, steps };
     throw e;
   }

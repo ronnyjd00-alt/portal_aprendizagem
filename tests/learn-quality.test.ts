@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import initSqlJs, { type SqlJsStatic } from 'sql.js';
 import { allTracks, buildCatalog, emptyExternal } from '../src/features/learn/catalog';
-import { gradeActivity, gradeSql, norm, type Answer } from '../src/features/learn/grade';
+import { gradeActivity, gradeSql, norm, solveDialogue, type Answer } from '../src/features/learn/grade';
 import { completePhase, dueReview, emptyState, masteryOf, recordAnswer, type LearnState } from '../src/features/learn/store';
 import type { Activity, PhaseDef } from '../src/features/learn/types';
 
@@ -14,10 +14,11 @@ const right = (a: Activity): Answer => {
   switch (a.kind) {
     case 'choice': case 'dashboard': return a.options.findIndex((o) => o.correct);
     case 'order': return a.pieces; case 'match': return Object.fromEntries(a.pairs);
+    case 'write': return a.produce.examples[0];
     case 'fill': case 'predict': return a.answers[0]; case 'py': return a.solution; case 'sql': return a.solution; default: return '';
   }
 };
-const grade = (a: Activity, ans: Answer) => (a.kind === 'sql' ? gradeSql(SQL, a, String(ans)) : gradeActivity(a, ans));
+const grade = (a: Activity, ans: Answer) => (a.kind === 'sql' ? gradeSql(SQL, a, String(ans)) : a.kind === 'dialogue' ? { ok: solveDialogue(a).ok, message: 'conversa', concept: a.concept } : gradeActivity(a, ans));
 
 /** Simula uma sessão: `script(a, k)` devolve a lista de tentativas para a atividade k (a última precisa acertar). */
 function play(st: LearnState, p: PhaseDef, persona: { wrongFirst?: boolean; hints?: boolean }): LearnState {
@@ -101,8 +102,8 @@ describe('personas (fluxo adaptativo)', () => {
   it('SQL: sessão completa do caminho curto em ordem', () => {
     let st = emptyState();
     for (const { p } of learnPhases().filter((x) => x.t.id === 'sql')) st = play(st, p, {});
-    expect(Object.keys(st.phases)).toHaveLength(8);
-    expect(st.phases['sq-8'].level).toBe('transfer');
+    expect(Object.keys(st.phases)).toHaveLength(10);
+    expect(st.phases['sq-8'].level).toBe('transfer'); expect(st.phases['sq-10'].level).toBe('transfer');
   });
   it('trilhas de idioma, Power BI: sessão completa', () => {
     let st = emptyState();

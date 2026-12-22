@@ -1,1 +1,1 @@
-main 0b3c365. Integração visual v3 após 565 testes e build Pages no merge 9c853f5. Pré-requisitos legíveis e rótulo de bloqueio corrigidos em seguida. Conferir Actions e links públicos. Próxima integração pendente do Claude.
+main e4eebb5. PR 16 e ajustes de catálogo e laboratório SQL. 618 testes locais passaram. Próxima revisão: jornada V4 do Antigravity com atenção à Home e retomada. Claude V4 assume aulas de Excel e testes. Não duplicar comerciais.

@@ -7,6 +7,7 @@ import { MISSIONS3 } from '../../excel/missions3';
 const mk = (list: typeof MISSIONS, prev?: string, worldGate?: string): PhaseDef[] => list.map((m, i) => ({
   id: m.id, title: m.title, goal: m.goal.split('. ')[0].replace(/\.$/, '') + '.', minutes: m.transfer ? 12 : 8, source: 'excel' as const, assessment: !!m.transfer, lesson: [], 
   activities: [{ kind: 'excel' as const, id: m.id + '-a', concept: m.concept, missionId: m.id, prompt: m.goal }],
+  recovery: m.id === 'w3-5-papelaria' || m.id === 'w3-6-categorias' ? ['w3-7-academia'] : undefined,
   requires: i === 0 ? (worldGate ? [worldGate] : prev ? [prev] : undefined) : [list[i - 1].id],
 }));
 

@@ -13,7 +13,7 @@ describe('trilha SQL (caminho curto)', () => {
   it('exemplos errados conhecidos reprovam e trazem a explicação', () => {
     let n = 0;
     for (const a of acts) for (const w of a.wrong ?? []) { n++; const g = gradeSql(SQL, a, w.sql); expect(g.ok, a.id + ' ' + w.sql).toBe(false); expect(g.message, a.id).toContain(w.why); }
-    expect(n).toBeGreaterThan(12);
+    expect(n).toBeGreaterThan(18);
   });
   it('a ordem de inserção não muda o resultado (sem depender de rowid)', () => {
     for (const a of acts) for (const b of ['main', 'hidden', 'extra'] as const) {

@@ -15,3 +15,7 @@
 .lab [role=status]:focus{outline:2px solid #3DD6C6;outline-offset:2px}
 .lab textarea{width:100%;box-sizing:border-box;min-height:120px;font-size:16px}
 .lab button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+.lab .lab-cases{margin:1rem 0}.lab-cases summary{cursor:pointer;font-weight:600;padding:12px 0}
+.lab .lab-saved{font-size:.91rem;color:#425566}.lab .lab-today .lab-primary{background:#16574d;color:white;border:0;padding:12px 20px;border-radius:12px}
+.lab .lab-today .lab-primary:hover{background:#0e423a}

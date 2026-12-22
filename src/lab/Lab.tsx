@@ -63,7 +63,7 @@ export default function Lab(){
    commit(next);
    return next;
  }
- if(params.get('mapas'))return <div className="world-preview"><Link to="/laboratorio">← Laboratório · Prévia sem XP real</Link><iframe sandbox="allow-scripts" title="Arquipélago e floresta" src="/biomas-v2.html"/></div>;
+ if(params.get('mapas'))return <div className="world-preview"><Link to="/laboratorio">← Laboratório · Prévia sem XP real</Link><iframe sandbox="allow-scripts" title="Arquipélago e floresta" src={import.meta.env.BASE_URL+'biomas-v2.html'}/></div>;
  const go=(r:Recommendation)=>{const l=linkFor(r);if(l)set(l);document.querySelector('.lab')?.scrollTo(0,0)};
  const nextFrom=(h:Attempt[])=>plan(h,new Date(),{skipped:stateRef.current.skipped,offsetMinutes:offset}).next;
  return <main className="lab"><article>
@@ -83,21 +83,28 @@ export default function Lab(){
    }}
    next={h=>{const r=nextFrom(h);if(r.kind!=='concluido'&&linkFor(r))go(r);else set({})}}
    recovery={h=>{const r=nextFrom(h);if(r.kind==='variante')go(r)}}/>:<>
+ <p>Pratique SQL com casos de clientes e pedidos. Primeiro, preveja o resultado. Depois, monte e execute uma consulta para conferir sua ideia.</p>
  <Today p={p} go={go} skip={()=>commit({...state,skipped:[...new Set([...state.skipped,...p.skippable])]})}/>
- <p>Ou escolha um caso. O progresso deste laboratório fica neste navegador e não altera as estrelas da trilha.</p>
+ <p className="lab-saved">Seu treino fica salvo neste navegador, separado das estrelas do mapa SQL.</p>
+ <details className="lab-cases"><summary>Escolher outro caso ou rever uma etapa</summary>
  {missions.map(item=><section key={item.id}><h2>{item.titulo.pt}</h2>
  {item.decisoes.map((d,i)=><button key={d.id} onClick={()=>{set({missao:item.id,etapa:d.id});document.querySelector('.lab')?.scrollTo(0,0)}}>
  {i+1} · {d.fase.replace('_',' ')} {done[d.id]?'✓ '+done[d.id]:''}{p.pending.includes(d.id)?' · revisão pendente':''}</button>)}</section>)}
- <Link to="/laboratorio/mapa">Explorar os mundos do laboratório →</Link>
+ </details>
+ <Link to="/laboratorio/mapa">Ver os casos no mapa ilustrado 2D →</Link>
  </>}
  </article></main>
 }
 
 /** Painel "o que praticar hoje e por quê": sem pontuação, só o próximo passo e o motivo. */
 function Today({p,go,skip}:{p:ReturnType<typeof plan>;go:(r:Recommendation)=>void;skip:()=>void}){
- return <section className="lab-today" aria-labelledby="hoje">
- <h2 id="hoje">O que praticar hoje</h2>
- {p.next.kind==='concluido'?<p>{p.next.reason.pt}</p>:<p><button className="lab-primary" onClick={()=>go(p.next)}>Continuar: {p.next.itemId?.startsWith('v-')?'caso novo':p.next.decisionId?.toUpperCase()}</button> {p.next.reason.pt}</p>}
+ const nextCase=missions.find(m=>m.decisoes.some(d=>d.id===p.next.decisionId));
+ const nextStep=nextCase?.decisoes.find(d=>d.id===p.next.decisionId);
+ return <section className="lab-today"  aria-labelledby="hoje">
+ <h2 id="hoje">{nextCase?.titulo.pt ?? 'O que praticar hoje'}</h2>
+ {p.next.kind==='concluido'?<p>{p.next.reason.pt}</p>:<p><button className="lab-primary" onClick={()=>go(p.next)}>{p.next.itemId?.startsWith('v-')?'Tentar outro exemplo':('Praticar agora →')}</button></p>}
+ {nextStep && p.next.kind!=='concluido' && <p>Etapa {nextCase!.decisoes.indexOf(nextStep)+1} de {nextCase!.decisoes.length} · {nextStep.fase.replaceAll('_',' ')}</p>}
+ {p.next.kind!=='concluido' && <p>{p.next.reason.pt}</p>}
  {p.review&&<p><button onClick={()=>go(p.review!)}>Fazer a revisão (opcional)</button> {p.review.reason.pt}</p>}
  {p.skippable.length>0&&<p><button onClick={skip}>Pular {p.skippable.length} prática(s) que você já domina</button> Você já resolveu esses conceitos sozinho em vários casos. Dá para voltar a elas quando quiser.</p>}
  {p.pending.length>0&&<p>Revisão pendente: {p.pending.map(x=>x.toUpperCase()).join(', ')}. Você seguiu adiante, e elas voltam amanhã com outros dados.</p>}
