@@ -1,22 +1,60 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shell } from './Shell';
-import { TrackGrid, SoonCategories } from './TrackGrid';
-import { usePortalProgress } from './usePortalProgress';
+import { SoonCategories } from './TrackGrid';
 import { useProfile } from '../../shared/profile';
+import { saveLastChoice } from '../journey/recommend';
+import { CourseSelectPilot } from '../piloto-h3a/CourseSelectPilot';
+import type { CourseKey } from '../piloto-h3a/data';
+
+function readTheme(): 'light' | 'dark' {
+  if (typeof document === 'undefined') return 'light';
+  return document.documentElement.getAttribute('data-theme') === 'day' ? 'light' : 'dark';
+}
+
+const COURSE_TO_TRACK = {
+  sql: 'sql',
+  excel: 'excel',
+  python: 'python',
+  ingles: 'english',
+} as const;
 
 export function TracksPage() {
   const { t } = useTranslation('home');
   const profile = useProfile();
-  const progress = usePortalProgress(profile);
+  const navigate = useNavigate();
+  const [theme, setTheme] = useState<'light' | 'dark'>(readTheme);
+
+  useEffect(() => {
+    const observer =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => setTheme(readTheme()))
+        : null;
+    observer?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer?.disconnect();
+  }, []);
+
   if (!profile) return null;
+
+  const handleConfirm = (course: CourseKey) => {
+    const trackId = COURSE_TO_TRACK[course];
+    saveLastChoice({ trackId });
+    navigate(`/mundo/${trackId}`);
+  };
+
   return (
     <Shell>
       <div className="page">
-        <h1 className="page-title">{t('tracksPage.title')}</h1><Link className="btn primary" to="/aprender">Abrir catálogo de fases e mapas</Link>
-        <h2 className="sec-title">{t('education.title')}</h2>
-        <p className="t2 sec-sub">{t('education.sub')}</p>
-        <TrackGrid locale={profile.locale} progress={progress} />
+        <CourseSelectPilot variant="c2a-c5b" theme={theme} onConfirm={handleConfirm} />
+        <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Link className="btn secondary" to="/aprender">
+            Abrir catálogo completo de fases e mapas
+          </Link>
+        </div>
         <h2 className="sec-title" style={{ marginTop: 32 }}>{t('soon.title')}</h2>
         <SoonCategories />
       </div>
